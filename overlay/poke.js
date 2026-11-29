@@ -162,14 +162,19 @@
   const idSD = (num) => String(USUM.nomeDe(num) || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/♀/g, "f").replace(/♂/g, "m").replace(/[^a-z0-9]/g, "");
   // imagem HOME de uma forma não regional (ou "" se não for o caso)
+  // formas que não existem no HOME, com imagem feita para o canal (fica em assets/formas no overlay e no site)
+  // O PMD (fotinha e sprite) tem a pasta da forma (0352/0001 = Kecleon roxo, o irmão da loja do Mystery Dungeon)
+  const FORMA_PROPRIA = { 352: { "0001": { nome: "Roxo", img: "assets/formas/352-roxo.png" } } };
+  USUM.FORMA_PROPRIA = FORMA_PROPRIA;
   USUM.urlFormaHome = (num, forma, shiny) => {
+    if (forma && FORMA_PROPRIA[num] && FORMA_PROPRIA[num][forma]) return FORMA_PROPRIA[num][forma].img;
     const i = parseInt(forma, 10), nomes = FORMA_SD[num];
     if (!i || !nomes || !nomes[i] || regiaoDaForma(num, forma)) return "";
     return "https://play.pokemonshowdown.com/sprites/home" + (shiny ? "-shiny" : "") + "/" + idSD(num) + "-" + nomes[i] + ".png";
   };
   // nome da forma para mostrar (Oricorio Pom-Pom...)
   const NOME_FORMA = { pompom: "Pom-Pom", pau: "Pa'u", sensu: "Sensu", sky: "Céu", origin: "Origem", midnight: "Meia-noite", dusk: "Crepúsculo" };
-  USUM.nomeForma = (num, forma) => { const i = parseInt(forma, 10), n = (FORMA_SD[num] || [])[i]; return n ? NOME_FORMA[n] || n.charAt(0).toUpperCase() + n.slice(1) : ""; };
+  USUM.nomeForma = (num, forma) => { if (forma && FORMA_PROPRIA[num] && FORMA_PROPRIA[num][forma]) return FORMA_PROPRIA[num][forma].nome; const i = parseInt(forma, 10), n = (FORMA_SD[num] || [])[i]; return n ? NOME_FORMA[n] || n.charAt(0).toUpperCase() + n.slice(1) : ""; };
 
   /* Lista de endereços em ordem de preferência */
   USUM.urlsRetrato = function (p, emocao) {
@@ -186,6 +191,7 @@
         (USUM.EMOCAO_PARECIDA[emocao] || []).forEach((par) => urls.push(raiz + caminho + "/" + par + ".png"));
       }
       urls.push(raiz + caminho + "/Normal.png");
+      if (p.shiny && p.forma) urls.push(raiz + base + "/Normal.png");   // forma sem carinha shiny (ex: Kecleon roxo shiny): usa a da forma
     });
     // forma sem carinha no PMD (ex: Flabébé amarela): a imagem HOME certa vem antes da carinha da forma padrão
     const sd = USUM.urlFormaHome(p.num, p.forma, p.shiny);
