@@ -815,7 +815,10 @@
       58: 10229, 59: 10230, 100: 10231, 101: 10232, 157: 10233, 211: 10234, 215: 10235, 503: 10236, 549: 10237, 570: 10238, 571: 10239, 628: 10240, 705: 10241, 706: 10242, 713: 10243, 724: 10244, 128: 10250 },
     "0002": { 52: 10161, 555: 10177, 194: 10253 } };
   const ALOLA_CAIXA = new Set([19, 20, 26, 27, 28, 37, 38, 50, 51, 52, 53, 74, 75, 76, 88, 89, 103, 105]);
+  // formas feitas para o canal (sem imagem no HOME): Kecleon roxo
+  const FORMA_PROPRIA = { 352: { "0001": { nome: "Kecleon roxo", img: "assets/formas/352-roxo.png" } } };
   const home = (n, s, forma) => {
+    if (forma && FORMA_PROPRIA[n] && FORMA_PROPRIA[n][forma]) return FORMA_PROPRIA[n][forma].img;
     const f = forma === undefined ? (ALOLA_CAIXA.has(n) ? "0001" : "") : forma;
     const id = (f && HOME_FORMA[f] && HOME_FORMA[f][n]) || n;
     return SPR + "other/home/" + (s ? "shiny/" : "") + id + ".png";
@@ -997,6 +1000,9 @@
 
   /* ---------- Patch Notes: o que mudou no site e na live (mais novo em cima) ---------- */
   const PATCH = [
+    { v: "Kecleon", d: "29/11/2026", t: "Kecleon roxo e fila mais rápida", itens: [
+      ["💜", "Kecleon roxo", "1 em cada 10 Kecleon da grama aparece <b>roxo</b>, como o irmão da loja do Mystery Dungeon. Quem pegar usa com <code>!pokemon kecleon roxo</code> (e <code>!pokemon kecleon verde</code> volta ao normal). Na troca ele continua roxo."],
+      ["⚡", "Fila de Pokémon mais rápida", "Encontros mais curtos, e quando tem fila o tempo de captura encurta para ela andar. Selvagem repetido do jogo não entra duas vezes."]] },
     { v: "Raid", d: "24/11/2026", t: "Raid automática, habilidades e favoritos", itens: [
       ["🤖", "Raid automática", "Digite <code>!atacar</code> uma vez e o seu parceiro luta sozinho até a Raid acabar. Quem continua digitando <code>!atacar</code> bate mais forte. O automático enche o Mega Raio e carrega o SUPER, mas só quem digita <code>!atacar</code> solta o SUPER."],
       ["📝", "!report", "Achou um bug ou tem uma ideia? Digite <code>!report</code> e conte o que está rolando. Fica salvo para a gente analisar e arrumar."],
@@ -2498,8 +2504,8 @@
   const sexoHTML = (x) => (x.sx ? `<span class="sexo ${x.sx === "♂" ? "m" : "f"}" title="${x.sx === "♂" ? "Macho" : "Fêmea"}">${x.sx}</span>` : "");
   const habHTML = (x) => (x.hb ? `<span class="hab ${x.hbO ? "oculta" : ""}" title="${x.hbO ? "Habilidade oculta (rara)" : "Habilidade"}">${x.hbO ? "✨ " : ""}${esc(x.hb)}</span>` : "");
   function individuos(e) {   // [qtd, shiny, [[ivs, shiny, data]]] → lista em ordem (1 = mais forte), igual ao chat
-    return (e[2] || []).map(([cod, sh, t, a, n, lv, m, xp, m2, ev, hi, sx, hb, fv]) => { const iv = String(cod).split("").map((x) => parseInt(x, 32)); return { iv, s: !!sh, t: t * 1000, f: forcaDe(iv), a: a || "", n: n != null ? NATUREZAS[n] : "", lv: lv || 0, m: m || "", xp: xp || 0, m2: m2 || "", ev: ev || null, hi: hi || "",
-      sx: sx === "m" ? "♂" : sx === "f" ? "♀" : "", hb: hb ? String(hb).replace(/\*$/, "") : "", hbO: /\*$/.test(hb || ""), fv: !!fv }; })
+    return (e[2] || []).map(([cod, sh, t, a, n, lv, m, xp, m2, ev, hi, sx, hb, fv, fo]) => { const iv = String(cod).split("").map((x) => parseInt(x, 32)); return { iv, s: !!sh, t: t * 1000, f: forcaDe(iv), a: a || "", n: n != null ? NATUREZAS[n] : "", lv: lv || 0, m: m || "", xp: xp || 0, m2: m2 || "", ev: ev || null, hi: hi || "",
+      sx: sx === "m" ? "♂" : sx === "f" ? "♀" : "", hb: hb ? String(hb).replace(/\*$/, "") : "", hbO: /\*$/.test(hb || ""), fv: !!fv, fo: fo || "" }; })
       .sort((a, b) => b.f - a.f || a.t - b.t);
   }
   const custoNivel = (L) => (L < 63 ? 6 + Math.floor(L / 4) : 40 + (L - 63) * 4);   // igual ao overlay
@@ -2586,8 +2592,8 @@
       return `<div class="bx ${classeForca(x.f)} ${x.s ? "shiny" : ""} ${x.fv ? "fav" : ""}" data-n="${n}" data-i="${i}" tabindex="0">
         ${meu ? `<button type="button" class="bx-estrela ${x.fv ? "on" : ""}" data-cmd="!favoritar ${esc(nome(n).toLowerCase())} ${i + 1}" title="${x.fv ? "Tirar dos favoritos" : "Favoritar"}">${x.fv ? "★" : "☆"}</button>` : x.fv ? `<span class="bx-estrela on">★</span>` : ""}
         ${x.s ? '<span class="sh">✦</span>' : ""}${x.hi && R && R.ITENS[x.hi] ? `<img loading="lazy" decoding="async" class="bx-hi" src="${R.urlItem(x.hi)}" alt="" title="Segura ${esc(R.ITENS[x.hi].n)}">` : ""}
-        <img class="bx-img" src="${home(n, x.s)}" alt="" loading="lazy">
-        <b class="bx-nome">${x.a ? `“${esc(x.a)}”` : esc(nome(n))} ${sexoHTML(x)}</b>
+        <img class="bx-img" src="${home(n, x.s, x.fo || undefined)}" alt="" loading="lazy">
+        <b class="bx-nome">${x.a ? `“${esc(x.a)}”` : esc(x.fo && FORMA_PROPRIA[n] && FORMA_PROPRIA[n][x.fo] ? FORMA_PROPRIA[n][x.fo].nome : nome(n))} ${sexoHTML(x)}</b>
         <small class="bx-esp">${x.a ? esc(nome(n)) + " · " : ""}nº ${i + 1}${x.lv ? ` · Nv. ${x.lv}` : ""}</small>
         <span class="fz ${classeForca(x.f)}">${x.f === 100 ? "✦ " : ""}${x.f}%</span>${x.hb ? `<small class="bx-hab">${habHTML(x)}</small>` : ""}
         ${evo ? `<button type="button" class="bx-evo ${pronto ? "pronto" : ""}" data-evo="${n}:${i}">🧬 ${pronto ? "Pronto para evoluir" : "Evoluir"}</button>` : ""}
@@ -2653,7 +2659,7 @@
       ${lista.length > 1 ? `<div class="filtros ficha-filtros"><input type="search" class="fi-b" placeholder="Procurar apelido"><select class="fi-o"><option value="forca">Mais forte</option><option value="recente">Mais recente</option><option value="antiga">Mais antigo</option></select>
         <select class="fi-f"><option value="0">qualquer força</option><option value="50">50%+</option><option value="70">70%+</option><option value="90">90%+</option></select></div>` : ""}
       <div class="fi-lista">${lista.length ? lista.map((x, i) => `<div class="ind ${classeForca(x.f)}" data-i="${i}" data-f="${x.f}" data-t="${x.t || 0}" data-a="${esc((x.a || "").toLowerCase())}">
-        <div class="ind-cab"><b>#${i + 1}</b>${x.a ? `<span class="apelido">“${esc(x.a)}”</span>` : ""}${sexoHTML(x)}${x.s ? '<span class="sh">✦ shiny</span>' : ""}<span class="nota">${x.n || notaDe(x.f)}</span>${habHTML(x)}<span class="pct">${x.f}%</span></div>
+        <div class="ind-cab"><b>#${i + 1}</b>${x.a ? `<span class="apelido">“${esc(x.a)}”</span>` : ""}${sexoHTML(x)}${x.s ? '<span class="sh">✦ shiny</span>' : ""}${x.fo && FORMA_PROPRIA[n] && FORMA_PROPRIA[n][x.fo] ? `<span class="sh" style="color:#d68cff">💜 roxo</span>` : ""}<span class="nota">${x.n || notaDe(x.f)}</span>${habHTML(x)}<span class="pct">${x.f}%</span></div>
         ${nivelHTML(x)}${itemSegurarHTML(u, n, x, i, souEu(login))}${x.ev && x.ev.some(Boolean) ? `<div class="ind-ev">EV: ${["HP", "Atq", "Def", "AtqE", "DefE", "Vel"].map((t, k) => x.ev[k] ? `<span>${t} ${x.ev[k]}</span>` : "").join("")}</div>` : ""}
         <div class="ivs">${x.iv.map((v, k) => `<div><span>${ROT_IV[k]}</span><div class="iv-barra"><i style="width:${(v / 31) * 100}%" class="${v === 31 ? "max" : ""}"></i></div><em>${v}</em></div>`).join("")}</div>
         ${x.t ? `<small class="quando">capturado em ${new Date(x.t).toLocaleDateString("pt-BR")}</small>` : ""}
