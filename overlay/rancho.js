@@ -488,7 +488,9 @@
   function motivoDaycare(r) {
     return r.erro === "sozinho" ? `você só tem 1 ${nomeP(r.a)}, precisa de dois diferentes`
       : r.erro === "dittos" ? "dois Ditto não botam ovo"
-      : r.erro === "naobota" ? `${nomeP(r.n)} não bota ovo (grupo Desconhecido, como lendários e bebês)`
+      : r.erro === "naobota" ? (() => { const ev = S().evolucoes(r.n) || []; const BEB = S().BEBES; const bebe = ev.length && (BEB && (BEB.has ? BEB.has(r.n) : BEB.includes && BEB.includes(r.n)));
+          return bebe ? `${nomeP(r.n)} ainda é bebê e bebê não bota ovo. Evolua para ${ev.map((x) => USUM.nomeDe(x)).join(" ou ")} e ${ev.length > 1 ? "eles botam" : "ele bota"}!`
+            : `${nomeP(r.n)} não bota ovo (grupo Desconhecido, como os lendários)`; })()
       : r.erro === "grupo" ? `eles não são do mesmo grupo de ovo (${gpt(r.ga)} × ${gpt(r.gb)}). Um Ditto cruza com quase todos`
       : r.erro === "semsexo" ? "Pokémon sem sexo só bota ovo com um Ditto"
       : r.erro === "mesmosexo" ? `os dois são ${r.sx === "♀" ? "fêmeas ♀" : "machos ♂"}: precisa de um macho e uma fêmea (ou um Ditto)`
