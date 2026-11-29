@@ -406,6 +406,8 @@
     setInterval(atualizarPlacar, 3000);
 
     function adicionar(no) {
+      // cada tela pode escolher quais avisos mostra (ex: jogos.html só mostra troca, torre e party); mensagens do chat sempre aparecem
+      if (opcoes.filtroAviso && !no.classList.contains("msg")) { try { if (!opcoes.filtroAviso(no)) return; } catch (e) {} }
       lista.appendChild(no);
       while (lista.children.length > max) lista.firstElementChild.remove();
       const sumir = opcoes.sumir != null ? opcoes.sumir : CFG.sumirDepoisDeSegundos;   // cada tela pode ter o seu tempo (ex: jogos.html)
