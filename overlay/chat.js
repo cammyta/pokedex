@@ -529,7 +529,10 @@
       }
       if (cmd === "!pokemon" || cmd === "!parceiro") {
         // sem dizer a região, vale a forma de Alola (é a que aparece na grama e fica na caixa); "rattata kanto" não existe aqui
-        const p = USUM.formaPadraoAlola(USUM.lerPokemon(txt.slice(cmd.length)));
+        // "roxo" / "verde" escolhe a cor do Kecleon (o roxo só se a pessoa tiver capturado um roxo)
+        let txtP = txt.slice(cmd.length); const pedeCor = /\b(roxo|roxa|purple)\b/i.test(txtP) ? "roxo" : /\b(verde|green|normal)\b/i.test(txtP) ? "verde" : "";
+        if (pedeCor) txtP = txtP.replace(/\b(roxo|roxa|purple|verde|green|normal)\b/gi, " ");
+        const p = USUM.formaPadraoAlola(USUM.lerPokemon(txtP));
         if (p) {
           const SV = USUM.selvagens, livre = m.dono || USUM.modoDemo || !SV;
           // só iniciais de Alola, Pikachu, Eevee, Clefairy ou Pokémon que a pessoa capturou; shiny só se capturou shiny
@@ -544,7 +547,13 @@
           p.shiny = !!((p.shiny && (livre || SV.pode(m.login, p.num, true))) || sorteado);
           const novo = p.kanto ? { num: p.num, forma: "", shiny: p.shiny, kanto: true } : { num: p.num, forma: p.forma, shiny: p.shiny };
           // forma do Pokémon que a pessoa capturou (Oricorio Pom-Pom, Flabébé amarela...): vale a do melhor da caixa
-          if (SV && !p.forma && !p.kanto) { const ind = SV.individuos(m.login, p.num).find((x) => !!x.s === !!p.shiny && x.f); if (ind) novo.forma = ind.f; }
+          if (SV && !p.forma && !p.kanto) {
+            if (p.num === 352 && pedeCor) {
+              if (pedeCor === "verde") novo.forma = "";
+              else if (livre || SV.individuos(m.login, 352).some((x) => x.f === "0001")) novo.forma = "0001";
+              else { aviso(times()[m.login], `💜 <b>${esc(m.nome)}</b>, você ainda não tem um <b>Kecleon roxo</b>! Às vezes um Kecleon da grama aparece roxo 👀`, { num: 352, forma: "0001", shiny: false }); return; }
+            } else { const ind = SV.individuos(m.login, p.num).find((x) => !!x.s === !!p.shiny && x.f); if (ind) novo.forma = ind.f; }
+          }
           mudar(m, "usum_parceiros", (x) => (x[m.login] = novo));
           // o inicial escolhido vai para a Pokédex da pessoa (com status sorteados), uma vez só por espécie
           let ganhou = false;
@@ -639,8 +648,8 @@
           umaVez(m, () => {
             const a1 = SV.tirarUm(pd.de, pd.dou.num, pd.dou.shiny, pd.dou.qual), a2 = SV.tirarUm(m.login, quero.num, quero.shiny, quero.qual);
             if (!a1 || !a2) return;
-            SV.guardar(m.login, m.nome, recebeEu, !!a1.ind.s, a1.ind.iv, a1.ind.a);   // o Pokémon chega com os mesmos status (e o apelido)
-            SV.guardar(pd.de, nomeEle, recebeEle, !!a2.ind.s, a2.ind.iv, a2.ind.a);
+            SV.guardar(m.login, m.nome, recebeEu, !!a1.ind.s, a1.ind.iv, a1.ind.a, a1.ind.n, a1.ind.f || "");   // chega com os mesmos status, apelido, natureza e forma (ex: Kecleon roxo)
+            SV.guardar(pd.de, nomeEle, recebeEle, !!a2.ind.s, a2.ind.iv, a2.ind.a, a2.ind.n, a2.ind.f || "");
             const pa = ler("usum_parceiros", {});   // se deu o último da espécie que era o parceiro, vira ovo
             if (a1.acabou && pa[pd.de] && pa[pd.de].num === pd.dou.num) delete pa[pd.de];
             if (a2.acabou && pa[m.login] && pa[m.login].num === quero.num) delete pa[m.login];
