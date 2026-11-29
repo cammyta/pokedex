@@ -150,8 +150,12 @@
   }
 
   /* ---- caixa: usum_caixa = { login: { nome, p: { "722": { q, s, t } } } } ---- */
-  const ler = (k, p) => { try { return JSON.parse(localStorage.getItem(k) || "null") || p; } catch (e) { return p; } };
-  const gravar = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  // leitura em lote: enquanto um cálculo só de leitura roda (ex: montar os dados do site), cada chave é lida (JSON.parse) uma vez só.
+  // Antes a caixa inteira (~340 KB) era relida dezenas de vezes por rodada e isso pesava o PC.
+  window.USUM_emLote = window.USUM_emLote || ((fn) => { if (window.__usumLote) return fn(); window.__usumLote = new Map(); try { return fn(); } finally { window.__usumLote = null; } });
+  const ler = (k, p) => { const c = window.__usumLote; if (c && c.has(k)) return c.get(k) || p;
+    let v = null; try { v = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) {} if (c) c.set(k, v); return v || p; };
+  const gravar = (k, v) => { if (window.__usumLote) window.__usumLote.delete(k); localStorage.setItem(k, JSON.stringify(v)); };
   function caixa(login) { return (ler("usum_caixa", {})[login] || { p: {} }); }
   /* ---- status: cada Pokémon capturado tem 6 valores de força (0 a 31, como os IVs dos jogos) ----
      l: [{ iv: [ps, atq, def, atqE, defE, vel], s: 0|1, t: data }]. Força = soma / 186 (100% = perfeito) */
