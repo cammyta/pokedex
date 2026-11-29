@@ -9,8 +9,12 @@
   const S = () => USUM.selvagens;
   const CFG = Object.assign({ dojoMinutos: 60, dojoEV: 24, chanceDrop: 0.25, dropsRaid: 3, minutosEstagio: 15, pescaMinutos: 3, canteiros: 3, ovoMinutos: 20, chocarMinutos: 30, maxOvos: 6,
     bonusForca: 0.4, amizadeBorda: 60, pedreiraMinutos: 8, apiarioMinutos: 30, chanceHiperMel: 0.04, chanceMelFalha: 0.35 }, (window.USUM_CONFIG || {}).rancho);
-  const ler = (k, p) => { try { return JSON.parse(localStorage.getItem(k) || "null") || p; } catch (e) { return p; } };
-  const gravar = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  // leitura em lote: enquanto um cálculo só de leitura roda (ex: montar os dados do site), cada chave é lida (JSON.parse) uma vez só.
+  // Antes a caixa inteira (~340 KB) era relida dezenas de vezes por rodada e isso pesava o PC.
+  window.USUM_emLote = window.USUM_emLote || ((fn) => { if (window.__usumLote) return fn(); window.__usumLote = new Map(); try { return fn(); } finally { window.__usumLote = null; } });
+  const ler = (k, p) => { const c = window.__usumLote; if (c && c.has(k)) return c.get(k) || p;
+    let v = null; try { v = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) {} if (c) c.set(k, v); return v || p; };
+  const gravar = (k, v) => { if (window.__usumLote) window.__usumLote.delete(k); localStorage.setItem(k, JSON.stringify(v)); };
   const SPR = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/";
   const PASTA = /github\.io$|^file:.*pokedex-site/.test(location.hostname || location.href) ? "assets/rancho/" : "pokedex-site/assets/rancho/";
   const LOCAIS = { essencia: "brilho.png", mel: "mel.png", "hiper-mel": "hiper-mel.png", tm: "tm.png", "slot-golpe": "slot-golpe.png" };
