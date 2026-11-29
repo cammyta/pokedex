@@ -828,7 +828,7 @@
   const app = document.getElementById("app");
   const JOGO = (id) => (window.USUM_JOGOS || []).find((j) => j.id === id) || null;
   const TREIN = (id) => (window.USUM_TREINADORES || []).find((t) => t.id === id) || null;
-  const capa = (j, cls) => !j ? "" : j.capa ? `<img class="${cls || "capa"}" src="assets/jogos/${j.id}.jpg" alt="Pokémon ${esc(j.nome)}">`
+  const capa = (j, cls) => !j ? "" : j.capa ? `<img loading="lazy" decoding="async" class="${cls || "capa"}" src="assets/jogos/${j.id}.jpg" alt="Pokémon ${esc(j.nome)}">`
     : (cls ? "🎮" : `<div class="capa-txt">Pokémon<br>${esc(j.nome)}</div>`);
   const GEN = { m: ["♂", "Menino"], f: ["♀", "Menina"], nb: ["NB", "Não-binário"] };
   function slots(t) {
@@ -908,7 +908,7 @@
     let i = 0; NIVEIS_REP.forEach((n, k) => { if (pts >= n.min) i = k; });
     return { pts, nivel: NIVEIS_REP[i], prox: NIVEIS_REP[i + 1] || null, partes, menos };
   }
-  const iconeRep = (n, cls) => `<span class="rep-ico ${cls || ""}" style="--c:${n.cor}"><img src="assets/rep/${n.item}.png" alt="" title="${esc(n.nome)}"></span>`;
+  const iconeRep = (n, cls) => `<span class="rep-ico ${cls || ""}" style="--c:${n.cor}"><img loading="lazy" decoding="async" src="assets/rep/${n.item}.png" alt="" title="${esc(n.nome)}"></span>`;
   function repHtml(u) {
     const r = reputacao(u), n = r.nivel;
     const ini = Math.max(n.min, -100), fim = r.prox ? r.prox.min : n.min + 1;
@@ -949,14 +949,20 @@
     try {
       const n = await baixarGist(GIST);
       if (!n || !n.t || n.em === D.em) return;
+      // só redesenha se mudou o que está na tela: no perfil, os dados daquela pessoa; nas outras páginas, no máximo a cada 90 s.
+      // (redesenhar a página toda a cada pacote novo deixava o site travando, principalmente no celular)
+      const q0 = new URLSearchParams(location.search), lg = achar(q0.get("u") || location.hash.slice(1));
+      const mudouTela = lg ? JSON.stringify(D.t[lg]) !== JSON.stringify(n.t[lg]) || (q0.get("p") === "torre") : Date.now() - (window.__ultRota || 0) > 90e3;
       D = n; window.__pokedexDados = n;
+      if (!mudouTela) { const rd = document.getElementById("rodape"); if (rd) rd.textContent = "Atualizado " + quando(D.em) + " · os dados sobem sozinhos durante a live"; return; }
       const ocupado = document.querySelector(".ficha-fundo, .tw-arena.ativo, .tw-campo.ativo, .tw-bt-fundo") || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName));
       const rodape = document.getElementById("rodape"); if (rodape) rodape.textContent = "Atualizado " + quando(D.em) + " · os dados sobem sozinhos durante a live";
       if (!ocupado) { const y = scrollY; rota(); scrollTo(0, y); }
     } catch (e) {}
-  }, 15e3);
+  }, 30e3);   // o servidor publica no máximo 1 vez por minuto (limite do GitHub), então 30 s basta
 
   function rota() {
+    window.__ultRota = Date.now();
     const p = new URLSearchParams(location.search);
     const u = p.get("u") || location.hash.slice(1);
     const pag = p.get("p") || (u ? "perfil" : "inicio");
@@ -1142,7 +1148,7 @@
   }
   function paginaJogar() {
     const linha = (c, d) => `<tr><td><code>${esc(c)}</code></td><td>${d}</td></tr>`;
-    const bola = (id, nome, f) => `<tr><td><img src="assets/bolas/${id}-ball.png" alt="">${nome}</td><td>${f}</td></tr>`;
+    const bola = (id, nome, f) => `<tr><td><img loading="lazy" decoding="async" src="assets/bolas/${id}-ball.png" alt="">${nome}</td><td>${f}</td></tr>`;
     const pergunta = (q, r) => `<details class="faq"><summary>${q}</summary><div>${r}</div></details>`;
     app.innerHTML = `
       <h2>Comece aqui</h2>
@@ -1386,7 +1392,7 @@
     t.onerror = () => { if (++i < l.length) t.src = l[i]; };
     img.dataset.k = k; t.src = l[0];
   }
-  function spriteTreinador(L, cls) { return `<img class="${cls || "tr-spr"}" alt="" data-sp="${esc(JSON.stringify(L.sp || []))}">`; }
+  function spriteTreinador(L, cls) { return `<img loading="lazy" decoding="async" class="${cls || "tr-spr"}" alt="" data-sp="${esc(JSON.stringify(L.sp || []))}">`; }
   function ligarSprites(raiz) {
     raiz.querySelectorAll("img[data-sp]:not([data-ok])").forEach((im) => {
       im.dataset.ok = "1"; const l = JSON.parse(im.dataset.sp || "[]"); let i = 0;
@@ -1409,7 +1415,7 @@
       return `<div class="tw-lid ${st} ${meu && i === alvo && (usadas < T.CFG.porDia || login === D.canal) ? "meu" : ""}" data-i="${i}" tabindex="0" style="--tc:${TW_COR[Lid.tipo]}" title="Ver o time de ${esc(Lid.n)}">
         ${u ? `<span class="ins" title="${ganhou.has(i) ? "Insígnia conquistada" : "Insígnia ainda não conquistada"}">${icInsignia(Lid)}</span>` : ""}
         ${spriteTreinador(Lid)}<b>${esc(Lid.n)}</b><small>${esc(Lid.tit)} · ${esc(NOME_TIPO[Lid.tipo] || Lid.tipo)}</small><small>${nv(i, false)}</small>
-        <div class="tw-time">${Lid.time.map(([n], k) => `<img data-ret="${n}:0" alt="" title="${esc(nome(n))}" class="${k >= T.qtdLider(i, false) ? "pz" : ""}">`).join("")}</div></div>`; };
+        <div class="tw-time">${Lid.time.map(([n], k) => `<img loading="lazy" decoding="async" data-ret="${n}:0" alt="" title="${esc(nome(n))}" class="${k >= T.qtdLider(i, false) ? "pz" : ""}">`).join("")}</div></div>`; };
     const nevoa = [["kanto", 4.2, 30], ["johto", 22.6, 18], ["hoenn", 44.9, 30], ["sinnoh", 53.6, 12], ["unova", 88, 22]];
     app.innerHTML = `<h2>🗼 Torre dos Líderes</h2>
       <p class="sub">Monte sua party e suba a torre: os líderes de cada região esperam lá dentro, um depois do outro. Hoje só a <b>Torre de Alola</b> está aberta.</p>
@@ -1508,10 +1514,10 @@
         <div class="tw-prep">
           <div class="lid">${spriteTreinador(Lid)}<div><small>Próximo desafio${pesadelo ? " · 😈 pesadelo" : ""}</small><h3 style="margin:2px 0">${esc(Lid.tit)} ${esc(Lid.n)}</h3>
             <span class="sub">${esc(NOME_TIPO[Lid.tipo] || Lid.tipo)} · ${q} Pokémon · Nv. ${Math.min(...t.map((x) => x.lv))}–${Math.max(...t.map((x) => x.lv))}</span>
-            <div class="tw-time" style="justify-content:flex-start">${t.map((x) => `<img data-ret="${x.num}:0" alt="" title="${esc(nome(x.num))}">`).join("")}</div></div></div>
+            <div class="tw-time" style="justify-content:flex-start">${t.map((x) => `<img loading="lazy" decoding="async" data-ret="${x.num}:0" alt="" title="${esc(nome(x.num))}">`).join("")}</div></div></div>
           ${tw.v ? `<div class="tw-modo"><label><input type="radio" name="twm" value="0" ${pesadelo ? "" : "checked"}> Normal</label><label><input type="radio" name="twm" value="1" ${pesadelo ? "checked" : ""}> 😈 Pesadelo</label></div>` : ""}
           <p class="sub" style="color:#d7efe9">Sua party, na ordem em que entra. Contra ${esc(Lid.n)} lutam os <b>${Math.min(q, ordem.length)} primeiros</b>. Use ▲ para mudar a ordem.</p>
-          <ol class="tw-ordem">${ordem.map(([n, s], k) => { const x = lutadorSite(u, n, s); return `<li class="${k >= q ? "fora" : ""}"><img src="${home(n, s)}" alt=""><span><b>${esc(x.a ? "“" + x.a + "”" : nome(n))}</b> <small>Nv. ${x.lv} · ${esc(x.mv.filter(Boolean).join(" · "))}</small></span>${k ? `<button type="button" class="r-btn" data-up="${k}" title="Subir">▲</button>` : ""}</li>`; }).join("")}</ol>
+          <ol class="tw-ordem">${ordem.map(([n, s], k) => { const x = lutadorSite(u, n, s); return `<li class="${k >= q ? "fora" : ""}"><img loading="lazy" decoding="async" src="${home(n, s)}" alt=""><span><b>${esc(x.a ? "“" + x.a + "”" : nome(n))}</b> <small>Nv. ${x.lv} · ${esc(x.mv.filter(Boolean).join(" · "))}</small></span>${k ? `<button type="button" class="r-btn" data-up="${k}" title="Subir">▲</button>` : ""}</li>`; }).join("")}</ol>
           <div class="tw-botoes"><button type="button" class="r-btn" data-comecar>⚔️ Começar a luta</button><small class="sub" style="color:#d7efe9">Começar gasta 1 das ${T.CFG.porDia} chances da live. Ganhando, você segue lutando; perder encerra a subida.</small></div>
         </div></div>`;
       ligarSprites(fundo);
@@ -1529,12 +1535,12 @@
       const semente = (Math.random() * 4294967295) >>> 0, st = T.novaLuta(meus, lid, semente);
       fundo.innerHTML = `<div class="tw-bt"><div class="tw-bt-topo"><h3>${icInsignia(Lid)} ${esc(Lid.tit)} ${esc(Lid.n)}${pesadelo ? " · 😈" : ""}${revanche ? " · revanche" : ""}</h3><button type="button" class="r-btn" data-x>✕ Desistir</button></div>
         <div class="tw-campo ${pesadelo ? "pz" : ""}">
-          <img class="tw-lider-spr" alt="" data-sp="${esc(JSON.stringify(Lid.sp || []))}">
-          <img class="tw-pk op sai" alt=""><img class="tw-pk eu sai" alt="">
+          <img loading="lazy" decoding="async" class="tw-lider-spr" alt="" data-sp="${esc(JSON.stringify(Lid.sp || []))}">
+          <img loading="lazy" decoding="async" class="tw-pk op sai" alt=""><img loading="lazy" decoding="async" class="tw-pk eu sai" alt="">
           <div class="tw-caixa op" hidden><b></b><small></small><div class="tw-hp"><i></i></div><div class="tw-pips"></div></div>
           <div class="tw-caixa eu" hidden><b></b><small></small><div class="tw-hp"><i></i></div><span class="hpn"></span><div class="tw-pips"></div></div>
         </div>
-        <div class="tw-fala"><img class="tw-quem" alt=""><div><b></b><p></p></div></div>
+        <div class="tw-fala"><img loading="lazy" decoding="async" class="tw-quem" alt=""><div><b></b><p></p></div></div>
         <div class="tw-acoes"></div><div class="tw-party" hidden></div></div>`;
       ligarSprites(fundo);
       const $ = (s) => fundo.querySelector(s), campo = $(".tw-campo"), acoes = $(".tw-acoes"), painel = $(".tw-party");
@@ -1578,7 +1584,7 @@
       }
       function mostrarParty(obrigado) {
         painel.hidden = false;
-        painel.innerHTML = st.a.map((x, k) => `<button type="button" data-s="${k}" class="${k === st.ia ? "atual" : ""}" ${x.hp <= 0 || (k === st.ia && !obrigado) ? "disabled" : ""}><img src="${home(x.num, x.s)}" alt=""><span><b>${esc(nomeLado(0, k))}</b><div class="tw-hp"><i style="width:${(x.hp / x.max) * 100}%"></i></div><small>${x.hp}/${x.max}</small></span></button>`).join("")
+        painel.innerHTML = st.a.map((x, k) => `<button type="button" data-s="${k}" class="${k === st.ia ? "atual" : ""}" ${x.hp <= 0 || (k === st.ia && !obrigado) ? "disabled" : ""}><img loading="lazy" decoding="async" src="${home(x.num, x.s)}" alt=""><span><b>${esc(nomeLado(0, k))}</b><div class="tw-hp"><i style="width:${(x.hp / x.max) * 100}%"></i></div><small>${x.hp}/${x.max}</small></span></button>`).join("")
           + (obrigado ? "" : `<button type="button" data-volta>↩ Voltar</button>`);
         painel.querySelectorAll("[data-s]").forEach((bt) => (bt.onclick = () => agir("abcdef"[+bt.dataset.s])));
         const v = painel.querySelector("[data-volta]"); if (v) v.onclick = () => { painel.hidden = true; };
@@ -1682,7 +1688,7 @@
     fundo.innerHTML = `<div class="ficha tw-ficha"><button class="fechar-ficha" title="Fechar">✕</button>
       <div class="ficha-topo">${spriteTreinador(Lid)}<div><small>${esc(Lid.tit)} · ${esc(Lid.lugar || "")}</small><h3>${esc(Lid.n)}</h3><span>${Lid.campeao ? "Campeão da torre" : "Especialista em " + esc(NOME_TIPO[Lid.tipo] || Lid.tipo)} · ${q === 6 ? "6 Pokémon" : q + " Pokémon no normal, 6 no pesadelo"}</span></div></div>
       <p class="sub">“${esc(Lid.ola[Lid.ola.length - 1])}”</p>
-      <div class="tw-ftime">${Lid.time.map(([n, m1, m2], k) => `<div class="tw-fpk ${k >= q ? "pz" : ""}"><img data-ret="${n}:0" alt=""><div><b>${esc(nome(n))}</b><small>${k < q ? "Nv. " + tn[k].lv + " · " : ""}pesadelo Nv. ${tp[k].lv}</small><small>⚔️ ${esc(m1)} · ${esc(m2)}</small></div></div>`).join("")}</div>
+      <div class="tw-ftime">${Lid.time.map(([n, m1, m2], k) => `<div class="tw-fpk ${k >= q ? "pz" : ""}"><img loading="lazy" decoding="async" data-ret="${n}:0" alt=""><div><b>${esc(nome(n))}</b><small>${k < q ? "Nv. " + tn[k].lv + " · " : ""}pesadelo Nv. ${tp[k].lv}</small><small>⚔️ ${esc(m1)} · ${esc(m2)}</small></div></div>`).join("")}</div>
       ${q < 6 ? `<p class="sub">Os apagados só entram no modo pesadelo.</p>` : ""}
       ${rev ? `<div class="tw-botoes" style="margin-top:12px"><button type="button" class="r-btn" data-rev>⚔️ Lutar de novo</button><small class="sub">Você já tem essa insígnia. A revanche gasta 1 chance e dá XP para a party; ganhando, você continua lutando.</small></div>` : ""}</div>`;
     document.body.appendChild(fundo); ligarSprites(fundo);
@@ -1712,16 +1718,16 @@
     });
     box.innerHTML = `<h3 class="tw-etapa" style="font-size:18px">🎬 Última batalha automática <small class="sub">${new Date(log.t * 1000).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${log.pz ? " · 😈 pesadelo" : ""}</small></h3>
       <div class="tw-campo ${log.pz ? "pz" : ""}">
-        <img class="tw-lider-spr fora" alt="">
-        <img class="tw-pk op sai" alt=""><img class="tw-pk eu sai" alt="">
+        <img loading="lazy" decoding="async" class="tw-lider-spr fora" alt="">
+        <img loading="lazy" decoding="async" class="tw-pk op sai" alt=""><img loading="lazy" decoding="async" class="tw-pk eu sai" alt="">
         <div class="tw-caixa op" hidden><b></b><small></small><div class="tw-hp"><i></i></div><div class="tw-pips"></div></div>
         <div class="tw-caixa eu" hidden><b></b><small></small><div class="tw-hp"><i></i></div><span class="hpn"></span><div class="tw-pips"></div></div>
         <button type="button" class="tw-play"><span>▶ Assistir a batalha</span></button>
       </div>
-      <div class="tw-fala"><img class="tw-quem" alt=""><div><b></b><p></p></div></div>
+      <div class="tw-fala"><img loading="lazy" decoding="async" class="tw-quem" alt=""><div><b></b><p></p></div></div>
       <div class="tw-ctrl"><button type="button" data-a="pausa">⏸ Pausar</button><button type="button" data-a="vel">⏩ 1x</button><button type="button" data-a="pula">⏭ Próxima luta</button></div>
       <div class="tw-lutas">${log.l.map((b, k) => `<button type="button" data-k="${k}" class="${b.v ? "v" : "d"}">${icInsignia(L[b.i])} ${esc(L[b.i].n)} ${b.v ? "✔" : "✘"}</button>`).join("")}</div>
-      ${(log.xp || []).length ? `<div class="tw-xp">${log.xp.map(([n, s, xp, a, lv]) => `<span><img src="${home(n, !!s)}" alt="">${esc(nome(n))} +${xp} XP${lv > a ? ` · Nv. ${a} → <b>${lv}</b>` : ""}</span>`).join("")}</div>` : ""}`;
+      ${(log.xp || []).length ? `<div class="tw-xp">${log.xp.map(([n, s, xp, a, lv]) => `<span><img loading="lazy" decoding="async" src="${home(n, !!s)}" alt="">${esc(nome(n))} +${xp} XP${lv > a ? ` · Nv. ${a} → <b>${lv}</b>` : ""}</span>`).join("")}</div>` : ""}`;
     const $ = (s) => box.querySelector(s), campo = $(".tw-campo"), fala = $(".tw-fala");
     const spr = [$(".tw-pk.eu"), $(".tw-pk.op")], caixa = [$(".tw-caixa.eu"), $(".tw-caixa.op")], lspr = $(".tw-lider-spr");
     let ptr = 0, tim = null, vel = 1, tocando = false, cur = null;   // cur: { b, Lid, hp: [[...], [...]], at: [i, i] }
@@ -1810,10 +1816,10 @@
         <li><b>Suba o nível</b> se precisar: conversando no chat, no dojo do rancho e vencendo líderes na Torre.</li>
         <li><b>Evolua</b>: com o Pokémon como parceiro, resgate <b>Evoluir meu Pokémon</b> nos pontos do canal e escreva o nome da evolução (ex: <i>jolteon</i>). A pedra sai sozinha da mochila.</li>
       </ol>
-      ${meus.length ? `<section class="ev-meus"><h3>Seus Pokémon que evoluem com item</h3><div class="ev-lista">${meus.map(([de, para, item]) => `<div class="ev-linha">${pk(de)}<span class="seta">→</span>${pk(para)}<span class="ev-it ${bolsa[item] > 0 ? "ok" : ""}"><img src="${R.urlItem(item)}" alt="">${esc(R.ITENS[item].n)} ${bolsa[item] > 0 ? `✅ ${bolsa[item]}` : "❌"}</span></div>`).join("")}</div></section>` : ""}
+      ${meus.length ? `<section class="ev-meus"><h3>Seus Pokémon que evoluem com item</h3><div class="ev-lista">${meus.map(([de, para, item]) => `<div class="ev-linha">${pk(de)}<span class="seta">→</span>${pk(para)}<span class="ev-it ${bolsa[item] > 0 ? "ok" : ""}"><img loading="lazy" decoding="async" src="${R.urlItem(item)}" alt="">${esc(R.ITENS[item].n)} ${bolsa[item] > 0 ? `✅ ${bolsa[item]}` : "❌"}</span></div>`).join("")}</div></section>` : ""}
       <div class="filtros"><input type="search" id="evb" placeholder="Procurar um Pokémon ou item (ex: eevee, trovão)"></div>
       <div class="ev-grade" id="evg">${itens.map((id) => `<section class="ev-card" data-busca="${esc((R.ITENS[id].n + " " + porItem[id].map(([a, b]) => nome(a) + " " + nome(b)).join(" ")).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""))}">
-          <div class="ev-cab"><img src="${R.urlItem(id)}" alt=""><div><h3>${esc(R.ITENS[id].n)}</h3><small>${R.ITENS[id].c === "pedra" ? "Pedra de evolução" : "Item de evolução"}${u ? ` · você tem <b>${bolsa[id] || 0}</b>` : ""}</small></div></div>
+          <div class="ev-cab"><img loading="lazy" decoding="async" src="${R.urlItem(id)}" alt=""><div><h3>${esc(R.ITENS[id].n)}</h3><small>${R.ITENS[id].c === "pedra" ? "Pedra de evolução" : "Item de evolução"}${u ? ` · você tem <b>${bolsa[id] || 0}</b>` : ""}</small></div></div>
           <p class="ev-onde">📍 Onde achar: ${esc(R.ondeAchar(id))}.</p>
           <div class="ev-lista">${porItem[id].map(([de, para]) => `<div class="ev-linha">${pk(de)}<span class="seta">→</span>${pk(para)}</div>`).join("")}</div></section>`).join("")}</div>`;
     const busca = app.querySelector("#evb");
@@ -1844,15 +1850,15 @@
 
       <h2>Bolas para comprar</h2>
       <div class="bolas-grade">
-        <div class="bola-card"><img src="assets/bolas/poke-ball.png" alt=""><div><b>Poké Ball</b><small>Todo mundo tem, infinita. Captura normal.</small><span class="tag-bola gratis">Grátis</span></div></div>
-        ${loja.slice().sort((a, b) => (PRECO[a.id] || 0) - (PRECO[b.id] || 0)).map((b) => `<div class="bola-card"><img src="assets/bolas/${b.id}-ball.png" alt=""><div><b>${esc(b.nome)}</b><small>${esc(b.efeito)}</small><span class="tag-bola">${PRECO[b.id] ? PRECO[b.id].toLocaleString("pt-BR") + " Shuka Coins" : "Pontos do canal"}</span></div></div>`).join("")}
+        <div class="bola-card"><img loading="lazy" decoding="async" src="assets/bolas/poke-ball.png" alt=""><div><b>Poké Ball</b><small>Todo mundo tem, infinita. Captura normal.</small><span class="tag-bola gratis">Grátis</span></div></div>
+        ${loja.slice().sort((a, b) => (PRECO[a.id] || 0) - (PRECO[b.id] || 0)).map((b) => `<div class="bola-card"><img loading="lazy" decoding="async" src="assets/bolas/${b.id}-ball.png" alt=""><div><b>${esc(b.nome)}</b><small>${esc(b.efeito)}</small><span class="tag-bola">${PRECO[b.id] ? PRECO[b.id].toLocaleString("pt-BR") + " Shuka Coins" : "Pontos do canal"}</span></div></div>`).join("")}
       </div>
       <p class="sub secao"><b>Dicas:</b> guarde a Master Ball para um lendário ou shiny; a Quick Ball é para quem digita rápido e a Timer Ball para quem espera até o fim da barra; a Repeat Ball é ótima para pegar repetidos para trocar com os amigos.</p>
 
       <h2>Bolas de sub (só visual)</h2>
       <p class="sub">Subs do canal podem escolher uma bola de enfeite com <code>!ball nome</code> (ex: <code>!ball love</code>). Ela aparece no encaixe ao lado da sua fotinha no chat da live, mas na captura funciona como a Poké Ball. Não precisa comprar.</p>
       <div class="bolas-grade">
-        ${SUB.map(([id, n]) => `<div class="bola-card"><img src="assets/bolas/${id}-ball.png" alt=""><div><b>${n}</b><span class="tag-bola sub">Subs · <code>!ball ${id}</code></span></div></div>`).join("")}
+        ${SUB.map(([id, n]) => `<div class="bola-card"><img loading="lazy" decoding="async" src="assets/bolas/${id}-ball.png" alt=""><div><b>${n}</b><span class="tag-bola sub">Subs · <code>!ball ${id}</code></span></div></div>`).join("")}
       </div>`;
   }
 
@@ -1898,13 +1904,13 @@
     lembrar(login);
     app.innerHTML = `
       <section class="perfil ${u.t || ""}">
-        <div class="foto">${u.av && TREIN(u.av) ? `<img class="treinador" src="assets/treinadores/${u.av}.png" alt="">` : ""}${parc ? `<img class="parceiro ${u.av ? "" : "so"}" src="${home(parc.num, parc.shiny, parc.forma)}" alt="">` : `<img class="parceiro ovo ${u.av ? "" : "so"}" src="assets/ovo.png" alt="" title="Ainda não escolheu parceiro">`}</div>
+        <div class="foto">${u.av && TREIN(u.av) ? `<img loading="lazy" decoding="async" class="treinador" src="assets/treinadores/${u.av}.png" alt="">` : ""}${parc ? `<img loading="lazy" decoding="async" class="parceiro ${u.av ? "" : "so"}" src="${home(parc.num, parc.shiny, parc.forma)}" alt="">` : `<img loading="lazy" decoding="async" class="parceiro ovo ${u.av ? "" : "so"}" src="assets/ovo.png" alt="" title="Ainda não escolheu parceiro">`}</div>
         <div>
           <div class="nome">${esc(u.n || login)} ${u.g && GEN[u.g] ? `<span class="genero ${u.g}" title="${GEN[u.g][1]}">${GEN[u.g][0]}</span>` : ""} ${u.t ? `<span class="time ${u.t}">Equipe ${u.t === "sol" ? "Sol" : "Lua"}</span>` : ""}</div>
           <div class="parc">${parc ? "Parceiro: <b>" + esc(nome(parc.num)) + "</b>" + (parc.shiny ? " ✦ shiny" : "") : "🥚 Parceiro ainda no ovo: escolha com <b>!pokemon</b> no chat"}</div>
           <div class="tags">
             <span class="tag">🗺️ ${u.r ? "Região de <b>" + esc(u.r) + "</b>" : "Sem região <small>(!regiao alola)</small>"}</span>
-            <span class="tag">${u.fv ? `<img src="${home(u.fv[0], u.fv[1])}" alt="">Favorito: <b>${esc(nome(u.fv[0]))}</b>${u.fv[1] ? " ✦" : ""}` : "❤ Sem favorito <small>(!favorito pikachu)</small>"}</span>
+            <span class="tag">${u.fv ? `<img loading="lazy" decoding="async" src="${home(u.fv[0], u.fv[1])}" alt="">Favorito: <b>${esc(nome(u.fv[0]))}</b>${u.fv[1] ? " ✦" : ""}` : "❤ Sem favorito <small>(!favorito pikachu)</small>"}</span>
             ${u.jf && JOGO(u.jf) ? `<span class="tag">${capa(JOGO(u.jf), "mini-capa")} Jogo favorito: <b>${esc(JOGO(u.jf).nome)}</b></span>` : ""}
             ${u.g && GEN[u.g] ? `<span class="tag">${u.g === "nb" ? "" : GEN[u.g][0] + " "}${GEN[u.g][1]}</span>` : ""}
             ${u.fc ? `<span class="tag fc" id="fc" title="Clique para copiar">🎮 Friend code: <b>${esc(u.fc)}</b></span>` : ""}
@@ -1956,7 +1962,7 @@
       : `<p class="vazio">${jg ? "Monte o time desse jogo com <b>!meutime</b> no chat." : "Monte seu time com <b>!meutime rowlet pikachu eevee</b>. Use <b>!meujogo</b> para dizer qual jogo você está jogando."}</p>`}</div></div>`;
     const outros = Object.keys(tms).filter((k) => k !== (jg ? jg.id : "live") && (tms[k] || []).length);
     if (outros.length) h += `<div class="outros">` + outros.map((k) => { const j = JOGO(k);
-      return `<div class="item">${j ? capa(j, "mini-capa") : "📺"} <span style="min-width:150px">${j ? "Pokémon " + esc(j.nome) : "Time da live"}</span>${tms[k].map((x) => `<img class="s" src="${home(x[0], x[1])}" alt="">`).join("")}</div>`; }).join("") + `</div>`;
+      return `<div class="item">${j ? capa(j, "mini-capa") : "📺"} <span style="min-width:150px">${j ? "Pokémon " + esc(j.nome) : "Time da live"}</span>${tms[k].map((x) => `<img loading="lazy" decoding="async" class="s" src="${home(x[0], x[1])}" alt="">`).join("")}</div>`; }).join("") + `</div>`;
     return h;
   }
 
@@ -1970,7 +1976,7 @@
     por["ice-stone"] = (por["ice-stone"] || []).concat([28, 38]);
     const FORMAS = { "red-nectar": "Oricorio Baile", "yellow-nectar": "Oricorio Pom-Pom", "pink-nectar": "Oricorio Pa'u", "purple-nectar": "Oricorio Sensu",
       gracidea: "Shaymin Céu", "rotom-catalog": "formas do Rotom", "griseous-orb": "Giratina Origem", "reveal-glass": "Tornadus, Thundurus e Landorus Therian", "prison-bottle": "Hoopa Unbound" };
-    const lin = (id, txt) => `<tr><td style="white-space:nowrap"><img src="${R.urlItem(id)}" alt="" style="width:28px;height:28px;vertical-align:middle;image-rendering:pixelated"> <b>${esc(R.ITENS[id].n)}</b></td><td>${txt}</td></tr>`;
+    const lin = (id, txt) => `<tr><td style="white-space:nowrap"><img loading="lazy" decoding="async" src="${R.urlItem(id)}" alt="" style="width:28px;height:28px;vertical-align:middle;image-rendering:pixelated"> <b>${esc(R.ITENS[id].n)}</b></td><td>${txt}</td></tr>`;
     return `<h3 style="margin:18px 0 6px;font:600 17px Fredoka,sans-serif">Quem evolui com cada item</h3><table class="tabela">` +
       Object.keys(por).map((id) => lin(id, [...new Set(por[id])].map((n) => esc(nome(n)) + ([28, 38].includes(n) && id === "ice-stone" ? " de Alola" : "")).join(", "))).join("") +
       Object.keys(FORMAS).map((id) => lin(id, "muda para " + esc(FORMAS[id]))).join("") + `</table>
@@ -2137,7 +2143,7 @@
     (raiz || document).querySelectorAll(".pmd-spr:not([data-ok])").forEach(async (el) => {
       el.dataset.ok = "1";
       const n = +el.dataset.n, d = await pmdDados(n, el.dataset.s === "1");
-      if (!d) { el.innerHTML = `<img src="${ani(n, el.dataset.s === "1")}" alt="">`; el.classList.add("sem-pmd"); return; }
+      if (!d) { el.innerHTML = `<img loading="lazy" decoding="async" src="${ani(n, el.dataset.s === "1")}" alt="">`; el.classList.add("sem-pmd"); return; }
       const linhas = Math.max(1, Math.round(d.img.naturalHeight / d.fh)), lin = Math.min(linhas - 1, +el.dataset.dir || 0);
       const cv = document.createElement("canvas"); cv.width = d.fw; cv.height = d.fh; el.style.setProperty("--fw", d.fw); el.style.setProperty("--fh", d.fh);
       el.appendChild(cv);
@@ -2176,7 +2182,7 @@
     const [aco, fogo] = ajudantesSite(u, "forja"), [agua, grama] = ajudantesSite(u, "horta");
     const forjaOn = aco && fogo, hortaOn = agua && grama, parc = u.p ? u.p : null;
     const tem = (id) => it[id] || 0, pode = (c) => Object.entries(c).every(([id, n]) => tem(id) >= n);
-    const custo = (c) => Object.entries(c).map(([id, n]) => `<span class="cst ${tem(id) >= n ? "ok" : ""}" title="${esc(R.ITENS[id].n)}"><img src="${R.urlItem(id)}" alt="">${n}</span>`).join("");
+    const custo = (c) => Object.entries(c).map(([id, n]) => `<span class="cst ${tem(id) >= n ? "ok" : ""}" title="${esc(R.ITENS[id].n)}"><img loading="lazy" decoding="async" src="${R.urlItem(id)}" alt="">${n}</span>`).join("");
     const agora = Date.now(), est = (c) => c ? Math.min(3, Math.floor((agora - c.t) / ((c.d || R.CFG.minutosEstagio) * 60e3))) : -1;
     const eu = souEu(login), cx = Object.keys(u.c || {}).map(Number).sort((a, b) => nome(a).localeCompare(nome(b)));
     const fz = rn.fz || {}, am = rn.am || {}, br = new Set(rn.br || []), LIM = R.CFG.amizadeBorda;
@@ -2202,8 +2208,8 @@
         <a class="obj zona forja ${forjaOn ? "on" : ""}" href="#r-forja" title="Forja"><span class="rot">🔨 Forja</span></a>
         <span class="fogo-forja" aria-hidden="true"></span>
         ${pok(aco, "aco", "Aço/Terra/Pedra")}${pok(fogo, "fogo", "Fogo")}
-        <a class="horta" href="#r-horta" title="Horta"><span class="agua-horta" aria-hidden="true"></span>${hz.map((c, i) => c ? `<img class="planta" style="--i:${i}" src="${RA}${R.ESTAGIOS[est(c)]}.png" alt="">` : "").join("")}
-          ${hortaOn && hz.some(Boolean) ? `<img class="regar" src="${RA}regar.png" alt="">` : ""}<span class="rot">🌱 Horta</span></a>
+        <a class="horta" href="#r-horta" title="Horta"><span class="agua-horta" aria-hidden="true"></span>${hz.map((c, i) => c ? `<img loading="lazy" decoding="async" class="planta" style="--i:${i}" src="${RA}${R.ESTAGIOS[est(c)]}.png" alt="">` : "").join("")}
+          ${hortaOn && hz.some(Boolean) ? `<img loading="lazy" decoding="async" class="regar" src="${RA}regar.png" alt="">` : ""}<span class="rot">🌱 Horta</span></a>
         ${pok(agua, "agua", "Rega a horta")}${pok(grama, "grama", "Aduba a horta")}
         <button type="button" class="obj zona pedreira pedreira-ic" title="Pedreira: ver o que foi achado"><span class="picareta" aria-hidden="true">⛏️</span>${(rn.pd && rn.pd.ac || []).length ? `<b>${rn.pd.ac.length}</b>` : ""}<span class="rot">⛏️ Pedreira</span></button>
         ${pok(rn.pd && rn.pd.n, "mineiro", "Quebrando pedra")}
@@ -2211,67 +2217,67 @@
         ${pok(rn.ap && rn.ap.n, "abelha", "Fazendo mel")}
         <a class="obj zona dojo" href="#r-dojo" title="Dojo"><span class="rot">🥋 Dojo</span></a>
         ${pok(dj.a, "dojo1", "Treinando no dojo")}${pok(dj.b, "dojo2", "Treinando no dojo")}
-        <button class="obj daycare-ic" type="button" title="Day Care"><img src="${RA}ic-daycare.png" alt="Day Care">${dcOv.length ? `<b>${dcOv.length}</b>` : ""}</button>
-        <a class="obj pesca" href="#r-pesca" title="Pescar"><img src="${RA}boia.png" alt="Pesca"><span class="rot">🎣 Pesca</span></a>
+        <button class="obj daycare-ic" type="button" title="Day Care"><img loading="lazy" decoding="async" src="${RA}ic-daycare.png" alt="Day Care">${dcOv.length ? `<b>${dcOv.length}</b>` : ""}</button>
+        <a class="obj pesca" href="#r-pesca" title="Pescar"><img loading="lazy" decoding="async" src="${RA}boia.png" alt="Pesca"><span class="rot">🎣 Pesca</span></a>
       </div>`;
     // ---- mochila ----
     const ord = ["mel", "held", "tm", "pedra", "troca", "forma", "mat"], NOMEC = { held: "Itens de segurar (equipe na ficha do Pokémon: +20% de dano na Raid com golpes do tipo)", tm: "Golpes (use na ficha do Pokémon, em Pokédex)", mel: "Mel (chama Pokémon selvagem)", pedra: "Pedras de evolução", troca: "Itens de evolução", forma: "Itens de forma", mat: "Materiais" };
     const qr = (ranchoBusca || "").trim().toLowerCase();
     const ks = Object.keys(it).filter((k) => R.ITENS[k] && it[k] > 0 && (!qr || R.ITENS[k].n.toLowerCase().includes(qr)));
-    h += `<section class="painel" id="r-mochila"><h3><img src="${RA}ic-mochila.png" alt="">Mochila do rancho</h3><input type="search" class="r-busca" placeholder="Procurar item" value="${esc(ranchoBusca)}">` + (ks.length
+    h += `<section class="painel" id="r-mochila"><h3><img loading="lazy" decoding="async" src="${RA}ic-mochila.png" alt="">Mochila do rancho</h3><input type="search" class="r-busca" placeholder="Procurar item" value="${esc(ranchoBusca)}">` + (ks.length
       ? ord.filter((c) => ks.some((k) => R.ITENS[k].c === c)).map((c) => `<h4>${NOMEC[c]}</h4><div class="itens">` + ks.filter((k) => R.ITENS[k].c === c).map((k) =>
-          `<div class="it" title="${esc(R.ITENS[k].n)}"><img src="${R.urlItem(k)}" alt=""><b>${it[k]}</b><small>${esc(R.ITENS[k].n)}</small>${R.ITENS[k].c === "forma" ? btn("!usar " + R.ITENS[k].n.toLowerCase(), "Usar") : k === "mel" ? btn("!mel", "Usar") : k === "hiper-mel" ? btn("!hipermel", "Usar") : ""}</div>`).join("") + `</div>`).join("")
+          `<div class="it" title="${esc(R.ITENS[k].n)}"><img loading="lazy" decoding="async" src="${R.urlItem(k)}" alt=""><b>${it[k]}</b><small>${esc(R.ITENS[k].n)}</small>${R.ITENS[k].c === "forma" ? btn("!usar " + R.ITENS[k].n.toLowerCase(), "Usar") : k === "mel" ? btn("!mel", "Usar") : k === "hiper-mel" ? btn("!hipermel", "Usar") : ""}</div>`).join("") + `</div>`).join("")
       : `<p class="vazio">Vazia por enquanto. Cada Pokémon que você captura na live tem chance de deixar cair um item: Apricorns, minério, pedras de evolução e até itens raros que mudam a forma do Pokémon.</p>`) +
       `<p class="dica">Pedras e itens de evolução saem sozinhos da mochila quando você resgata <b>Evoluir meu Pokémon</b>. Itens de forma: <b>!usar néctar rosa</b>. Veja no chat com <b>!itens</b>.</p></section>`;
     // ---- horta ----
-    h += `<section class="painel" id="r-horta"><h3><img src="${RA}ic-horta.png" alt="">Horta</h3>
+    h += `<section class="painel" id="r-horta"><h3><img loading="lazy" decoding="async" src="${RA}ic-horta.png" alt="">Horta</h3>
       <div class="dupla">${[["Água (rega)", agua], ["Grama (aduba)", grama]].map(([t, n]) => `<div class="vaga ${n ? "ok" : ""}">${n ? pmdSpr(n, false, "vaga-spr") : `<span>?</span>`}<small>${t}</small><b>${n ? esc(nome(n)) : "falta"}${fzTxt(n)}</b></div>`).join("")}</div>
       ${pend.hf ? `<p class="pend">⏳ Mudança enviada. Esperando a live confirmar (menos de 1 min)…</p>` : ""}${trocaDupla("!horta", "water", "grass", agua, grama)}
-      <div class="canteiros">` + hz.map((c) => { if (!c) return `<div class="cant vazio-c"><img src="${RA}terra-seca.png" alt=""><small>livre</small></div>`;
+      <div class="canteiros">` + hz.map((c) => { if (!c) return `<div class="cant vazio-c"><img loading="lazy" decoding="async" src="${RA}terra-seca.png" alt=""><small>livre</small></div>`;
         const e = est(c), fim = c.t + 3 * (c.d || R.CFG.minutosEstagio) * 60e3, min = Math.max(0, Math.ceil((fim - agora) / 60e3));
-        return `<div class="cant"><img src="${RA}terra-molhada.png" alt=""><img class="pl" src="${RA}${R.ESTAGIOS[e]}.png" alt=""><small><img class="mi" src="${R.urlItem(c.s + "-apricorn")}" alt="">${e >= 3 ? "<b>pronto! !colher</b>" : "fruto em ~" + min + " min"}</small></div>`; }).join("") +
+        return `<div class="cant"><img loading="lazy" decoding="async" src="${RA}terra-molhada.png" alt=""><img loading="lazy" decoding="async" class="pl" src="${RA}${R.ESTAGIOS[e]}.png" alt=""><small><img loading="lazy" decoding="async" class="mi" src="${R.urlItem(c.s + "-apricorn")}" alt="">${e >= 3 ? "<b>pronto! !colher</b>" : "fruto em ~" + min + " min"}</small></div>`; }).join("") +
       `</div>` + (ctl ? `<div class="r-acoes">${hz.some((c) => c && est(c) >= 3) ? btn("!colher", "🍎 Colher tudo que está pronto") : ""}</div>` +
         (hz.some((c) => !c) ? `<div class="semear" data-form><b>🌱 Quer escolher a cor?</b> <small class="sub">(opcional: o Pokémon de Grama já planta sozinho)</small><div class="sementes">` + COR_AP.map(([c, pt]) => { const q = tem(c + "-apricorn");
-          return `<label class="semente ${q ? "" : "sem"}"><input type="radio" name="semente" value="${pt}" ${q ? "" : "disabled"}><img src="${R.urlItem(c + "-apricorn")}" alt=""><span>${pt[0].toUpperCase() + pt.slice(1)}</span><small>${q ? q + " na mochila" : "não tem"}</small></label>`; }).join("") +
+          return `<label class="semente ${q ? "" : "sem"}"><input type="radio" name="semente" value="${pt}" ${q ? "" : "disabled"}><img loading="lazy" decoding="async" src="${R.urlItem(c + "-apricorn")}" alt=""><span>${pt[0].toUpperCase() + pt.slice(1)}</span><small>${q ? q + " na mochila" : "não tem"}</small></label>`; }).join("") +
           `</div><button type="button" class="r-btn" data-cmd="!plantar {0}" ${COR_AP.some(([c]) => tem(c + "-apricorn")) ? "" : "disabled"}>Plantar no canteiro livre</button>${COR_AP.some(([c]) => tem(c + "-apricorn")) ? "" : `<small class="sub"> Você ainda não tem Apricorn: eles caem capturando Pokémon.</small>`}</div>`
         : `<p class="sub">Os ${R.CFG.canteiros} canteiros estão ocupados. Colha quando der fruto para plantar de novo.</p>`) : "") +
       `<p class="sub">🌱 ${grama ? `<b>${esc(nome(grama))}</b> planta sozinho nos canteiros vazios durante a live, e a cor do Apricorn depende do tipo dele` : "Com um Pokémon de Grama na caixa, ele planta sozinho nos canteiros vazios durante a live"} (de graça). Você só precisa <b>colher</b>.</p>
       <p class="sub">💪 Ajudantes fortes fazem crescer mais rápido (até 40% com força 100%).</p><p class="sub">Plante um Apricorn com <b>!plantar azul</b> (vermelho, amarelo, verde, rosa, branco, preto). O Pokémon de Água rega, o de Grama aduba e em ${R.CFG.minutosEstagio * 3} minutos dá 2 ou 3 Apricorns daquela cor (às vezes Pó Estelar). Colha com <b>!colher</b>.</p></section>`;
     // ---- pesca ----
     const VN = ["Vara Velha", "Vara Boa", "Super Vara"], VK = ["vara-velha", "vara-boa", "vara-super"];
-    h += `<section class="painel" id="r-pesca"><h3><img src="${RA}ic-pesca.png" alt="">Pesca</h3>
-      <div class="vara"><img src="${RA}${VK[vr]}.png" alt=""><div><b>${VN[vr]}</b><p class="sub">${ctl ? btn("!pescar", "🎣 Pescar") + "<br>" : ""}Digite <b>!pescar</b> no chat (1 vez a cada ${R.CFG.pescaMinutos} min). ${vr < 2 ? "Forje uma vara melhor para peixes mais raros." : "Sua vara é a melhor!"}</p></div></div>
-      <div class="peixes">${R.PEIXES[vr].map(([n]) => `<img src="${mini(n)}" alt="" title="${esc(nome(n))}" class="${(u.c || {})[n] ? "tem" : ""}">`).join("")}</div></section>`;
+    h += `<section class="painel" id="r-pesca"><h3><img loading="lazy" decoding="async" src="${RA}ic-pesca.png" alt="">Pesca</h3>
+      <div class="vara"><img loading="lazy" decoding="async" src="${RA}${VK[vr]}.png" alt=""><div><b>${VN[vr]}</b><p class="sub">${ctl ? btn("!pescar", "🎣 Pescar") + "<br>" : ""}Digite <b>!pescar</b> no chat (1 vez a cada ${R.CFG.pescaMinutos} min). ${vr < 2 ? "Forje uma vara melhor para peixes mais raros." : "Sua vara é a melhor!"}</p></div></div>
+      <div class="peixes">${R.PEIXES[vr].map(([n]) => `<img loading="lazy" decoding="async" src="${mini(n)}" alt="" title="${esc(nome(n))}" class="${(u.c || {})[n] ? "tem" : ""}">`).join("")}</div></section>`;
     // ---- forja ----
     const bolas = Object.keys(R.RECEITAS).filter((k) => !/^vara/.test(k) && !R.RECEITAS[k].item);
-    h += `<section class="painel largo" id="r-forja"><h3><img src="${RA}ic-forja.png" alt="">Forja</h3>
+    h += `<section class="painel largo" id="r-forja"><h3><img loading="lazy" decoding="async" src="${RA}ic-forja.png" alt="">Forja</h3>
       <div class="dupla">${[["Aço, Terra ou Pedra", aco], ["Fogo", fogo]].map(([t, n]) => `<div class="vaga ${n ? "ok" : ""}">${n ? pmdSpr(n, false, "vaga-spr") : `<span>?</span>`}<small>${t}</small><b>${n ? esc(nome(n)) : "falta"}${fzTxt(n)}</b></div>`).join("")}</div>
       ${pend.fj ? `<p class="pend">⏳ Mudança enviada. Esperando a live confirmar (menos de 1 min)…</p>` : ""}${trocaDupla("!forja", ["steel", "ground", "rock"], "fire", aco, fogo)}
       <p class="sub">💪 Quanto mais forte a dupla, maior a chance de sair <b>uma bola a mais</b> em cada fornada.</p>
       <p class="sub">✨ Toda Pokébola gasta <b>Essência</b> (você tem <b>${tem("essencia")}</b>): ganhe capturando Pokémon e soltando com <b>!release</b>.</p><p class="sub">${forjaOn ? "A forja está acesa! Forje com <b>!forjar great</b> (ou <b>!forjar great 5</b> para fazer várias)." : "Para acender, você precisa ter na caixa um Pokémon de <b>Aço, Terra ou Pedra</b> e um de <b>Fogo</b>. Escolha quem trabalha com <b>!forja geodude litten</b>."}</p>
       <div class="receitas">` + bolas.map((k) => { const r = R.RECEITAS[k];
-        return `<div class="rec ${pode(r.custo) ? "pode" : ""}"><img class="b" src="assets/bolas/${k}-ball.png" alt=""><div><b>${r.sai}× ${esc(BOLAS[k] || k.charAt(0).toUpperCase() + k.slice(1) + " Ball")}</b><div class="cs">${custo(r.custo)}</div>${ctl ? btn("!forjar " + k, "Forjar", pode(r.custo)) : `<code>!forjar ${k}</code>`}</div></div>`; }).join("") +
+        return `<div class="rec ${pode(r.custo) ? "pode" : ""}"><img loading="lazy" decoding="async" class="b" src="assets/bolas/${k}-ball.png" alt=""><div><b>${r.sai}× ${esc(BOLAS[k] || k.charAt(0).toUpperCase() + k.slice(1) + " Ball")}</b><div class="cs">${custo(r.custo)}</div>${ctl ? btn("!forjar " + k, "Forjar", pode(r.custo)) : `<code>!forjar ${k}</code>`}</div></div>`; }).join("") +
       `<h4 class="forja-sub">Itens de segurar <small>(+20% de dano na Raid com golpes do tipo; receita cara)</small></h4>` +
       Object.keys(R.RECEITAS).filter((k) => R.ITENS[k] && R.ITENS[k].c === "held").map((k) => { const nm = R.ITENS[k].n, c = R.RECEITAS[k].custo;
-        return `<div class="rec ${pode(c) ? "pode" : ""}"><img class="b" src="${R.urlItem(k)}" alt=""><div><b>${esc(nm)}</b> <small>(tem ${tem(k)})</small><div class="sub" style="margin:2px 0">${TIPO_PT[R.ITENS[k].tp] || ""}</div><div class="cs">${custo(c)}</div>${ctl ? btn("!forjar " + nm.toLowerCase(), "Forjar", pode(c)) : `<code>!forjar ${esc(nm.toLowerCase())}</code>`}</div></div>`; }).join("") +
-      [["tm", "TM Aleatória", "!forjar tm", "Troca o golpe de um Pokémon por um aleatório"], ["slot-golpe", "Slot de Golpe", "!forjar slot", "Dá um 2º golpe aleatório"]].filter(([k]) => R.RECEITAS[k]).map(([k, n, c, d]) => `<div class="rec ${pode(R.RECEITAS[k].custo) ? "pode" : ""}"><img class="b" src="${R.urlItem(k)}" alt=""><div><b>${n}</b> <small>(tem ${tem(k)})</small><div class="sub" style="margin:2px 0">${d}</div><div class="cs">${custo(R.RECEITAS[k].custo)}</div>${ctl ? btn(c, "Forjar", pode(R.RECEITAS[k].custo)) : `<code>${c}</code>`}</div></div>`).join("") +
-      [["vara-boa", "Vara Boa", 1], ["vara-super", "Super Vara", 2]].map(([k, n, v]) => `<div class="rec ${vr >= v ? "feito" : pode(R.RECEITAS[k].custo) ? "pode" : ""}"><img class="b" src="${RA}${k}.png" alt=""><div><b>${n}${vr >= v ? " ✓" : ""}</b><div class="cs">${custo(R.RECEITAS[k].custo)}</div>${ctl ? (vr >= v ? "" : btn("!forjar " + k.replace("-", " "), "Forjar", pode(R.RECEITAS[k].custo))) : `<code>!forjar ${k.replace("-", " ")}</code>`}</div></div>`).join("") +
+        return `<div class="rec ${pode(c) ? "pode" : ""}"><img loading="lazy" decoding="async" class="b" src="${R.urlItem(k)}" alt=""><div><b>${esc(nm)}</b> <small>(tem ${tem(k)})</small><div class="sub" style="margin:2px 0">${TIPO_PT[R.ITENS[k].tp] || ""}</div><div class="cs">${custo(c)}</div>${ctl ? btn("!forjar " + nm.toLowerCase(), "Forjar", pode(c)) : `<code>!forjar ${esc(nm.toLowerCase())}</code>`}</div></div>`; }).join("") +
+      [["tm", "TM Aleatória", "!forjar tm", "Troca o golpe de um Pokémon por um aleatório"], ["slot-golpe", "Slot de Golpe", "!forjar slot", "Dá um 2º golpe aleatório"]].filter(([k]) => R.RECEITAS[k]).map(([k, n, c, d]) => `<div class="rec ${pode(R.RECEITAS[k].custo) ? "pode" : ""}"><img loading="lazy" decoding="async" class="b" src="${R.urlItem(k)}" alt=""><div><b>${n}</b> <small>(tem ${tem(k)})</small><div class="sub" style="margin:2px 0">${d}</div><div class="cs">${custo(R.RECEITAS[k].custo)}</div>${ctl ? btn(c, "Forjar", pode(R.RECEITAS[k].custo)) : `<code>${c}</code>`}</div></div>`).join("") +
+      [["vara-boa", "Vara Boa", 1], ["vara-super", "Super Vara", 2]].map(([k, n, v]) => `<div class="rec ${vr >= v ? "feito" : pode(R.RECEITAS[k].custo) ? "pode" : ""}"><img loading="lazy" decoding="async" class="b" src="${RA}${k}.png" alt=""><div><b>${n}${vr >= v ? " ✓" : ""}</b><div class="cs">${custo(R.RECEITAS[k].custo)}</div>${ctl ? (vr >= v ? "" : btn("!forjar " + k.replace("-", " "), "Forjar", pode(R.RECEITAS[k].custo))) : `<code>!forjar ${k.replace("-", " ")}</code>`}</div></div>`).join("") +
       `</div></section>`;
     // ---- pedreira ----
     const pd = rn.pd || {}, mn = pd.n || 0;
-    h += `<section class="painel" id="r-pedreira"><h3><img src="${R.urlItem("hard-stone")}" alt="">Pedreira</h3>
+    h += `<section class="painel" id="r-pedreira"><h3><img loading="lazy" decoding="async" src="${R.urlItem("hard-stone")}" alt="">Pedreira</h3>
       <div class="dupla"><div class="vaga ${mn ? "ok" : ""}">${mn ? pmdSpr(mn, false, "vaga-spr") : `<span>?</span>`}<small>Pedra ou Terra</small><b>${mn ? esc(nome(mn)) : "falta"}${fzTxt(mn)}</b></div></div>
       ${ctl ? `<div class="r-form" data-form><select aria-label="Pokémon de Pedra ou Terra">${opts(doTipo(R.TIPOS_PEDREIRA), mn, mn === -1)}</select><button type="button" class="r-btn" data-cmd="!pedreira {0}">Trocar</button></div>` : ""}
       ${pend.pd ? `<p class="pend">⏳ Mudança enviada. Esperando a live confirmar (menos de 1 min)…</p>` : ""}
       <p class="sub">${mn ? `${esc(nome(mn))} quebra pedra durante a live e acha alguma coisa a cada <b>${pd.m || R.CFG.pedreiraMinutos} min</b>: quase sempre <b>Minério</b> (para a forja), às vezes Pó Estelar e, com sorte, <b>pedras de evolução</b>. Vai direto para a mochila.` : "Um Pokémon de <b>Pedra</b> ou <b>Terra</b> da sua caixa quebra pedra aqui e acha Minério, Pó Estelar e pedras de evolução."} 💪 Mais forte, mais rápido.</p>
-      ${(pd.ac || []).length ? `<h4>Últimos achados</h4><div class="achados">${pd.ac.map(([id]) => R.ITENS[id] ? `<img src="${R.urlItem(id)}" alt="" title="${esc(R.ITENS[id].n)}">` : "").join("")}</div>` : ""}</section>`;
+      ${(pd.ac || []).length ? `<h4>Últimos achados</h4><div class="achados">${pd.ac.map(([id]) => R.ITENS[id] ? `<img loading="lazy" decoding="async" src="${R.urlItem(id)}" alt="" title="${esc(R.ITENS[id].n)}">` : "").join("")}</div>` : ""}</section>`;
     // ---- apiário ----
     const ap = rn.ap || {}, ab = ap.n || 0;
-    h += `<section class="painel" id="r-apiario"><h3><img src="${RA}mel.png" alt="">Apiário</h3>
+    h += `<section class="painel" id="r-apiario"><h3><img loading="lazy" decoding="async" src="${RA}mel.png" alt="">Apiário</h3>
       <div class="dupla"><div class="vaga ${ab ? "ok" : ""}">${ab ? pmdSpr(ab, false, "vaga-spr") : `<span>?</span>`}<small>Abelha</small><b>${ab ? esc(nome(ab)) : "falta"}${fzTxt(ab)}</b></div></div>
       ${ctl ? `<div class="r-form" data-form><select aria-label="Abelha">${opts(cx.filter((n) => R.ABELHAS.includes(n)), ab, ab === -1)}</select><button type="button" class="r-btn" data-cmd="!apiario {0}">Trocar</button></div>` : ""}
       <p class="sub">${ab ? `${esc(nome(ab))} faz um pote de <b>Mel</b> a cada <b>${ap.m || R.CFG.apiarioMinutos} min</b> de live, e às vezes um <b>Hiper Mel</b>.` : "Precisa de <b>Cutiefly</b>, <b>Ribombee</b>, <b>Combee</b> ou <b>Vespiquen</b> na caixa."} Use o mel para chamar um Pokémon selvagem na live. O <b>Hiper Mel</b> tem 10% de chance de chamar um Pokémon na última forma e 0,1% de um lendário.</p>
-      <div class="r-acoes">${ctl ? btn("!mel", `<img src="${RA}mel.png" alt="">Usar Mel (${it.mel || 0})`, (it.mel || 0) > 0) + btn("!hipermel", `<img src="${RA}hiper-mel.png" alt="">Usar Hiper Mel (${it["hiper-mel"] || 0})`, (it["hiper-mel"] || 0) > 0) : ""}</div></section>`;
+      <div class="r-acoes">${ctl ? btn("!mel", `<img loading="lazy" decoding="async" src="${RA}mel.png" alt="">Usar Mel (${it.mel || 0})`, (it.mel || 0) > 0) + btn("!hipermel", `<img loading="lazy" decoding="async" src="${RA}hiper-mel.png" alt="">Usar Hiper Mel (${it["hiper-mel"] || 0})`, (it["hiper-mel"] || 0) > 0) : ""}</div></section>`;
     // ---- dojo ----
     {
       const EVN = { hp: "HP", at: "Ataque", df: "Defesa", sa: "Ataque Esp.", sd: "Defesa Esp.", ve: "Velocidade" }, EVK = ["hp", "at", "df", "sa", "sd", "ve"];
@@ -2290,23 +2296,23 @@
     // ---- cantinho da amizade ----
     const trab = [...new Set([rn.ap && rn.ap.n > 0 ? [rn.ap.n] : [], rn.pd && rn.pd.n > 0 ? [rn.pd.n] : [], aco && fogo ? [aco, fogo] : [], agua && grama && hz.some(Boolean) ? [agua, grama] : [], dc.a && dc.b ? [dc.a[0], dc.b[0]] : []].flat())];
     const amigos = [...new Set([rn.ami, ...trab, ...Object.keys(am).map(Number)].filter(Boolean))].slice(0, 12);
-    h += `<section class="painel largo" id="r-amizade"><h3><img src="${RA}ic-casa.png" alt="">Cantinho da Amizade</h3>
+    h += `<section class="painel largo" id="r-amizade"><h3><img loading="lazy" decoding="async" src="${RA}ic-casa.png" alt="">Cantinho da Amizade</h3>
       <p class="sub">Deixe um Pokémon morando no rancho com <b>!rancho pikachu</b>: ele ganha 2 de amizade por minuto de live. Quem trabalha na forja, na horta ou no Day Care ganha 1. Com <b>${LIM}</b> de amizade a espécie libera a <b>borda Rancho</b> 🌱 da fotinha.</p>
       ${ctl ? `<div class="r-form" data-form><select aria-label="Pokémon">${opts(cx, rn.ami)}</select><button type="button" class="r-btn" data-cmd="!rancho {0}">Deixar no rancho</button>${rn.ami ? btn("!rancho tirar", "Tirar") : ""}</div>` : ""}
       ${pend.ami ? `<p class="pend">⏳ Mudança enviada. Esperando a live confirmar (menos de 1 min)…</p>` : ""}
       <div class="amigos">` + (amigos.length ? amigos.map((n) => { const p = Math.min(am[n] || 0, LIM), ok = br.has(n);
-        return `<div class="amigo-r ${ok ? "ok" : ""}"><img src="${mini(n)}" alt=""><div><b>${esc(nome(n))}</b> ${n === rn.ami ? '<span class="tag-r">mora aqui</span>' : trab.includes(n) ? '<span class="tag-r t">trabalhando</span>' : ""}
+        return `<div class="amigo-r ${ok ? "ok" : ""}"><img loading="lazy" decoding="async" src="${mini(n)}" alt=""><div><b>${esc(nome(n))}</b> ${n === rn.ami ? '<span class="tag-r">mora aqui</span>' : trab.includes(n) ? '<span class="tag-r t">trabalhando</span>' : ""}
           <div class="prog"><div class="cheio" style="width:${(p / LIM) * 100}%"></div></div><small>${ok ? "🌱 borda Rancho liberada!" : p + "/" + LIM + " de amizade"}</small></div></div>`; }).join("") : `<p class="vazio">Ninguém no rancho ainda.</p>`) + `</div></section>`;
     // ---- casinha ----
     const MK = Object.keys(R.MOVEIS);
-    h += `<section class="painel largo" id="r-casa"><h3><img src="${RA}ic-casa.png" alt="">Casinha <small>${mv.length}/${MK.length} móveis</small></h3>
+    h += `<section class="painel largo" id="r-casa"><h3><img loading="lazy" decoding="async" src="${RA}ic-casa.png" alt="">Casinha <small>${mv.length}/${MK.length} móveis</small></h3>
       <div class="quarto" style="background-image:url(${RA}casa-dentro.jpg)">` +
       mv.filter((k) => POS_MOVEL[k]).sort((a, b) => (a === "tapete" ? -1 : b === "tapete" ? 1 : POS_MOVEL[a][1] - POS_MOVEL[b][1])).map((k) => { const [x, y, w] = POS_MOVEL[k];
-        return `<img class="movel" src="${RA}movel-${k}.png" alt="${esc(R.MOVEIS[k].n)}" title="${esc(R.MOVEIS[k].n)}" style="left:${x}%;top:${y}%;width:${w}%">`; }).join("") +
+        return `<img loading="lazy" decoding="async" class="movel" src="${RA}movel-${k}.png" alt="${esc(R.MOVEIS[k].n)}" title="${esc(R.MOVEIS[k].n)}" style="left:${x}%;top:${y}%;width:${w}%">`; }).join("") +
       (parc ? `<span class="dentro-box">${pmdSpr(parc[0], parc[1], "dentro")}</span>` : "") +
       (mv.length ? "" : `<p class="vazia">Casinha vazia! Faça móveis na bancada com <b>!fazer cama</b></p>`) +
       `</div><div class="moveis">` + MK.map((k) => { const M = R.MOVEIS[k], ja = mv.includes(k);
-        return `<div class="rec ${ja ? "feito" : pode(M.custo) ? "pode" : ""}"><img class="b" src="${RA}movel-${k}.png" alt=""><div><b>${esc(M.n)}${ja ? " ✓" : ""}</b>${ja ? "" : `<div class="cs">${custo(M.custo)}</div>${ctl ? btn("!fazer " + k, "Fazer", pode(M.custo)) : `<code>!fazer ${esc(M.n.toLowerCase().replace(/^pelúcia de /, "pelúcia "))}</code>`}`}</div></div>`; }).join("") +
+        return `<div class="rec ${ja ? "feito" : pode(M.custo) ? "pode" : ""}"><img loading="lazy" decoding="async" class="b" src="${RA}movel-${k}.png" alt=""><div><b>${esc(M.n)}${ja ? " ✓" : ""}</b>${ja ? "" : `<div class="cs">${custo(M.custo)}</div>${ctl ? btn("!fazer " + k, "Fazer", pode(M.custo)) : `<code>!fazer ${esc(M.n.toLowerCase().replace(/^pelúcia de /, "pelúcia "))}</code>`}`}</div></div>`; }).join("") +
       `</div><p class="sub">Com 8 móveis a casinha vira um chalé de madeira.</p></section></div>`;
     return h;
   }
@@ -2318,12 +2324,12 @@
   function abrirDaycare() {
     const R = USUM.rancho, x = ranchoDC || { dc: {}, dcOv: [] }, dc = x.dc, f = document.createElement("div");
     const pais = [dc.a, dc.b].map((p, i) => p ? `<span class="dc-pai-box" style="left:${DC_PAIS[i][0]}%;top:${DC_PAIS[i][1]}%">${pmdSpr(p[0], p[1], "dc-pai", nome(p[0]))}</span>` : "").join("");
-    const ovos = x.dcOv.slice(0, 6).map((o, i) => `<div class="dc-ovo ${o.pronto ? "pronto" : ""}" style="left:${DC_OVOS[i][0]}%;top:${DC_OVOS[i][1]}%" title="${o.pronto ? "Pronto! !chocar" : "choca em " + o.min + " min"}"><img src="assets/ovo.png" alt=""><small>${o.pronto ? "!chocar" : o.min + " min"}</small></div>`).join("");
+    const ovos = x.dcOv.slice(0, 6).map((o, i) => `<div class="dc-ovo ${o.pronto ? "pronto" : ""}" style="left:${DC_OVOS[i][0]}%;top:${DC_OVOS[i][1]}%" title="${o.pronto ? "Pronto! !chocar" : "choca em " + o.min + " min"}"><img loading="lazy" decoding="async" src="assets/ovo.png" alt=""><small>${o.pronto ? "!chocar" : o.min + " min"}</small></div>`).join("");
     const bebe = dc.bb ? nome(dc.bb) : "";
     f.className = "dc-fundo";
     f.innerHTML = `<div class="dc-janela" role="dialog" aria-label="Day Care"><button class="dc-fechar" aria-label="Fechar">✕</button>
-      <h3><img src="${RA}ic-daycare.png" alt="">Day Care de ${esc(x.nome)}</h3>
-      <div class="dc-cena"><img class="dc-casa" src="${RA}daycare.png" alt="">${pais}${ovos}</div>
+      <h3><img loading="lazy" decoding="async" src="${RA}ic-daycare.png" alt="">Day Care de ${esc(x.nome)}</h3>
+      <div class="dc-cena"><img loading="lazy" decoding="async" class="dc-casa" src="${RA}daycare.png" alt="">${pais}${ovos}</div>
       <p>${dc.a && dc.b ? `<b>${esc(nome(dc.a[0]))}${dc.a[2] ? " " + dc.a[2] : ""}</b> e <b>${esc(nome(dc.b[0]))}${dc.b[2] ? " " + dc.b[2] : ""}</b> estão no Day Care. A cada ${x.dp || R.CFG.ovoMinutos} min aparece um ovo (até ${R.CFG.maxOvos}); ${R.CFG.chocarMinutos} min depois ele pode ser chocado com <b>!chocar</b>. Dos ovos nasce a forma mais básica da mãe${bebe ? `, <b>${esc(bebe)}</b>` : ""}.`
         : `Deixe dois Pokémon da sua caixa aqui com <b>!daycare pikachu eevee</b>. Eles botam até ${R.CFG.maxOvos} ovos, e é o <b>único jeito</b> de conseguir Pokémon bebê (Pichu, Togepi, Riolu, Munchlax…).`}
       ${x.dcOv.length ? ` Você tem <b>${x.dcOv.length}</b> ovo(s), ${x.dcOv.filter((o) => o.pronto).length} pronto(s).` : ""} Para buscar os pais: <b>!daycare tirar</b>. 💪 Pais fortes botam ovo mais rápido.</p>
@@ -2343,9 +2349,9 @@
     const ago = (t) => { const m = Math.round((Date.now() - t) / 60e3); return t > 1e12 ? (m < 1 ? "agora" : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} dias`) : ""; };
     f.className = "dc-fundo";
     f.innerHTML = `<div class="dc-janela pq-janela" role="dialog" aria-label="Pedreira"><button class="dc-fechar" aria-label="Fechar">✕</button>
-      <h3><img src="${R.urlItem("hard-stone")}" alt="">Pedreira de ${esc(x.nome || "")}</h3>
+      <h3><img loading="lazy" decoding="async" src="${R.urlItem("hard-stone")}" alt="">Pedreira de ${esc(x.nome || "")}</h3>
       <div class="pq-topo">${pd.n ? pmdSpr(pd.n, false, "pq-spr") : ""}<p>${pd.n ? `<b>${esc(nome(pd.n))}</b> quebra pedra durante a live e acha alguma coisa a cada <b>${pd.m || R.CFG.pedreiraMinutos} min</b>. Tudo vai direto para a sua mochila.` : "Ninguém trabalhando: precisa de um Pokémon de <b>Pedra</b> ou <b>Terra</b> na caixa."}</p></div>
-      ${(pd.ac || []).length ? `<h4>O que foi achado</h4><div class="pq-lista">${pd.ac.map(([id, t]) => R.ITENS[id] ? `<div class="pq-item ${R.ITENS[id].c === "pedra" ? "rara" : ""}"><img src="${R.urlItem(id)}" alt=""><b>${esc(R.ITENS[id].n)}</b><small>${ago(t)}</small></div>` : "").join("")}</div>` : `<p class="sub">Nada achado ainda. Os achados aparecem aqui durante a live.</p>`}</div>`;
+      ${(pd.ac || []).length ? `<h4>O que foi achado</h4><div class="pq-lista">${pd.ac.map(([id, t]) => R.ITENS[id] ? `<div class="pq-item ${R.ITENS[id].c === "pedra" ? "rara" : ""}"><img loading="lazy" decoding="async" src="${R.urlItem(id)}" alt=""><b>${esc(R.ITENS[id].n)}</b><small>${ago(t)}</small></div>` : "").join("")}</div>` : `<p class="sub">Nada achado ainda. Os achados aparecem aqui durante a live.</p>`}</div>`;
     const fechar = () => { f.remove(); document.removeEventListener("keydown", tecla); };
     const tecla = (e) => { if (e.key === "Escape") fechar(); };
     f.onclick = (e) => { if (e.target === f || e.target.closest(".dc-fechar")) fechar(); };
@@ -2422,7 +2428,7 @@
         <div class="escala">${[1, 2, 3, 4, 5].map((k) => `<span><i>${"♥".repeat(k)}</i>${LIM[k]} ${LIM[k] === 1 ? "ponto" : "pontos"}</span>`).join("")}</div>
         No 5º coração vocês viram <b>Melhores Amigos</b> e os dois ganham a Fita Melhores Amigos. Os pontos aparecem aqui em 1 ou 2 minutos durante a live.</div>`;
       el.innerHTML = explica + (am.length ? `<div class="lista amigos" style="margin-top:14px">` + am.map(([l, n, p]) => {
-        const o = D.t[l] || {}; const img = o.p ? `<img src="${mini(o.p[0])}" alt="">` : "";
+        const o = D.t[l] || {}; const img = o.p ? `<img loading="lazy" decoding="async" src="${mini(o.p[0])}" alt="">` : "";
         let barra = "";
         if (n >= 5) barra = `<div class="prog"><div class="cheio" style="width:100%"></div></div><small>Melhores amigos! ✦ amizade no máximo</small>`;
         else if (typeof p === "number") {
@@ -2442,8 +2448,8 @@
       el.innerHTML = `<div class="filtros"><input type="search" id="fm" placeholder="Procurar bola" value="${esc(buscaMochila)}">
         <label>Ordem <select id="fmo"><option value="nome" ${ordemMochila === "nome" ? "selected" : ""}>Nome</option><option value="qtd" ${ordemMochila === "qtd" ? "selected" : ""}>Quantidade</option></select></label></div>
         <div class="lista" style="margin-top:14px">
-        <div class="item"><img src="assets/bolas/poke-ball.png" alt=""><span><b>Poké Ball</b> · infinitas (padrão)</span></div>` +
-        it.map((k) => `<div class="item"><img src="assets/bolas/${k}-ball.png" alt=""><span><b>${BOLAS[k]}</b> · ${b[k]}×${u.eq === k ? " · <b>equipada</b>" : ""}<br><small class="sub">${esc(ef(k))}</small></span></div>`).join("") +
+        <div class="item"><img loading="lazy" decoding="async" src="assets/bolas/poke-ball.png" alt=""><span><b>Poké Ball</b> · infinitas (padrão)</span></div>` +
+        it.map((k) => `<div class="item"><img loading="lazy" decoding="async" src="assets/bolas/${k}-ball.png" alt=""><span><b>${BOLAS[k]}</b> · ${b[k]}×${u.eq === k ? " · <b>equipada</b>" : ""}<br><small class="sub">${esc(ef(k))}</small></span></div>`).join("") +
         `</div><p class="sub" style="margin-top:12px">Compre bolas com pontos do canal e equipe no chat com <b>!ball nome</b>. Veja todas e como conseguir em <a href="?p=bolas">Pokébolas</a>.</p>`;
       const fm = el.querySelector("#fm"); fm.oninput = (e) => { buscaMochila = e.target.value; desenhar(login); const n = document.getElementById("fm"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
       el.querySelector("#fmo").onchange = (e) => { ordemMochila = e.target.value; desenhar(login); };
@@ -2524,7 +2530,7 @@
   function itemSegurarHTML(u, n, x, i, meu) {
     const R = USUM.rancho; if (!R) return "";
     const it = ((u.rn || {}).it) || {}, tem = Object.keys(it).filter((k) => R.ITENS[k] && R.ITENS[k].c === "held" && it[k] > 0), nm = nome(n).toLowerCase();
-    const atual = x.hi && R.ITENS[x.hi] ? `<span class="segura"><img src="${R.urlItem(x.hi)}" alt="">Segura <b>${esc(R.ITENS[x.hi].n)}</b> <em>+20% ${TIPO_PT[R.ITENS[x.hi].tp] || ""}</em></span>` : "";
+    const atual = x.hi && R.ITENS[x.hi] ? `<span class="segura"><img loading="lazy" decoding="async" src="${R.urlItem(x.hi)}" alt="">Segura <b>${esc(R.ITENS[x.hi].n)}</b> <em>+20% ${TIPO_PT[R.ITENS[x.hi].tp] || ""}</em></span>` : "";
     if (!meu) return atual ? `<div class="ind-item">${atual}</div>` : "";
     return `<div class="ind-item">${atual}${tem.length ? `<span class="r-form" data-form><select aria-label="Item">${tem.map((k) => `<option value="${esc(R.ITENS[k].n.toLowerCase())}">${esc(R.ITENS[k].n)} (${it[k]})</option>`).join("")}</select><button type="button" data-cmd="!segurar ${esc(nm)} ${i + 1} {0}">🎒 Equipar</button></span>` : (atual ? "" : `<small class="sub">Sem item. Forje um item de segurar na forja do rancho.</small>`)}${x.hi ? `<button type="button" data-cmd="!segurar ${esc(nm)} ${i + 1} nada">Tirar item</button>` : ""}</div>`;
   }
@@ -2579,7 +2585,7 @@
     box.innerHTML = todos.slice(0, bxMax).map(({ n, x, i }) => { const l = listaDe(n), ehMelhor = l.findIndex((y) => !!y.s === !!x.s) === i, evo = meu && filhosDe(n).length && ehMelhor, pronto = evo && requisitosEvo(u, n, x).some((r) => r.pronto);
       return `<div class="bx ${classeForca(x.f)} ${x.s ? "shiny" : ""} ${x.fv ? "fav" : ""}" data-n="${n}" data-i="${i}" tabindex="0">
         ${meu ? `<button type="button" class="bx-estrela ${x.fv ? "on" : ""}" data-cmd="!favoritar ${esc(nome(n).toLowerCase())} ${i + 1}" title="${x.fv ? "Tirar dos favoritos" : "Favoritar"}">${x.fv ? "★" : "☆"}</button>` : x.fv ? `<span class="bx-estrela on">★</span>` : ""}
-        ${x.s ? '<span class="sh">✦</span>' : ""}${x.hi && R && R.ITENS[x.hi] ? `<img class="bx-hi" src="${R.urlItem(x.hi)}" alt="" title="Segura ${esc(R.ITENS[x.hi].n)}">` : ""}
+        ${x.s ? '<span class="sh">✦</span>' : ""}${x.hi && R && R.ITENS[x.hi] ? `<img loading="lazy" decoding="async" class="bx-hi" src="${R.urlItem(x.hi)}" alt="" title="Segura ${esc(R.ITENS[x.hi].n)}">` : ""}
         <img class="bx-img" src="${home(n, x.s)}" alt="" loading="lazy">
         <b class="bx-nome">${x.a ? `“${esc(x.a)}”` : esc(nome(n))} ${sexoHTML(x)}</b>
         <small class="bx-esp">${x.a ? esc(nome(n)) + " · " : ""}nº ${i + 1}${x.lv ? ` · Nv. ${x.lv}` : ""}</small>
@@ -2617,8 +2623,8 @@
     const fundo = document.createElement("div"); fundo.className = "ficha-fundo";
     fundo.innerHTML = `<div class="ficha tw-pagar ev-modal"><button class="fechar-ficha" title="Fechar">✕</button>
       <h3>🧬 Evoluir ${esc(x.a ? "“" + x.a + "”" : nome(n))} <small class="sub">Nv. ${x.lv || "?"}</small></h3>
-      <div class="ev-lista">${reqs.map((r) => `<div class="ev-linha"><span class="ev-pk"><img src="${home(r.f, x.s)}" alt=""><b>${esc(nome(r.f))}</b></span>
-        <span class="ev-req">${r.nv ? `<span class="${r.okNv ? "ok" : "nao"}">${r.okNv ? "✅" : "❌"} nível ${r.nv}</span>` : ""}${r.item ? `<span class="${r.okIt ? "ok" : "nao"}"><img src="${R.urlItem(r.item)}" alt="">${r.okIt ? "✅" : "❌"} ${esc(R.ITENS[r.item].n)}</span>` : ""}${!r.nv && !r.item ? "sem requisito" : ""}</span>
+      <div class="ev-lista">${reqs.map((r) => `<div class="ev-linha"><span class="ev-pk"><img loading="lazy" decoding="async" src="${home(r.f, x.s)}" alt=""><b>${esc(nome(r.f))}</b></span>
+        <span class="ev-req">${r.nv ? `<span class="${r.okNv ? "ok" : "nao"}">${r.okNv ? "✅" : "❌"} nível ${r.nv}</span>` : ""}${r.item ? `<span class="${r.okIt ? "ok" : "nao"}"><img loading="lazy" decoding="async" src="${R.urlItem(r.item)}" alt="">${r.okIt ? "✅" : "❌"} ${esc(R.ITENS[r.item].n)}</span>` : ""}${!r.nv && !r.item ? "sem requisito" : ""}</span>
         ${r.pronto ? `<b class="pronto">pronto!</b>` : r.item && !r.okIt ? `<small class="sub">${esc(R.ondeAchar(r.item, true))}</small>` : ""}</div>`).join("")}</div>
       ${!melhor ? `<p class="tw-atencao">Quem evolui é o seu ${esc(nome(n))} mais forte${x.s ? " shiny" : ""} (o nº ${lista.findIndex((y) => !!y.s === !!x.s) + 1} da lista). Este aqui não evolui agora.</p>` : !prontos.length ? `<p class="sub">Ainda falta o que está com ❌. Suba o nível (chat, dojo, torre) ou ache o item.</p>` : `
         <ol class="ev-passos">
@@ -2641,7 +2647,7 @@
     const fundo = document.createElement("div"); fundo.className = "ficha-fundo";
     fundo.innerHTML = `<div class="ficha">
       <button class="fechar-ficha" title="Fechar">✕</button>
-      <div class="ficha-topo"><img src="${home(n, e[1] > 0)}" alt=""><div><small>#${String(n).padStart(3, "0")}</small><h3>${esc(nome(n))}</h3>
+      <div class="ficha-topo"><img loading="lazy" decoding="async" src="${home(n, e[1] > 0)}" alt=""><div><small>#${String(n).padStart(3, "0")}</small><h3>${esc(nome(n))}</h3>
         <span>${e[0]} na Box${e[1] ? ` · ${e[1]} shiny ✦` : ""}</span></div></div>
       ${trabalhoNoRancho(u, n)}
       ${lista.length > 1 ? `<div class="filtros ficha-filtros"><input type="search" class="fi-b" placeholder="Procurar apelido"><select class="fi-o"><option value="forca">Mais forte</option><option value="recente">Mais recente</option><option value="antiga">Mais antigo</option></select>
@@ -2695,7 +2701,7 @@
         p.querySelector(".f-twitch").src = `https://www.twitch.tv/embed/${encodeURIComponent(canal)}/chat?parent=${location.hostname}&darkpopout`;
       }
       p.classList.toggle("on", on); document.body.classList.toggle("com-chat", on); b.style.display = on ? "none" : "";
-      clearInterval(timer); if (on) timer = setInterval(atualizar, 15000);   // chat aberto: dados (e avisos) novos a cada 15 s
+      clearInterval(timer); if (on) timer = setInterval(atualizar, 30000);   // chat aberto: dados (e avisos) novos a cada 30 s
     };
     b.onclick = () => abrir(true); p.querySelector(".fechar").onclick = () => abrir(false);
     // desprender: abre o chat numa janelinha própria, para deixar a live numa tela e o chat em outra (ou do lado)
