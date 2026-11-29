@@ -588,6 +588,21 @@
   }
 
   // time salvo com um Pokémon que evoluiu (Riolu → Lucario): troca pela evolução que está na caixa, senão ele some do time e para de ganhar XP
+  // conserto de 24/11: o Araquanid shiny capturado na live sumiu da caixa de quem pegou (outra tela regravou a caixa por cima).
+  // Devolve 1 Araquanid shiny para quem registrou a captura shiny e não tem nenhum na caixa. Roda uma vez só.
+  (function devolverAraquanid() {
+    try {
+      if (localStorage.getItem("usum_fix_araquanid_1124")) return;
+      localStorage.setItem("usum_fix_araquanid_1124", String(Date.now()));
+      const cap = ler("usum_capturas", {}), cx = ler("usum_caixa", {});
+      ["quarterao", "canaldocamaleao", "purplerain89z", "luiz_gabriel_ndc", "hermitkingo", "luan_s07", "leopaim12", "missepiphanny", "subarretos"].forEach((l) => {
+        const c = (cap[l] || {})[752]; if (!c || !c.sh) return;
+        const e = cx[l] && cx[l].p && cx[l].p[752];
+        if (e && (e.l || []).some((x) => x.s)) return;
+        setTimeout(() => { try { guardar(l, (cx[l] && cx[l].nome) || l, 752, true, null, "", null, ""); } catch (e2) {} }, 3000);
+      });
+    } catch (e) {}
+  })();
   function consertarTimes(login) {
     const pf = ler("usum_perfil", {}), e = pf[login]; if (!e) return false;
     const cx = ((ler("usum_caixa", {})[login] || {}).p) || {};
