@@ -261,7 +261,7 @@
     gravar("usum_parceiros", todos);
     // o próprio Pokémon evolui: sai da caixa e volta como a evolução, com a mesma força, natureza, apelido, nível e golpe
     if (melhor) SV.tirarUm(opc.login, parc.num, !!parc.shiny, pos + 1);
-    SV.guardar(opc.login, opc.nome, alvo, !!parc.shiny, melhor && melhor.iv, melhor && melhor.a, melhor ? melhor.n : undefined, melhor && melhor.f, { lv: nivel, xp: melhor && melhor.xp, m: melhor && melhor.m, m2: melhor && melhor.m2, ev: melhor && melhor.ev, hi: melhor && melhor.hi, fv: melhor && melhor.fv, t: melhor && melhor.t });
+    SV.guardar(opc.login, opc.nome, alvo, !!parc.shiny, melhor && melhor.iv, melhor && melhor.a, melhor ? melhor.n : undefined, melhor && melhor.f, { lv: nivel, xp: melhor && melhor.xp, m: melhor && melhor.m, m2: melhor && melhor.m2, m3: melhor && melhor.m3, m4: melhor && melhor.m4, ev: melhor && melhor.ev, hi: melhor && melhor.hi, fv: melhor && melhor.fv, t: melhor && melhor.t });
     try { SV.consertarTimes(opc.login); } catch (e) {}   // o time salvo passa a ter a evolução
     publicarEv({ tipo: "evoluiu", login: opc.login, nome: opc.nome, de, para, num: alvo, shiny: !!parc.shiny, item: item ? ITENS[item].n : "", nivel });
     return true;
@@ -679,8 +679,10 @@
     const id = hiper ? "hiper-mel" : "mel";
     if (qtd(login, id) < 1) return { erro: "semmel", id };
     dar(login, id, -1); mudarR(login, (r) => { r.nm = nome; });
-    const opc = { tag: (hiper ? "🍯✨ Hiper Mel de " : "🍯 Mel de ") + nome, semRota: true };
-    if (hiper) { const r = Math.random(); if (r < 0.001) opc.lendario = true; else if (r < 0.101) opc.ultima = true; }
+    // Mel: chama qualquer Pokémon do jogo da live (hoje Ultra Sun/Moon), menos lendários; Hiper Mel tem 1% de lendário.
+    // Quem vem pelo Mel tem sempre de 60% a 90% de força.
+    const opc = { tag: (hiper ? "🍯✨ Hiper Mel de " : "🍯 Mel de ") + nome, semRota: true, mel: true, forcaMin: 60, forcaMax: 90 };
+    if (hiper && Math.random() < 0.01) opc.lendario = true;
     pedirSelvagem(opc);
     return { ok: 1, id };
   }
@@ -864,7 +866,9 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   function publicarEv(ev) { if (USUM.publicarFeed) USUM.publicarFeed(ev); }
   // img: id de item (sprite), "num:123" (Pokémon) ou "rancho:arquivo" (asset do rancho)
-  function publicar(img, html, login) { publicarEv({ tipo: "rancho", img, html, login }); }
+  // avisos do rancho (forja, horta, apiário, pedreira, Day Care, dojo...) não aparecem mais no layout do OBS.
+  // Para voltar a mostrar: avisosRanchoNoLayout: true no core/config.js
+  function publicar(img, html, login) { if (!/github\.io$/.test(location.hostname) && !(window.USUM_CONFIG || {}).avisosRanchoNoLayout) return; publicarEv({ tipo: "rancho", img, html, login }); }
   const nomeP = (n) => esc(USUM.nomeDe(n));
   const listaCusto = (c) => Object.entries(c).map(([id, n]) => `${n} ${esc(ITENS[id].n)}`).join(" + ");
 
@@ -881,7 +885,7 @@
     const url = USUM.pokedexUrl ? ` · veja em <b>${esc(USUM.pokedexUrl.replace(/^https?:\/\//, "").replace(/\/?$/, "/"))}?u=${esc(L)}</b>` : "";
     if (cmd === "itens" || cmd === "item") {
       const it = rancho(L).it || {}, ks = Object.keys(it).filter((k) => ITENS[k] && it[k] > 0);
-      if (!ks.length) return publicar("ic:mochila", `🎒 <b>${esc(N)}</b>, sua mochila do rancho está vazia. Capture Pokémon (com !capturar) para achar itens!`, L);
+      if (!ks.length) return publicar("ic:mochila", `🎒 <b>${esc(N)}</b>, sua mochila do rancho está vazia. Capture Pokémon (com !cap) para achar itens!`, L);
       const ord = ["mel", "pedra", "troca", "forma", "mat"];
       ks.sort((a, b) => (b === "essencia") - (a === "essencia") || ord.indexOf(ITENS[a].c) - ord.indexOf(ITENS[b].c));
       return publicar("ic:mochila", `🎒 <b>${esc(N)}</b>: ` + ks.slice(0, 10).map((k) => `<img class="mini-item" src="${urlItem(k)}">${it[k]}× ${esc(ITENS[k].n)}`).join(" · ") + (ks.length > 10 ? ` e mais ${ks.length - 10}` : "") + url, L);
@@ -997,12 +1001,12 @@
     if (cmd === "tm" || cmd === "slot") {
       const item = cmd === "tm" ? "tm" : "slot-golpe";
       if (!arg) return publicar(item, cmd === "tm"
-        ? `💿 <b>${esc(N)}</b>, a <b>TM Aleatória</b> troca o golpe de um Pokémon por outro aleatório que ele aprende: <b>!tm pikachu</b> (ou <b>!tm pikachu 2</b> para o 2º da lista; <b>g2</b> no fim troca o 2º golpe). Você tem ${qtd(L, "tm")}. Sai da forja: <b>!forjar tm</b>`
-        : `💿 <b>${esc(N)}</b>, o <b>Slot de Golpe</b> dá um 2º golpe aleatório a um Pokémon: <b>!slot pikachu</b>. Você tem ${qtd(L, "slot-golpe")}. Sai da forja: <b>!forjar slot</b>`, L);
+        ? `💿 <b>${esc(N)}</b>, a <b>TM Aleatória</b> troca o golpe de um Pokémon por outro aleatório que ele aprende: <b>!tm pikachu</b> (ou <b>!tm pikachu 2</b> para o 2º da lista; <b>g2</b>, <b>g3</b> ou <b>g4</b> no fim troca o 2º, 3º ou 4º golpe). Você tem ${qtd(L, "tm")}. Sai da forja: <b>!forjar tm</b>`
+        : `💿 <b>${esc(N)}</b>, agora todo Pokémon já tem <b>4 golpes</b>. O <b>Slot de Golpe</b> só serve para quem ainda tem golpe vazio: <b>!slot pikachu</b>. Você tem ${qtd(L, "slot-golpe")}. Sai da forja: <b>!forjar slot</b>`, L);
       if (qtd(L, item) < 1) return publicar(item, `💿 <b>${esc(N)}</b>, você não tem ${ITENS[item].n}. Forje com <b>!forjar ${cmd === "tm" ? "tm" : "slot"}</b> (${listaCusto(RECEITAS[item].custo)})`, L);
       const tk = limpa(arg).split(" ");
       let qual = 1, pos = 0; const resto = [];
-      tk.forEach((w) => { if (/^g(olpe)?\s*2$|^g2$/.test(w)) qual = 2; else if (/^g(olpe)?1$|^g1$/.test(w)) qual = 1; else if (/^\d{1,2}$/.test(w) && resto.length) pos = +w; else resto.push(w); });
+      tk.forEach((w) => { const mg = /^g(?:olpe)?([1-4])$/.exec(w); if (mg) qual = +mg[1]; else if (/^\d{1,2}$/.test(w) && resto.length) pos = +w; else resto.push(w); });
       const p = USUM.lerPokemon(resto.join(" ")), num = p && (USUM.formaPadraoAlola ? USUM.formaPadraoAlola(p) : p).num;
       const lista = num ? S().individuos(L, num) : [];
       if (!lista.length) return publicar(item, `💿 <b>${esc(N)}</b>, você não tem esse Pokémon na caixa. Ex: <b>!${cmd} pikachu</b>`, L);
@@ -1010,14 +1014,14 @@
       const ind = pos ? lista[pos - 1] : (parc && parc.num === num ? lista.find((x) => !!x.s === !!parc.shiny) : null) || lista[0];
       if (!ind) return publicar(item, `💿 <b>${esc(N)}</b>, ${nomeP(num)} #${pos} não existe (você tem ${lista.length})`, L);
       const r = S().mexerGolpe(L, num, ind, cmd === "tm" ? "tm" : "slot", qual);
-      if (r.erro === "jatem2") return publicar(item, `💿 ${nomeP(num)} de <b>${esc(N)}</b> já tem 2 golpes (${esc(r.m)} e ${esc(r.m2)}). Use uma <b>TM</b> para trocar um deles`, L);
+      if (r.erro === "jatem4") return publicar(item, `💿 ${nomeP(num)} de <b>${esc(N)}</b> já tem os 4 golpes (${esc((r.golpes || []).join(", "))}). Use uma <b>TM</b> para trocar um deles`, L);
       if (r.erro) return publicar(item, `💿 <b>${esc(N)}</b>, não achei esse Pokémon na caixa`, L);
       dar(L, item, -1);
       const TPT = { normal: "Normal", fire: "Fogo", water: "Água", grass: "Grama", electric: "Elétrico", ice: "Gelo", fighting: "Lutador", poison: "Veneno", ground: "Terra", flying: "Voador", psychic: "Psíquico", bug: "Inseto", rock: "Pedra", ghost: "Fantasma", dragon: "Dragão", dark: "Sombrio", steel: "Aço", fairy: "Fada" };
       const G = window.USUM_GOLPES || {}, info = (g) => G[g] ? ` <small>(${TPT[G[g][0]] || G[g][0]}, poder ${G[g][1]})</small>` : "";
       return publicar("num:" + num + (ind.s ? ":s" : ""), cmd === "tm"
         ? `💿 ${nomeP(num)} de <b>${esc(N)}</b> esqueceu ${esc(r.antes || "o golpe")} e aprendeu <b>${esc(r.novo)}</b>${info(r.novo)}!`
-        : `💿 ${nomeP(num)} de <b>${esc(N)}</b> ganhou um 2º golpe: <b>${esc(r.novo)}</b>${info(r.novo)}! Agora tem ${esc(r.m)} e ${esc(r.novo)}`, L);
+        : `💿 ${nomeP(num)} de <b>${esc(N)}</b> ganhou um golpe novo: <b>${esc(r.novo)}</b>${info(r.novo)}! Agora tem ${esc((r.golpes || []).join(", "))}`, L);
     }
     if (cmd === "mel" || cmd === "hipermel") {
       const hiper = cmd === "hipermel" || /^hiper/.test(limpa(arg));
