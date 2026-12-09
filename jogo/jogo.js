@@ -951,22 +951,23 @@ function conectarMundo() {
   ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } receberOnline(m); };
   setInterval(() => { if (ON.ws && ON.ws.readyState === 1) ON.ws.send('{"t":"ping"}'); }, 60000);
 }
+function mapaRede() { return MAPAS[mapaAtual] && MAPAS[mapaAtual].privado ? mapaAtual + ":" + (conta.login || "") : mapaAtual; }   // o rancho é de cada um: ninguém mais entra no seu
 function enviarPos(forcar) {
   if (!ON.ws || ON.ws.readyState !== 1 || !eu) return; const agora = performance.now();
-  const k = mapaAtual + "|" + Math.round(eu.x) + "|" + Math.round(eu.y) + "|" + eu.vista;
+  const k = mapaRede() + "|" + Math.round(eu.x) + "|" + Math.round(eu.y) + "|" + eu.vista;
   // economia de mensagens (plano grátis da Cloudflare): andando, manda a cada 0,45 s; ao parar, manda na hora; parado, só a cada 60 s
   const mexeu = k !== ON.ultPos, parou = !mexeu && ON.andandoEnv;
   if (!forcar && !parou && (mexeu ? agora - ON.ultEnvio < 450 : agora - ON.ultEnvio < 60000)) return;
   ON.andandoEnv = mexeu && !forcar ? true : false;
   ON.ultPos = k; ON.ultEnvio = agora;
-  ON.ws.send(JSON.stringify({ t: "pos", parado: ON.andandoEnv ? 0 : 1, mapa: mapaAtual, x: Math.round(eu.x), y: Math.round(eu.y), vista: eu.vista, nome: conta.nick, look: conta.look, parceiro: conta.parceiro, sh: false, bolha: bolhaUsada(eu), pk: (() => { const q = timeLista()[0]; return q ? { ap: q.ap || "", hist: q.hist || "", amz: amizadeP(q), nv: q.nv, shiny: !!q.shiny } : null; })() }));
+  ON.ws.send(JSON.stringify({ t: "pos", parado: ON.andandoEnv ? 0 : 1, mapa: mapaRede(), x: Math.round(eu.x), y: Math.round(eu.y), vista: eu.vista, nome: conta.nick, look: conta.look, parceiro: conta.parceiro, sh: false, bolha: bolhaUsada(eu), pk: (() => { const q = timeLista()[0]; return q ? { ap: q.ap || "", hist: q.hist || "", amz: amizadeP(q), nv: q.nv, shiny: !!q.shiny } : null; })(), pf: { de: conta.perfil.de || "", g: conta.perfil.genero || "", fc: conta.perfil.fc || "", s: conta.perfil.sobre || "", nv: conta.nivel || 1, fd: conta.fundo || "", sub: !!conta.sub, t: timeLista().slice(0, 6).map((q) => [q.k, q.nv, !!q.shiny]) } }));
 }
 function receberOnline(m) {
   if (m.t === "ola") { for (const g of m.gente || []) receberOnline({ t: "pos", ...g }); return; }
   if (m.t === "pos") { if (m.login === (conta.login || "")) return; ON.remotos.set(m.login, m); atualizarRemoto(m); return; }
   if (m.t === "saiu") { ON.remotos.delete(m.login); const p = pessoas.find((x) => x.login === m.login); if (p) pessoas.splice(pessoas.indexOf(p), 1); return; }
   if (m.t === "chat") { const p = pessoas.find((x) => x.login === m.login) || { nome: m.nome, parceiro: "rowlet" }; if (m.login === conta.login) return;
-    if (m.onde === "mundo") falarMundo(p, m.txt, (MAPAS[m.mapa] || {}).nome || ""); else if (p.x != null) falar(p, m.txt); return; }
+    if (m.onde === "mundo") falarMundo(p, m.txt, (MAPAS[String(m.mapa || "").split(":")[0]] || {}).nome || ""); else if (p.x != null) falar(p, m.txt); return; }
   if (m.t === "parceiro" && m.login === conta.login) { const n = m.val && m.val.num, k = n && Object.keys(POKES).find((q) => +POKES[q].n === +n);
     toast("Seu parceiro na live agora é " + (k ? POKES[k].nome : n ? NATIONAL[n - 1] : "nenhum") + "."); if (ON.estado) ON.estado.parceiro = m.val; return; }
   if (m.t === "caixa") { puxarEstado(); return; }
@@ -979,14 +980,14 @@ function receberOnline(m) {
 }
 function atualizarRemoto(m) {
   let p = pessoas.find((x) => x.login === m.login);
-  if (m.mapa !== mapaAtual) { if (p) pessoas.splice(pessoas.indexOf(p), 1); return; }
+  if (m.mapa !== mapaRede()) { if (p) pessoas.splice(pessoas.indexOf(p), 1); return; }
   const k = POKES[m.parceiro] ? m.parceiro : "rowlet";
   if (!p) { p = novaPessoa(m.nome || m.login, completarLook(m.look || {}), k, Math.floor(m.x / T), Math.floor(m.y / T), false); p.x = m.x; p.y = m.y; p.pk.x = m.x; p.pk.y = m.y + 14; p.login = m.login; p.remoto = true; }
   { const agora = performance.now(), ant = p.ultRec;   // prevê para onde a pessoa está indo até a próxima posição chegar
     let ax = m.x, ay = m.y;
     if (!m.parado && ant && agora - ant.t < 1200) { const dx = m.x - ant.x, dy = m.y - ant.y, d = Math.hypot(dx, dy); if (d > 0.5 && d < 60) { ax += dx * 0.6; ay += dy * 0.6; } }
     p.ultRec = { x: m.x, y: m.y, t: agora }; p.alvo = { x: ax, y: ay }; p.alvoVista = m.vista; } if (p.parceiro !== k) { p.parceiro = k; }
-  if (m.look) p.look = completarLook(m.look); p.bolha = m.bolha || ""; p.pkInfo = m.pk || null;
+  if (m.look) p.look = completarLook(m.look); p.bolha = m.bolha || ""; p.pkInfo = m.pk || null; if (m.pf) { p.pfReal = m.pf; p.perfil = null; }
 }
 function moverRemoto(p, dt) {   // anda suave até a última posição recebida
   if (!p.alvo) return [0, 0]; const dx = p.alvo.x - p.x, dy = p.alvo.y - p.y, d = Math.hypot(dx, dy);
@@ -1446,7 +1447,7 @@ function aplicarBoxServidor(st) {
   if (!st || !conta || !conta.login) return;
   if (!st.reset) { BOX.pronta = false; return; }                  // o overlay ainda não fez o reset: a box espera
   if (conta.resetBox !== st.reset.t) {                              // reset: todo mundo começa do zero (fitas e reputação ficam)
-    conta.pokes = []; conta.time = []; conta.ovos = []; conta.daycare = {}; conta.resetBox = st.reset.t; BOX.snap = {};
+    conta.pokes = []; conta.time = []; conta.ovos = []; conta.daycare = {}; conta.resetBox = st.reset.t; BOX.snap = {}; conta.iniDado = 0;
     addMsg("", "A Box foi resetada: agora ela é a mesma da live. Quem tinha Pokémon ganhou 50 Ultra Balls e 2 Master Balls!", "sis");
   }
   const srvMap = new Map();
@@ -1461,10 +1462,11 @@ function aplicarBoxServidor(st) {
   for (const [lk, [num, x]] of srvMap) if (!locais.has(lk)) { const p = pokeDoInd(num, x); if (!p) continue; conta.pokes.push(p); BOX.snap[lk] = x.jg ? sigPoke(p) : ""; if (POKES[p.k].r) conta.dex.visto[p.k] = conta.dex.pego[p.k] = 1; }
   if (fora.size) { conta.pokes = conta.pokes.filter((p) => !fora.has(p.uid)); conta.time = conta.time.filter((u) => !fora.has(u)); for (const u of fora) for (const lk in BOX.snap) if (!srvMap.has(lk)) delete BOX.snap[lk];
     const d = conta.daycare || {}; for (const q of ["a", "b", "ninho"]) if (fora.has(d[q])) delete d[q]; }
+  limparBrindes(false);
   conta.time = conta.time.filter((u) => pokeUid(u));
   if (!conta.time.length && conta.pokes.length) conta.time.push(conta.pokes[0].uid);
-  if (!conta.pokes.length) {   // ninguém na box: ganha o inicial para poder jogar (ele entra na live também)
-    const ini = novoPoke(POKES[conta.parceiro] ? conta.parceiro : "rowlet", 6, { bola: "Poké Ball", origem: "inicial do Camaleão Online" }); conta.pokes.push(ini); conta.time.push(ini.uid);
+  if (conta.iniDado === 0 || !conta.pokes.length) {   // depois do reset: só o inicial escolhido (ele entra na live também); o resto se captura
+    const ini = novoPoke(POKES[conta.parceiro] ? conta.parceiro : "rowlet", 6, { bola: "Poké Ball", origem: "inicial do Camaleão Online" }); conta.pokes.push(ini); conta.time.unshift(ini.uid); conta.iniDado = 1;
   }
   BOX.pronta = true; sincronizarParceiro(); salvar(); atualizarInfo(); agendarBox(800);
 }
@@ -1822,18 +1824,24 @@ function pokeUid(u) { return conta.pokes.find((p) => p.uid === u); }
 function nomePoke(p) { return p.ap || POKES[p.k].nome; }
 function timeLista() { return conta.time.map(pokeUid).filter(Boolean); }
 function sincronizarParceiro() { const t = timeLista(); if (t.length) conta.parceiro = t[0].k; if (eu) eu.parceiro = conta.parceiro; if (eu) eu.time = timeLista().map((p) => [p.k, p.nv]); }
+function limparBrindes(soLocais) {   // tira os Pokémon de brinde que contas antigas ganhavam (uid 2 a 6): agora é só o inicial
+  if (conta.limpouBrinde || !conta.pokes) return false;
+  const sai = new Set(conta.pokes.filter((p) => p.uid >= 2 && p.uid <= 6 && (!p.origem || p.origem === "Camaleão Online") && (!soLocais || !p.lk)).map((p) => p.uid));
+  if (sai.size) { conta.pokes = conta.pokes.filter((p) => !sai.has(p.uid)); conta.time = (conta.time || []).filter((u) => !sai.has(u)); const d = conta.daycare || {}; for (const q of ["a", "b", "ninho"]) if (sai.has(d[q])) delete d[q]; }
+  if (!soLocais) conta.limpouBrinde = 1; return sai.size > 0;
+}
 function prepararConta() {
   for (const p of conta.pokes || []) { if (!p.iv) { p.iv = novoIV(); p.hp = Math.min(p.hp, hpMax(p)); } if (p.n == null) p.n = Math.random() * 25 | 0; if (p.sx == null) p.sx = sortearSexo(p.k); if (p.hab == null) p.hab = sortearHab(p.k); }   // os de antes ganham IV e natureza (uma vez só)
   if (!conta.pokes) {
     conta.pokes = []; conta.time = [];
     const ini = novoPoke(conta.parceiro || "rowlet", 6, { bola: "Poké Ball" }); conta.pokes.push(ini); conta.time.push(ini.uid);
-    for (const [k, nv, ap] of [["pikachu", 12, "Faísca"], ["eevee", 10, "Pipoca"], ["litten", 9, ""], ["popplio", 8, ""], ["clefairy", 7, ""]]) if (k !== ini.k) conta.pokes.push(novoPoke(k, nv, { ap }));
-    conta.time.push(conta.pokes[1].uid);
+    conta.iniDado = 1; conta.limpouBrinde = 1;   // só o inicial escolhido: o resto se captura (aqui ou na live)
   }
+  limparBrindes(true); if (conta.time && !conta.time.length && conta.pokes.length) conta.time.push(conta.pokes[0].uid);
   conta.nivel = conta.nivel || 1; conta.xpT = conta.xpT || 0;
   conta.dex = conta.dex || { visto: {}, pego: {} };
   for (const p of conta.pokes) { conta.dex.visto[p.k] = 1; conta.dex.pego[p.k] = 1; }
-  conta.perfil = conta.perfil || { de: "", genero: "Prefiro não dizer", fc: "", sobre: "" };
+  conta.perfil = conta.perfil || { de: "", genero: "", fc: "", sobre: "" };
   conta.fundos = conta.fundos || ["classico"]; conta.fundo = conta.fundo || "classico";
   conta.sub = !!conta.sub;
   conta.mochila = conta.mochila || {};
@@ -1908,6 +1916,8 @@ function talvezNatal(k, nv, origem) {
 }
 function iniciarBatalha(k, nv, origem, treinador) {
   { const n = !treinador && talvezNatal(k, nv, origem); if (n) { k = n.k; nv = n.nv; treinador = null; iniciarBatalha.extra = n; } else iniciarBatalha.extra = null; }
+  // selvagens se adaptam ao seu time: nunca passam de 2 níveis acima do seu Pokémon mais forte
+  if (!treinador && (origem === "mato" || origem === "pesca") && !(iniciarBatalha.extra)) { const ref = Math.max(1, ...timeLista().map((p) => p.nv || 1)); nv = Math.max(2, Math.min(nv, ref + 2)); }
   const meu = timeLista().find((p) => p.hp > 0);
   if (!meu) { toast("Seu time está sem energia. Cure no Centro Pokémon da Scarlet Town."); semEncontroAte = performance.now() + 4000; return; }
   const sel = { k, nv, iv: novoIV(), shiny: treinador && treinador.shiny != null ? treinador.shiny : Math.random() < 1 / 256 };
@@ -2137,6 +2147,10 @@ const FUNDOS = {
 const CIDADES_BR = ["São Paulo, SP", "Recife, PE", "Belo Horizonte, MG", "Curitiba, PR", "Salvador, BA", "Porto Alegre, RS", "Fortaleza, CE", "Manaus, AM", "Goiânia, GO", "Rio de Janeiro, RJ", "Belém, PA", "Floripa, SC"];
 function perfilDe(p) {
   if (p === eu) return { ...conta.perfil, nivel: conta.nivel, fundo: conta.fundo, time: timeLista().map((q) => [q.k, q.nv, q.shiny]), rep: conta.rep || { msgs: 0, caps: 0, raids: 0, checkins: 0 }, sub: conta.sub, eu: true };
+  if (p.remoto) {   // jogador de verdade: só o que a pessoa preencheu, nada inventado
+    const f = p.pfReal || {}, t = Array.isArray(f.t) && f.t.length ? f.t.filter((x) => POKES[x[0]]) : [[p.parceiro, (p.pkInfo || {}).nv || 5, !!(p.pkInfo || {}).shiny]];
+    return { de: f.de || "", genero: f.g || "", fc: f.fc || "", sobre: f.s || "", nivel: f.nv || 1, fundo: FUNDOS[f.fd] ? f.fd : "classico", time: t, rep: { msgs: 0, caps: 0, raids: 0, checkins: 0 }, sub: !!f.sub, real: true };
+  }
   if (!p.perfil) {
     let h = 0; for (const c of p.nome) h = (h * 31 + c.charCodeAt(0)) >>> 0; const r = rnd(h), ks = Object.keys(POKES).filter((k) => POKES[k].r);
     const n = 1 + (r() * 6 | 0), time = [[p.parceiro, 5 + (r() * 40 | 0), r() < 0.08]]; for (let i = 1; i < n; i++) time.push([ks[r() * ks.length | 0], 3 + (r() * 45 | 0), r() < 0.04]);
@@ -2165,7 +2179,7 @@ function htmlRepLive(p, pf) {
       <div class="exemplo">Dados da live${LIVE.em ? ", atualizados " + quandoLive(LIVE.em) : ""}.</div>`; }
   return `<h3>Reputação na live <span class="rep">${estrelasRep(pf.rep)}</span></h3>
       <div class="pinfo"><div><span>Mensagens no chat</span><b>${pf.rep.msgs.toLocaleString("pt-BR")}</b></div><div><span>Capturas na live</span><b>${pf.rep.caps}</b></div><div><span>Raids</span><b>${pf.rep.raids}</b></div><div><span>Check-ins</span><b>${pf.rep.checkins}</b></div></div>
-      ${pf.eu ? `<div class="exemplo">${LIVE.D ? "Seu nick ainda não aparece nos dados da live. Mande uma mensagem no chat da live e espere uns minutos." : "Conectando com os dados da live..."}</div>` : '<div class="exemplo">Jogador de teste (números de exemplo).</div>'}`;
+      ${pf.eu ? `<div class="exemplo">${LIVE.D ? "Seu nick ainda não aparece nos dados da live. Mande uma mensagem no chat da live e espere uns minutos." : "Conectando com os dados da live..."}</div>` : pf.real ? '<div class="exemplo">Essa pessoa ainda não aparece nos dados da live.</div>' : '<div class="exemplo">Jogador de teste (números de exemplo).</div>'}`;
 }
 function estrelasRep(rep) { const s = Math.min(5, Math.max(1, Math.round(Math.log10(1 + rep.msgs / 10 + rep.caps + rep.raids * 5 + rep.checkins * 2)))); return "★★★★★".slice(0, s) + "☆☆☆☆☆".slice(0, 5 - s); }
 function painelPerfil(p, aba = "perfil") {
@@ -2178,7 +2192,7 @@ function painelPerfil(p, aba = "perfil") {
   if (aba === "fitas") corpo = htmlEstojo(fitasDe(p), false);
   else if (aba === "time") corpo = `<div class="time6">${[0, 1, 2, 3, 4, 5].map((i) => { const t = pf.time[i]; return t ? `<div class="slot" data-hist="${i}" title="Ver a história"><div class="spr" style="${estiloSprite(t[0], 1.3)}"></div><b>${POKES[t[0]].nome}${t[2] ? " ★" : ""}</b><small>Nv ${t[1]}</small></div>` : `<div class="slot vazio">vazio</div>`; }).join("")}</div>`;
   else if (aba === "editar") corpo = `<form class="edita" id="fPerfil"><label>De onde você é<input name="de" maxlength="40" value="${esc(conta.perfil.de)}"></label>
-      <label>Gênero<select name="genero">${["Menino", "Menina", "Não-binário", "Prefiro não dizer"].map((o) => `<option ${o === conta.perfil.genero ? "selected" : ""}>${o}</option>`).join("")}</select></label>
+      <label>Gênero<select name="genero"><option value="">—</option>${["Menino", "Menina", "Não-binário", "Prefiro não dizer"].map((o) => `<option ${o === conta.perfil.genero ? "selected" : ""}>${o}</option>`).join("")}</select></label>
       <label>Friend code<input name="fc" maxlength="20" placeholder="SW-1234-5678-9012" value="${esc(conta.perfil.fc)}"></label>
       <label>Sobre você<input name="sobre" maxlength="60" value="${esc(conta.perfil.sobre)}"></label>
       <div class="fundos">${Object.entries(FUNDOS).filter(([k, f]) => conta.fundos.includes(k) || (f.equipe && f.equipe === conta.equipe) || (f.sub && conta.sub)).map(([k, f]) => `<button type="button" data-fundo="${k}" class="${conta.fundo === k ? "on" : ""}" style="background:${f.css}"><span>${f.nome}</span></button>`).join("")}</div>
@@ -2198,7 +2212,7 @@ function painelPerfil(p, aba = "perfil") {
     const bb = e.target.closest("[data-bolha]"); if (bb && !bb.disabled) { conta.bolha = bb.dataset.bolha; salvar(); if (ON.ativo) enviarPos(true); toast(conta.bolha ? "Bolha " + BOLHAS[conta.bolha].n + " no seu chat!" : "Bolha normal."); painelPerfil(p, "bolhas"); return; }
     const f = e.target.closest("[data-fundo]"); if (f) { conta.fundo = f.dataset.fundo; salvar(); painelPerfil(p, "editar"); }
   };
-  const fp = $("fPerfil"); if (fp) fp.onsubmit = (e) => { e.preventDefault(); const d = new FormData(fp); for (const k of ["de", "genero", "fc", "sobre"]) conta.perfil[k] = String(d.get(k) || "").slice(0, 60); salvar(); toast("Perfil salvo."); painelPerfil(p, "perfil"); };
+  const fp = $("fPerfil"); if (fp) fp.onsubmit = (e) => { e.preventDefault(); const d = new FormData(fp); for (const k of ["de", "genero", "fc", "sobre"]) conta.perfil[k] = String(d.get(k) || "").slice(0, 60); salvar(); try { enviarPos(true); } catch (x) {} toast("Perfil salvo."); painelPerfil(p, "perfil"); };
 }
 
 
