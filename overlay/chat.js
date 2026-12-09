@@ -280,7 +280,12 @@
     if (cine) setInterval(atualizarPlacar, 2000);
 
     // avisos de fitas e amizade (vindos de fitas.js)
+    // avisos no chat: só Pokémon selvagem aparecendo ou fugindo, a Raid e as confirmações do streamer
+    // (para voltar a mostrar tudo: avisosNoChat: "todos" no core/config.js)
+    const SO_AVISOS = new Set(["selvagem", "fugiu", "registrando", "recompensaok", "zerarpedido", "zerarexpirou", "zerado"]);
+    const avisoLiberado = (ev) => CFG.avisosNoChat === "todos" || SO_AVISOS.has(ev.tipo) || ev.raid || ev.admin;
     if (USUM.aoFitaEvento) USUM.aoFitaEvento((ev) => {
+      if (!avisoLiberado(ev)) return;
       const f = (USUM.FITAS || []).find((x) => x.id === ev.id) || {};
       const d = document.createElement("div");
       if (ev.tipo === "fita" && ev.silenciosa) {
@@ -418,6 +423,7 @@
       if (sumir > 0) setTimeout(() => { no.classList.add("sai"); setTimeout(() => no.remove(), 600); }, sumir * 1000);
     }
     function aviso(time, html, poke) {
+      if (CFG.avisosNoChat !== "todos") return;   // respostas de comandos não aparecem mais no chat (veja SO_AVISOS)
       const d = document.createElement("div");
       d.className = "aviso " + (time || "");
       if (poke) { const im = USUM.imgPokemon(poke, "Happy"); im.className = "ret"; d.appendChild(im); }
