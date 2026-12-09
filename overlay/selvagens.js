@@ -129,7 +129,8 @@
     let num = opc.num;
     if (!num) {
       if (lendario) { const reg = surto().regiao, ls = LENDARIOS.filter((n) => DEX_ALOLA.has(n) || (reg && reg.id !== "alola" && daRegiao(n, reg.id))); num = (ls.length ? ls : LENDARIOS)[Math.floor(Math.random() * (ls.length || LENDARIOS.length))]; }
-      else if (opc.ultima) num = sortearDe(grupos.final);   // Hiper Mel / Raid: última forma
+      else if (opc.mel) { const l = [...DEX_ALOLA].filter((n) => !ehLendario.has(n)); num = l[Math.floor(Math.random() * l.length)]; }   // Mel: qualquer um do jogo da live, sem lendário
+      else if (opc.ultima) num = sortearDe(grupos.final);   // Raid: última forma
       else if (r < cL + (C.chanceInicialAlola ?? 0.01)) num = [722, 725, 728][Math.floor(Math.random() * 3)];   // Rowlet, Litten ou Popplio: 1% a mais
       else if (r < cL + (C.chanceInicialAlola ?? 0.01) + cF) num = sortearDe(grupos.final);       // última forma: raríssimo
       else if (r < cL + (C.chanceInicialAlola ?? 0.01) + cF + cM) num = sortearDe(grupos.meio);   // forma do meio: raro
@@ -160,6 +161,9 @@
   /* ---- status: cada Pokémon capturado tem 6 valores de força (0 a 31, como os IVs dos jogos) ----
      l: [{ iv: [ps, atq, def, atqE, defE, vel], s: 0|1, t: data }]. Força = soma / 186 (100% = perfeito) */
   const novoIV = () => Array.from({ length: 6 }, () => Math.floor(Math.random() * 32));
+  // IVs com a força (soma / 186) entre min% e max% (Mel: 60% a 90%)
+  function ivNaFaixa(min, max) { const alvo = Math.round((min + Math.random() * (max - min)) / 100 * 186), iv = [0, 0, 0, 0, 0, 0]; let falta = alvo;
+    while (falta > 0) { const i = Math.floor(Math.random() * 6); if (iv[i] < 31) { iv[i]++; falta--; } } return iv; }
   // natureza (como nos jogos, em inglês): cada Pokémon capturado tem uma
   const NATUREZAS = ["Hardy", "Lonely", "Brave", "Adamant", "Naughty", "Bold", "Docile", "Relaxed", "Impish", "Lax", "Timid", "Hasty",
     "Serious", "Jolly", "Naive", "Modest", "Mild", "Quiet", "Bashful", "Rash", "Calm", "Gentle", "Sassy", "Careful", "Quirky"];
@@ -344,28 +348,38 @@
     if (!l.length) l = ["Tackle"];
     return l[Math.floor(Math.random() * l.length)];
   }
-  // dá um golpe a quem ainda não tem (os Pokémon que já estavam na caixa). Só com a lista carregada, para ser um golpe que ele aprende
+  // 4 golpes por Pokémon: m, m2, m3, m4
+  const CHAVES_GOLPE = ["m", "m2", "m3", "m4"];
+  function golpesDe(ind) { const G = window.USUM_GOLPES || {}; return ind ? CHAVES_GOLPE.map((k) => ind[k]).filter((g) => g && G[g]) : []; }
+  // completa os 4 golpes de um Pokémon (sem repetir) com golpes que ele aprende
+  function completarGolpes(x, num) {
+    const G = window.USUM_GOLPES || {}; let n = 0;
+    CHAVES_GOLPE.forEach((k) => { if (!x[k] || !G[x[k]]) { x[k] = sortearOutro(num, CHAVES_GOLPE.map((c) => x[c]).filter(Boolean)); n++; } });
+    return n;
+  }
+  // dá os 4 golpes a quem ainda não tem (inclusive os Pokémon que já estavam na caixa). Só com a lista carregada, para ser golpe que ele aprende
   function garantirGolpes(login) {
     if (!LEARN) return 0;
     const todos = ler("usum_caixa", {}), u = todos[login]; if (!u) return 0;
     let n = 0;
-    Object.entries(u.p || {}).forEach(([num, e]) => { completar(e); e.l.forEach((x) => { if (!x.m || !(window.USUM_GOLPES || {})[x.m]) { x.m = sortearGolpe(+num); n++; } }); });
+    Object.entries(u.p || {}).forEach(([num, e]) => { completar(e); e.l.forEach((x) => { n += completarGolpes(x, +num); }); });
     if (n) gravar("usum_caixa", todos);
     return n;
   }
-  // TM: troca um golpe por outro aleatório que ele aprende. qual: 1 ou 2. Slot: dá um 2º golpe aleatório
+  // TM: troca um golpe por outro aleatório que ele aprende. qual: 1 a 4. Slot: completa os 4 golpes
   function sortearOutro(num, fora) { let g = ""; for (let i = 0; i < 12; i++) { g = sortearGolpe(num); if (!fora.includes(g)) return g; } return g; }
   function mexerGolpe(login, num, ind, acao, qual) {
     const todos = ler("usum_caixa", {}), e = todos[login] && todos[login].p[num]; if (!e) return { erro: "naotem" };
     const alvo = (e.l || []).find((i) => i.t === ind.t && String(i.iv) === String(ind.iv)); if (!alvo) return { erro: "naotem" };
     if (!alvo.m) alvo.m = sortearGolpe(num);
     if (acao === "slot") {
-      if (alvo.m2) return { erro: "jatem2", m: alvo.m, m2: alvo.m2 };
-      alvo.m2 = sortearOutro(num, [alvo.m]); gravar("usum_caixa", todos); return { ok: 1, novo: alvo.m2, m: alvo.m, m2: alvo.m2 };
+      const vazio = CHAVES_GOLPE.find((c) => !alvo[c]);
+      if (!vazio) return { erro: "jatem4", golpes: golpesDe(alvo), m: alvo.m, m2: alvo.m2 };
+      alvo[vazio] = sortearOutro(num, CHAVES_GOLPE.map((c) => alvo[c]).filter(Boolean)); gravar("usum_caixa", todos); return { ok: 1, novo: alvo[vazio], golpes: golpesDe(alvo), m: alvo.m, m2: alvo.m2 };
     }
-    const k = qual === 2 && alvo.m2 ? "m2" : "m", antes = alvo[k];
-    alvo[k] = sortearOutro(num, [alvo.m, alvo.m2 || ""]); gravar("usum_caixa", todos);
-    return { ok: 1, antes, novo: alvo[k], m: alvo.m, m2: alvo.m2 || "" };
+    const k = CHAVES_GOLPE[Math.max(0, Math.min(3, (qual || 1) - 1))], kk = alvo[k] ? k : "m", antes = alvo[kk];
+    alvo[kk] = sortearOutro(num, CHAVES_GOLPE.map((c) => alvo[c]).filter(Boolean)); gravar("usum_caixa", todos);
+    return { ok: 1, antes, novo: alvo[kk], golpes: golpesDe(alvo), m: alvo.m, m2: alvo.m2 || "" };
   }
   function golpeDe(ind, num) { return (ind && ind.m && (window.USUM_GOLPES || {})[ind.m]) ? ind.m : null; }
   function individuos(login, num) { const e = caixa(login).p[num]; return e ? ordenar(completar(e).l) : []; }
@@ -395,6 +409,16 @@
       const l = r[login] || (r[login] = []); if (!l.includes(+n)) { l.push(+n); mudou = true; } }));
     if (mudou) gravar("usum_registro", r);
   })();
+  /* ---- cartas da live (álbum da região do jogo que está rolando na live; o joguinho Camaleão Online mostra o álbum) ----
+     Captura na grama: 0,7% de chance de cair a carta da espécie (shiny também; não existe carta shiny). Raid: o dobro (1,4%), cada um sorteia a sua. Só vale para espécies da Pokédex regional do jogo.
+     Para trocar de jogo/região, mude ALBUM_LIVE (ids: kanto, johto, hoenn, sinnoh, unova, kalos, alola, galar, paldea). */
+  const ALBUM_LIVE = { id: "alola", nome: "Alola", nums: new Set([722,723,724,725,726,727,728,729,730,731,732,733,734,735,19,20,10,11,12,165,166,167,168,427,428,686,687,570,571,676,172,25,26,736,737,738,438,185,440,113,242,446,143,79,80,199,278,279,63,64,65,52,53,81,82,462,88,89,439,122,23,24,206,58,59,96,97,296,297,235,739,740,92,93,94,425,426,198,430,41,42,169,714,715,50,51,21,22,627,628,629,630,56,57,225,701,741,742,743,669,670,671,548,549,546,547,54,55,238,124,129,130,339,340,86,87,66,67,68,524,525,526,703,302,303,744,745,327,72,73,456,457,746,370,222,747,748,90,91,366,367,368,223,224,458,226,371,372,373,506,507,508,133,134,135,136,196,197,470,471,700,179,180,181,749,750,174,39,40,128,241,283,284,751,752,753,754,755,756,46,47,60,61,62,186,118,119,550,349,350,594,661,662,663,757,758,104,105,115,240,126,467,636,637,759,760,761,762,763,764,127,163,164,352,765,766,704,705,706,351,767,768,120,121,769,770,138,139,140,141,345,346,347,348,408,409,410,411,566,567,564,565,696,697,698,699,246,247,248,708,709,177,178,299,476,771,170,171,772,773,803,804,718,568,569,572,573,204,205,227,132,173,35,36,605,606,774,374,375,376,137,233,474,674,675,775,324,776,228,229,702,777,309,310,239,125,466,74,75,76,551,552,553,328,329,330,443,444,445,343,344,622,623,707,778,353,354,592,593,779,780,359,361,362,478,215,461,27,28,37,38,582,583,584,559,560,624,625,209,210,422,423,369,781,318,319,690,691,692,693,320,321,131,357,102,103,341,342,619,620,782,783,784,587,123,212,214,190,424,667,668,200,429,621,108,463,447,448,147,148,149,142,785,786,787,788,789,790,791,792,793,805,806,794,795,796,797,798,799,800,801,802,807]) };
+  function cartaDaLive(login, num, shiny, mult) {   // cada pessoa sorteia a própria carta (mult 2 = Raid)
+    if (!ALBUM_LIVE.nums.has(+num) || Math.random() >= 0.007 * (mult || 1)) return null;   // 0,7% (Raid: 1,4%)   // 1% (shiny também 1%: não existe carta shiny)
+    const c = ler("usum_cartas", {}); c[login] = c[login] || {}; const a = (c[login][ALBUM_LIVE.id] = c[login][ALBUM_LIVE.id] || {});
+    const nova = !a[num]; a[num] = (a[num] || 0) + 1; gravar("usum_cartas", c);
+    return { album: ALBUM_LIVE.id, albumNome: ALBUM_LIVE.nome, num: +num, nova, total: Object.keys(a).length, max: ALBUM_LIVE.nums.size };
+  }
   function guardar(login, nome, num, shiny, iv, apelido, natureza, forma, extra) {
     const todos = ler("usum_caixa", {});
     const u = todos[login] || (todos[login] = { nome, p: {} });
@@ -408,7 +432,9 @@
     ind.lv = (extra && extra.lv) || nivelInicial(num);
     if (extra && extra.xp) ind.xp = extra.xp;
     const g = (extra && extra.m) || (LEARN ? sortearGolpe(num) : ""); if (g) ind.m = g;
-    if (extra) { if (extra.m2) ind.m2 = extra.m2; if (extra.ev && Object.keys(extra.ev).length) ind.ev = Object.assign({}, extra.ev); if (extra.hi) ind.hi = extra.hi; if (extra.fv) ind.fv = 1; }   // evolução leva 2º golpe, EVs, item e favorito
+    if (extra) { if (extra.m2) ind.m2 = extra.m2; if (extra.m3) ind.m3 = extra.m3; if (extra.m4) ind.m4 = extra.m4; }
+    if (LEARN) completarGolpes(ind, num);   // todo Pokémon tem 4 golpes
+    if (extra) { if (extra.ev && Object.keys(extra.ev).length) ind.ev = Object.assign({}, extra.ev); if (extra.hi) ind.hi = extra.hi; if (extra.fv) ind.fv = 1; }   // evolução leva 2º golpe, EVs, item e favorito
     e.q++; if (shiny) e.s++; e.l.push(ind);
     u.ultimo = num;
     gravar("usum_caixa", todos);
@@ -416,6 +442,7 @@
     if (USUM.conferirColecao) USUM.conferirColecao(login, u.nome, u);
     return ind;
   }
+  const apagando = (fn) => (window.USUM_apagando ? window.USUM_apagando(fn) : fn());   // core/servidor.js (guarda contra rollback)
   function tirarInd(u, num, ind) {
     const e = u.p[num];
     e.l = e.l.filter((x) => x !== ind); e.q--; if (ind.s) e.s--;
@@ -432,18 +459,18 @@
     if (!ind) return null;
     const pos = ordenar(e.l).indexOf(ind);
     e.l = e.l.slice(); const acabou = tirarInd(u, num, ind);
-    gravar("usum_caixa", todos);
+    apagando(() => gravar("usum_caixa", todos));   // de propósito (troca/evolução): a guarda da caixa deixa apagar
     return { acabou, ind, pos };
   }
   // release: qual = "todos", número da lista, ou o mais fraco
   function soltar(login, num, qual) {
     const todos = ler("usum_caixa", {}), u = todos[login];
     if (!u || !u.p[num]) return null;
-    if (qual === "todos") { delete u.p[num]; if (u.ultimo == num) u.ultimo = 0; gravar("usum_caixa", todos); return { acabou: true }; }
+    if (qual === "todos") { delete u.p[num]; if (u.ultimo == num) u.ultimo = 0; apagando(() => gravar("usum_caixa", todos)); return { acabou: true }; }
     const e = completar(u.p[num]), ind = escolher(ordenar(e.l), qual, false);
     if (!ind) return null;
     const acabou = tirarInd(u, num, ind);
-    gravar("usum_caixa", todos);
+    apagando(() => gravar("usum_caixa", todos));   // release de propósito
     return { acabou, ind };
   }
   // apelido de um Pokémon capturado: pos = número na lista (1 = mais forte); apelido vazio apaga
@@ -620,7 +647,7 @@
     return mudou;
   }
   USUM.selvagens = { favoritar, consertarTimes, habilidadeDe, C, registrar, verPokemon, anotarConversa, minutosCom, minutosParaEvoluir, bordaDe, bordasLiberadas, bordaUsada, registrarCaptura, NATUREZAS, novoIV, novaNatureza, nomeNatureza, estagio, deAlola, surto, rota, anotarRota, acharRegiao, REGIOES, sortear, chance, caixa, guardar, apelidar, apelidoDe, soltar, tirarUm, individuos, escolher, forcaIV, nota, totalDe, cheio, pode, resumoCaixa, mochila, darBola, bolaDe, gastarBola, evolucoes,
-    forca, EFEITO, COMPRAVEIS, JOHTO, BEBES, DEX_ALOLA, nivelInicial, nivelDe, custoNivel, ganharXP, nivelParaEvoluir, timesHoje, timeMenor, segurarItem, EV_NOMES, evTotal, treinarEV, estagio, mexerGolpe, carregarGolpes, carregarDex, temDex: () => !!DEXI, gruposOvo, sexoDe, casalDaycare, sortearGolpe, garantirGolpes, golpeDe, temGolpes: () => !!LEARN, pai: (n) => PAI[n] || 0, ler, gravar, ehLendario: (n) => ehLendario.has(n), iniciais: INICIAIS,
+    golpesDe, completarGolpes, cartaDaLive, ALBUM_LIVE, ivNaFaixa, forca, EFEITO, COMPRAVEIS, JOHTO, BEBES, DEX_ALOLA, nivelInicial, nivelDe, custoNivel, ganharXP, nivelParaEvoluir, timesHoje, timeMenor, segurarItem, EV_NOMES, evTotal, treinarEV, estagio, mexerGolpe, carregarGolpes, carregarDex, temDex: () => !!DEXI, gruposOvo, sexoDe, casalDaycare, sortearGolpe, garantirGolpes, golpeDe, temGolpes: () => !!LEARN, pai: (n) => PAI[n] || 0, ler, gravar, ehLendario: (n) => ehLendario.has(n), iniciais: INICIAIS,
     // em Alola, quem tem forma de Alola aparece (e é guardado) na forma de Alola
     urlHome: (num, shiny) => {
       const id = USUM.homeId && USUM.formaRegional ? USUM.homeId(num, USUM.formaRegional(num)) : num;
