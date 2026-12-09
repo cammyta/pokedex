@@ -923,3 +923,53 @@ img.ovo { image-rendering: pixelated; object-fit: contain; transform-origin: 50%
 .msg .av-caixa.borda-torre::after { box-shadow: 0 0 0 1.5px #0b3b3a, 0 0 14px rgba(23,179,163,.55), 0 0 22px rgba(255,170,80,.35); }
 .msg .av-caixa.borda-torre .encaixe::after { content: "🌺"; position: absolute; right: -50px; top: -58px; font-size: 14px; animation: borda-estrela 2.6s ease-in-out infinite; }
 .aviso.borda-nova.b-torre { border-color: #17b3a3; box-shadow: 0 0 16px rgba(23,179,163,.5); }
+
+/* ---------- Tema maratona de heróis (!marvel liga/desliga): vermelho de gibi, retícula e símbolos de herói ---------- */
+.chat.tema-heroi .msg.msg {
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%225%22%20r%3D%222.2%22%20fill%3D%22%23000%22%20fill-opacity%3D%22.22%22/%3E%3C/svg%3E") 0 0/9px 9px, linear-gradient(115deg, rgba(236,40,48,.92), rgba(170,14,26,.9) 48%, rgba(52,6,12,.94));
+  border-color: #ffd257; box-shadow: 0 0 0 1.5px rgba(70,0,8,.75) inset, 0 6px 18px rgba(120,0,10,.45), 0 0 22px rgba(255,60,60,.28); }
+/* símbolo grande no fundo do cartão: cada mensagem ganha um, girando entre os cinco */
+.chat.tema-heroi .msg.msg .marca { -webkit-mask: none; mask: none; box-shadow: none; border-radius: 0; transform: none; right: 6px; width: 104px; height: 104px; margin-top: -52px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpolygon%20fill%3D%22%23fff%22%20points%3D%2250%2C4%2061%2C37%2096%2C37%2068%2C58%2079%2C92%2050%2C71%2021%2C92%2032%2C58%204%2C37%2039%2C37%22/%3E%3C/svg%3E") center/contain no-repeat; opacity: .2; filter: drop-shadow(0 0 10px rgba(255,210,87,.6)); animation: heroi-marca 4.5s ease-in-out infinite; }
+.chat.tema-heroi .msg.msg:nth-child(5n+1) .marca { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpolygon%20fill%3D%22%23fff%22%20points%3D%2258%2C2%2018%2C56%2044%2C56%2034%2C98%2082%2C38%2055%2C38%2070%2C2%22/%3E%3C/svg%3E"); }
+.chat.tema-heroi .msg.msg:nth-child(5n+2) .marca { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpolygon%20fill%3D%22%23fff%22%20points%3D%2250%2C2%2059%2C30%2086%2C14%2072%2C40%2098%2C50%2072%2C60%2086%2C86%2059%2C70%2050%2C98%2041%2C70%2014%2C86%2028%2C60%202%2C50%2028%2C40%2014%2C14%2041%2C30%22/%3E%3C/svg%3E"); }
+.chat.tema-heroi .msg.msg:nth-child(5n+3) .marca { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M50%200%20C54%2034%2066%2046%20100%2050%20C66%2054%2054%2066%2050%20100%20C46%2066%2034%2054%200%2050%20C34%2046%2046%2034%2050%200Z%22/%3E%3C/svg%3E"); }
+.chat.tema-heroi .msg.msg:nth-child(5n+4) .marca { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpolygon%20fill%3D%22%23fff%22%20points%3D%2250%2C4%2090%2C30%2090%2C70%2050%2C96%2010%2C70%2010%2C30%22/%3E%3Cpolygon%20fill%3D%22%23000%22%20fill-opacity%3D%22.25%22%20points%3D%2250%2C4%2090%2C30%2050%2C50%2010%2C30%22/%3E%3C/svg%3E"); }
+.chat.tema-heroi .msg.msg .marca::after { display: none; }
+@keyframes heroi-marca { 0%, 100% { transform: scale(1) rotate(-6deg); opacity: .18; } 50% { transform: scale(1.08) rotate(6deg); opacity: .3; } }
+/* simbolozinhos aparecendo e sumindo pelo cartão */
+.chat.tema-heroi .msg.msg::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22%23fff%22%20fill-opacity%3D%22.9%22%3E%3Cpolygon%20points%3D%2212%2C2%2015%2C10%2023%2C10%2017%2C15%2019%2C23%2012%2C18%205%2C23%207%2C15%201%2C10%209%2C10%22/%3E%3Cpolygon%20points%3D%2278%2C30%2070%2C44%2076%2C44%2072%2C56%2084%2C40%2078%2C40%2082%2C30%22/%3E%3Cpath%20d%3D%22M48%2070%20C49%2078%2052%2081%2060%2082%20C52%2083%2049%2086%2048%2094%20C47%2086%2044%2083%2036%2082%20C44%2081%2047%2078%2048%2070Z%22/%3E%3C/g%3E%3C/svg%3E") 0 0/120px 96px repeat; animation: heroi-pisca 3.6s ease-in-out infinite; height: auto; }
+.chat.tema-heroi .msg.msg:nth-child(even)::before { animation-delay: -1.8s; background-position: 40px 30px; }
+@keyframes heroi-pisca { 0%, 100% { opacity: 0; transform: translateY(4px); } 45%, 60% { opacity: .26; transform: none; } }
+/* borda dourada com brilho passando */
+.chat.tema-heroi .msg.msg::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255,240,180,.95) 45%, transparent 60%) -200% 0/300% 100% no-repeat, linear-gradient(#ffd257, #ff8a3d);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: heroi-borda 3.2s linear infinite; }
+@keyframes heroi-borda { to { background-position: 200% 0, 0 0; } }
+.chat.tema-heroi .msg.msg .av { box-shadow: inset 0 0 0 2.5px #ffd257, 0 0 0 3px #b3121d, 0 0 16px rgba(255,80,80,.6); }
+.chat.tema-heroi .msg.msg .nome { color: #fff3c4; text-shadow: 0 2px 0 #5a0610, 0 0 10px rgba(255,200,90,.45); letter-spacing: .02em; }
+.chat.tema-heroi .msg.msg .texto { color: #fff; text-shadow: 0 1px 2px rgba(60,0,6,.6); }
+
+/* ---------- Bolhas dos filmes da maratona (!marvel blade/elektra/xmen/spider): fundo normal do cartão (sem vermelho),
+   contorno dourado com brilho passando, simbolozinhos piscando e o símbolo do filme em branco atrás ---------- */
+.chat .msg.msg.bolha-blade, .chat .msg.msg.bolha-elektra, .chat .msg.msg.bolha-xmen, .chat .msg.msg.bolha-spider { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%225%22%20r%3D%222.2%22%20fill%3D%22%23000%22%20fill-opacity%3D%22.22%22/%3E%3C/svg%3E") 0 0/9px 9px, linear-gradient(115deg, rgba(236,40,48,.92), rgba(170,14,26,.9) 48%, rgba(52,6,12,.94)); border-color: #ffd257;
+  box-shadow: 0 0 0 1.5px rgba(70,0,8,.75) inset, 0 6px 18px rgba(120,0,10,.45), 0 0 22px rgba(255,60,60,.28); }
+.chat .msg.msg.bolha-blade .marca, .chat .msg.msg.bolha-elektra .marca, .chat .msg.msg.bolha-xmen .marca, .chat .msg.msg.bolha-spider .marca { -webkit-mask: none; mask: none; box-shadow: none; border-radius: 0; transform: none; right: -4px; width: 128px; height: 128px; margin-top: -64px;
+  opacity: .5; will-change: transform, opacity; animation: filme-marca 5s ease-in-out infinite; }
+.chat .msg.msg.bolha-blade .marca::after, .chat .msg.msg.bolha-elektra .marca::after, .chat .msg.msg.bolha-xmen .marca::after, .chat .msg.msg.bolha-spider .marca::after { display: none; }
+.chat .msg.msg.bolha-blade .marca { background: url(../assets/temas/blade-branco.png) center/contain no-repeat !important; }
+.chat .msg.msg.bolha-elektra .marca { background: url(../assets/temas/elektra-branco.png) center/contain no-repeat !important; }
+.chat .msg.msg.bolha-xmen .marca { background: url(../assets/temas/xmen-branco.png) center/contain no-repeat !important; }
+.chat .msg.msg.bolha-spider .marca { background: url(../assets/temas/spider-branco.png) center/contain no-repeat !important; }
+@keyframes filme-marca { 0%, 100% { opacity: .4; transform: scale(1); } 50% { opacity: .65; transform: scale(1.05); } }
+.chat .msg.msg.bolha-blade::before, .chat .msg.msg.bolha-elektra::before, .chat .msg.msg.bolha-xmen::before, .chat .msg.msg.bolha-spider::before { content: ""; display: block; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; height: auto;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22%23fff%22%20fill-opacity%3D%22.9%22%3E%3Cpolygon%20points%3D%2212%2C2%2015%2C10%2023%2C10%2017%2C15%2019%2C23%2012%2C18%205%2C23%207%2C15%201%2C10%209%2C10%22/%3E%3Cpolygon%20points%3D%2278%2C30%2070%2C44%2076%2C44%2072%2C56%2084%2C40%2078%2C40%2082%2C30%22/%3E%3Cpath%20d%3D%22M48%2070%20C49%2078%2052%2081%2060%2082%20C52%2083%2049%2086%2048%2094%20C47%2086%2044%2083%2036%2082%20C44%2081%2047%2078%2048%2070Z%22/%3E%3C/g%3E%3C/svg%3E") 0 0/120px 96px repeat; will-change: opacity; animation: filme-pisca 3.6s ease-in-out infinite; }
+@keyframes filme-pisca { 0%, 100% { opacity: 0; } 45%, 60% { opacity: .24; } }
+.chat .msg.msg.bolha-blade::after, .chat .msg.msg.bolha-elektra::after, .chat .msg.msg.bolha-xmen::after, .chat .msg.msg.bolha-spider::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255,240,180,.95) 45%, transparent 60%) -200% 0/300% 100% no-repeat, linear-gradient(#ffd257, #ff9f3d);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+/* o brilho correndo na borda só nas 3 mensagens mais novas (todas juntas pesavam no OBS) */
+.chat .msg.msg.bolha-blade:nth-last-child(-n+3)::after, .chat .msg.msg.bolha-elektra:nth-last-child(-n+3)::after, .chat .msg.msg.bolha-xmen:nth-last-child(-n+3)::after, .chat .msg.msg.bolha-spider:nth-last-child(-n+3)::after { animation: heroi-borda 3.2s linear infinite; }
+.chat .msg.msg.bolha-blade .av, .chat .msg.msg.bolha-elektra .av, .chat .msg.msg.bolha-xmen .av, .chat .msg.msg.bolha-spider .av { box-shadow: inset 0 0 0 2.5px #ffd257, 0 0 0 3px #b3121d, 0 0 16px rgba(255,80,80,.6); }
+.chat .msg.msg.bolha-blade .nome, .chat .msg.msg.bolha-elektra .nome, .chat .msg.msg.bolha-xmen .nome, .chat .msg.msg.bolha-spider .nome { color: #fff3c4; text-shadow: 0 2px 0 #5a0610, 0 0 10px rgba(255,200,90,.45); }
