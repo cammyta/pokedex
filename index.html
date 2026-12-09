@@ -769,6 +769,7 @@
 <script src="overlay/tipos.js"></script>
 <script src="overlay/rancho.js"></script>
 <script src="overlay/torre.js"></script>
+<script src="jogo/servidor-config.js" onerror="0"></script>
 <script>
 (function () {
   const GIST = "6401c2fb4d2043a0cc9e68cbadf2e639";
@@ -907,9 +908,10 @@
       if (ban) { bn++; pen += 250 * peso; } else { to++; pen += (30 + Math.min(60, (dur || 0) / 60)) * peso; }
     });
     if (pen >= 1) menos.push(["⛔ " + [to && to + (to > 1 ? " timeouts" : " timeout"), bn && bn + (bn > 1 ? " bans" : " ban")].filter(Boolean).join(" e "), Math.round(pen)]);
-    const pts = positivo - menos.reduce((t, m) => t + m[1], 0);
+    // reputação do mês (zera todo dia 1), do ano e total: o overlay calcula (não cai com o reset da box)
+    const rp = u.rp || null, pts = rp ? rp[1] : positivo - menos.reduce((t, m) => t + m[1], 0);
     let i = 0; NIVEIS_REP.forEach((n, k) => { if (pts >= n.min) i = k; });
-    return { pts, nivel: NIVEIS_REP[i], prox: NIVEIS_REP[i + 1] || null, partes, menos };
+    return { pts, nivel: NIVEIS_REP[i], prox: NIVEIS_REP[i + 1] || null, partes, menos, ano: rp ? rp[2] : pts, total: rp ? rp[0] : pts };
   }
   const iconeRep = (n, cls) => `<span class="rep-ico ${cls || ""}" style="--c:${n.cor}"><img loading="lazy" decoding="async" src="assets/rep/${n.item}.png" alt="" title="${esc(n.nome)}"></span>`;
   function repHtml(u) {
@@ -919,9 +921,9 @@
     return `<section class="reputacao" style="--c:${n.cor}">
       ${iconeRep(n, "grande")}
       <div class="rep-info">
-        <div class="rep-topo"><span class="rep-rot">Reputação</span><b class="rep-nome">${esc(n.nome)}</b><span class="rep-pts">${r.pts} pts</span></div>
+        <div class="rep-topo"><span class="rep-rot">Reputação do mês</span><b class="rep-nome">${esc(n.nome)}</b><span class="rep-pts">${r.pts} pts</span></div>
         <div class="rep-barra"><i style="width:${pct.toFixed(1)}%"></i></div>
-        <small>${r.prox ? `faltam <b>${r.prox.min - r.pts}</b> pontos para <b>${esc(r.prox.nome)}</b>` : "reputação máxima! ✦"}</small>
+        <small>${r.prox ? `faltam <b>${r.prox.min - r.pts}</b> pontos para <b>${esc(r.prox.nome)}</b>` : "reputação máxima! ✦"} · no ano: <b>${r.ano}</b> pts · total: <b>${r.total}</b> pts</small>
         <details class="rep-det"><summary>Como está a sua reputação</summary>
           <div class="rep-linhas">${r.partes.map(([t, v, d, mx]) => `<div><span>${t}<small>${esc(d)}</small></span><b class="mais">+${v}<small>/${mx}</small></b></div>`).join("")}
           ${r.menos.map(([t, v]) => `<div><span>${esc(t)}</span><b class="menos">−${v}</b></div>`).join("")}</div>
@@ -1000,6 +1002,10 @@
 
   /* ---------- Patch Notes: o que mudou no site e na live (mais novo em cima) ---------- */
   const PATCH = [
+    { v: "4 golpes", d: "06/12/2026", t: "Todo Pokémon com 4 golpes", itens: [
+      ["⚔️", "4 golpes para todos", "Todo Pokémon agora tem 4 golpes sorteados entre os que ele aprende, inclusive os que já estavam na caixa (completam sozinhos quando a live liga). Aparecem na ficha de cada Pokémon."],
+      ["🗼", "Torre com 4 golpes", "Na batalha na mão da Torre aparecem os 4 golpes para escolher. Na Raid, o Pokémon usa o golpe que bate mais forte no chefe."],
+      ["💿", "TM nos 4 golpes", "A TM Aleatória troca qualquer um dos 4: <code>!tm pikachu g3</code> troca o 3º golpe. Na ficha tem um botão para cada golpe."]] },
     { v: "Kecleon", d: "29/11/2026", t: "Kecleon roxo e fila mais rápida", itens: [
       ["💜", "Kecleon roxo", "1 em cada 10 Kecleon da grama aparece <b>roxo</b>, como o irmão da loja do Mystery Dungeon. Quem pegar usa com <code>!pokemon kecleon roxo</code> (e <code>!pokemon kecleon verde</code> volta ao normal). Na troca ele continua roxo."],
       ["⚡", "Fila de Pokémon mais rápida", "Encontros mais curtos, e quando tem fila o tempo de captura encurta para ela andar. Selvagem repetido do jogo não entra duas vezes."]] },
@@ -1411,6 +1417,8 @@
   const hojeStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 
   function paginaTorre(login) {
+    if (USUM.torreFechada) { app.innerHTML = `<h2>🗼 Torre dos Líderes</h2><div class="card" style="text-align:center;padding:28px"><div style="font-size:54px">🔒</div><h3>Fechada para manutenção</h3>
+      <p class="sub">A Torre dos Líderes vai chegar em Ymmac, no <b>Camaleão Online</b>, toda remodelada. Até lá ela fica trancada. Suas insígnias continuam guardadas.</p></div>`; return; }
     if (!login && !paginaTorre._eu) { paginaTorre._eu = 1; TWX.quem().then(() => { const eu = TWX.eu; if (eu && D.t[eu] && new URLSearchParams(location.search).get("p") === "torre" && !new URLSearchParams(location.search).get("u")) { history.replaceState(null, "", "?p=torre&u=" + encodeURIComponent(eu)); paginaTorre(eu); } }); }
     if (login && !paginaTorre._tw) { paginaTorre._tw = 1; TWX.quem().then(() => { if (TWX.eu === login && new URLSearchParams(location.search).get("p") === "torre") paginaTorre(login); }); }
     const T = USUM.torre; if (!T) { app.innerHTML = `<p class="vazio">A torre está carregando…</p>`; return; }
@@ -1499,7 +1507,7 @@
     const e = (u.c || {})[num]; if (!e) return null;
     const l = individuos(e), x = l.find((y) => y.s === !!sh) || l[0]; if (!x) return null;
     const G = window.USUM_GOLPES || {}, ev = x.ev ? { hp: x.ev[0] || 0, at: x.ev[1] || 0, df: x.ev[2] || 0, sa: x.ev[3] || 0, sd: x.ev[4] || 0, ve: x.ev[5] || 0 } : {};
-    return { num: +num, s: x.s, lv: x.lv || 5, fz: x.f, ev, mv: [G[x.m] ? x.m : "Tackle", G[x.m2] ? x.m2 : ""], hi: x.hi || "", a: x.a || "" };
+    return { num: +num, s: x.s, lv: x.lv || 5, fz: x.f, ev, mv: [x.m, x.m2, x.m3, x.m4].filter((g) => g && G[g]).length ? [x.m, x.m2, x.m3, x.m4].filter((g) => g && G[g]) : ["Tackle"], hi: x.hi || "", a: x.a || "" };
   }
   function batalharTorre(u, login, direto, alvoI) {
     const T = USUM.torre, L = T.ALOLA, tw = (u.rn && u.rn.tw) || {}, loc = twLocal(login);
@@ -1583,7 +1591,7 @@
         painel.hidden = true;
         acoes.innerHTML = a.mv.map((g, k) => { const [t, pw] = T.golpeInfo(g), ef = T.efetividade(t, b.tp);
           return `<button type="button" class="tw-golpe" data-g="${k + 1}" style="--tc:${TW_COR[t] || "#777"}"><span class="ef">${ef === 0 ? "não afeta" : ef > 1 ? "super efetivo" : ef < 1 ? "pouco efetivo" : "normal"}</span><b>${esc(g)}</b><small>${esc(NOME_TIPO[t] || t)} · poder ${pw}${a.tp.includes(t) ? " · mesmo tipo" : ""}</small></button>`; }).join("")
-          + (a.mv.length < 2 ? `<button type="button" class="tw-golpe" disabled style="--tc:#444"><b>—</b><small>Golpe 2 vazio (use um Slot de Golpe)</small></button>` : "")
+          + Array.from({ length: Math.max(0, 4 - a.mv.length) }, () => `<button type="button" class="tw-golpe" disabled style="--tc:#444"><b>—</b><small>Golpe vazio (aparece sozinho quando a live estiver ligada)</small></button>`).join("")
           + `<button type="button" class="tw-trocar r-btn" data-tr ${vivos > 1 ? "" : "disabled"}>🔁 Trocar</button>`;
         acoes.querySelectorAll("[data-g]").forEach((bt) => (bt.onclick = () => agir(bt.dataset.g)));
         acoes.querySelector("[data-tr]").onclick = () => mostrarParty(false);
@@ -1612,7 +1620,7 @@
           else falar(null, `Vai, <b>${esc(nomeLado(0, e[2]))}</b>!`, [st.a[e[2]].num, st.a[e[2]].s, "Determined"]);
           await entrar(e[1]); await esperar(700); return;
         }
-        const [, lado, q, al, g, dano, fl, hpDepois] = e, at = time(lado)[q], df = time(1 - lado)[al], golpe = g === 2 ? "Debater-se" : at.mv[g];
+        const [, lado, q, al, g, dano, fl, hpDepois] = e, at = time(lado)[q], df = time(1 - lado)[al], golpe = g === (T.DEBATER || 9) || !at.mv[g] ? "Debater-se" : at.mv[g];
         const quem = lado ? `O ${nome(at.num)} de ${Lid.n}` : nomeLado(0, q);
         falar(null, `${esc(quem)} usou <b>${esc(golpe)}</b>!`, [at.num, at.s, fl & 2 ? "Joyous" : "Determined"]);
         const sa = spr[lado], sd = spr[1 - lado]; sa.classList.remove("ataca"); void sa.offsetWidth; sa.classList.add("ataca");
@@ -1768,7 +1776,7 @@
       if (p.t === "golpe") {
         const [lado, ia, id, g, dano, fl] = p.e, alvo = 1 - lado, at = time(lado)[ia], df = time(alvo)[id];
         cur.at[lado] = ia; cur.at[alvo] = id; cur.hp[alvo][id] = Math.max(0, cur.hp[alvo][id] - dano);
-        const golpe = g === 2 ? "Debater-se" : at[4 + g] || "Tackle", quem = lado ? `O ${nome(at[0])} de ${cur.Lid.n}` : nomePk(at);
+        const golpe = g === 9 || (g === 2 && !at[7]) ? "Debater-se" : (g < 2 ? at[4 + g] : at[5 + g]) || "Tackle", quem = lado ? `O ${nome(at[0])} de ${cur.Lid.n}` : nomePk(at);
         let txt = `${esc(quem)} usou <b>${esc(golpe)}</b>!`;
         if (fl & 8) txt += " Não afeta…"; else { if (fl & 1) txt += " Um golpe crítico!"; if (fl & 2) txt += " É super efetivo!"; if (fl & 4) txt += " Não é muito efetivo…"; }
         if (fl & 16) txt += ` <b>${esc(alvo ? nome(df[0]) : nomePk(df))} desmaiou!</b>`;
@@ -1874,8 +1882,20 @@
         `<div><img src="assets/treinadores/${t.id}.png" alt="" loading="lazy"><code>!foto ${esc(t.id)}</code><br>${esc(t.nome)}</div>`).join("")}</div>`;
   }
 
+  // nível e horas do Camaleão Online vêm do servidor do jogo
+  async function rankingJogo() {
+    const cfg = window.CAMALEAO_SERVIDOR || {}, a = document.getElementById("rk-nv"), b = document.getElementById("rk-h"); if (!a || !b) return;
+    const vazio = "<li><span>ninguém ainda</span></li>";
+    if (!cfg.url) { a.innerHTML = b.innerHTML = vazio; return; }
+    try { const r = await fetch(cfg.url.replace(/\/+$/, "") + "/ranking", { cache: "no-store" }); const j = await r.json(), l = Object.entries(j.por || {});
+      const li = (k, fmt) => l.filter((x) => x[1][k] > 0).sort((x, y) => y[1][k] - x[1][k]).slice(0, 10).map(([lg, o]) => `<li><a href="?u=${encodeURIComponent(lg)}">${esc((D.t[lg] || {}).n || o.nome || lg)}</a> <span>· ${fmt(o[k])}</span></li>`).join("") || vazio;
+      a.innerHTML = li("nv", (v) => "Nv " + v); b.innerHTML = li("h", (v) => v + " h");
+    } catch (e) { a.innerHTML = b.innerHTML = vazio; }
+  }
   function inicio(naoAchou) {
     const lista = Object.entries(D.t).map(([l, u]) => [l, u, stats(u)]);
+    const topU = (k) => lista.filter((x) => (x[1][k] || 0) > 0).sort((a, b) => b[1][k] - a[1][k]).slice(0, 10)
+      .map(([l, u]) => `<li><a href="?u=${encodeURIComponent(l)}">${esc(u.n || l)}</a> <span>· ${(u[k] || 0).toLocaleString("pt-BR")}</span></li>`).join("") || `<li><span>ninguém ainda</span></li>`;
     const top = (k, n) => lista.filter((x) => x[2][k] > 0).sort((a, b) => b[2][k] - a[2][k]).slice(0, n || 10)
       .map(([l, u, s]) => `<li><a href="?u=${encodeURIComponent(l)}">${esc(u.n || l)}</a> <span>· ${s[k]}</span></li>`).join("") || `<li><span>ninguém ainda</span></li>`;
     app.innerHTML = (naoAchou ? `<p class="vazio">Não achei “${esc(naoAchou)}”. Já falou no chat e capturou algum Pokémon? Os dados sobem a cada minuto.</p>` : "") +
@@ -1885,7 +1905,16 @@
         <div class="card"><b>Mais espécies capturadas</b><ol>${top("esp")}</ol></div>
         <div class="card"><b>Caçadores de shiny ✦</b><ol>${top("shiny")}</ol></div>
         <div class="card"><b>Mais fitas</b><ol>${top("fitas")}</ol></div>
-      </div>
+        <div class="card"><b>Reputação do ano</b><ol>${lista.map(([l, u]) => [l, u, reputacao(u)]).filter((x) => x[2].ano > 0).sort((a, b) => b[2].ano - a[2].ano).slice(0, 10)
+          .map(([l, u, r]) => `<li><a href="?u=${encodeURIComponent(l)}">${esc(u.n || l)}</a> <span>· ${r.ano} pts</span></li>`).join("") || "<li><span>ninguém ainda</span></li>"}</ol></div>
+        <div class="card"><b>Mais Pokémon</b><ol>${top("total")}</ol></div>
+        <div class="card"><b>Mais mensagens na live</b><ol>${topU("ms")}</ol></div>
+        <div class="card"><b>Mais subs dados 🎁</b><ol>${topU("pr")}</ol></div>
+        <div class="card"><b>Mais bits 💎</b><ol>${topU("bt")}</ol></div>
+        <div class="card"><b>Maior nível no Camaleão Online</b><ol id="rk-nv"><li><span>carregando…</span></li></ol></div>
+        <div class="card"><b>Mais horas no Camaleão Online</b><ol id="rk-h"><li><span>carregando…</span></li></ol></div>
+      </div>`
+      + (() => { setTimeout(rankingJogo, 0); return ""; })() + `
       <div class="passos" style="margin-top:22px">
         <div><b>🎀</b><a href="?p=fitas">Veja todas as fitas</a> e como ganhar cada uma</div>
         <div><b>📖</b><a href="?p=jogar">Como jogar</a>: capturar Pokémon, Pokébolas e comandos</div>
@@ -2266,7 +2295,7 @@
       `<h4 class="forja-sub">Itens de segurar <small>(+20% de dano na Raid com golpes do tipo; receita cara)</small></h4>` +
       Object.keys(R.RECEITAS).filter((k) => R.ITENS[k] && R.ITENS[k].c === "held").map((k) => { const nm = R.ITENS[k].n, c = R.RECEITAS[k].custo;
         return `<div class="rec ${pode(c) ? "pode" : ""}"><img loading="lazy" decoding="async" class="b" src="${R.urlItem(k)}" alt=""><div><b>${esc(nm)}</b> <small>(tem ${tem(k)})</small><div class="sub" style="margin:2px 0">${TIPO_PT[R.ITENS[k].tp] || ""}</div><div class="cs">${custo(c)}</div>${ctl ? btn("!forjar " + nm.toLowerCase(), "Forjar", pode(c)) : `<code>!forjar ${esc(nm.toLowerCase())}</code>`}</div></div>`; }).join("") +
-      [["tm", "TM Aleatória", "!forjar tm", "Troca o golpe de um Pokémon por um aleatório"], ["slot-golpe", "Slot de Golpe", "!forjar slot", "Dá um 2º golpe aleatório"]].filter(([k]) => R.RECEITAS[k]).map(([k, n, c, d]) => `<div class="rec ${pode(R.RECEITAS[k].custo) ? "pode" : ""}"><img loading="lazy" decoding="async" class="b" src="${R.urlItem(k)}" alt=""><div><b>${n}</b> <small>(tem ${tem(k)})</small><div class="sub" style="margin:2px 0">${d}</div><div class="cs">${custo(R.RECEITAS[k].custo)}</div>${ctl ? btn(c, "Forjar", pode(R.RECEITAS[k].custo)) : `<code>${c}</code>`}</div></div>`).join("") +
+      [["tm", "TM Aleatória", "!forjar tm", "Troca o golpe de um Pokémon por um aleatório"], ["slot-golpe", "Slot de Golpe", "!forjar slot", "Preenche um golpe vazio (todos já têm 4)"]].filter(([k]) => R.RECEITAS[k]).map(([k, n, c, d]) => `<div class="rec ${pode(R.RECEITAS[k].custo) ? "pode" : ""}"><img loading="lazy" decoding="async" class="b" src="${R.urlItem(k)}" alt=""><div><b>${n}</b> <small>(tem ${tem(k)})</small><div class="sub" style="margin:2px 0">${d}</div><div class="cs">${custo(R.RECEITAS[k].custo)}</div>${ctl ? btn(c, "Forjar", pode(R.RECEITAS[k].custo)) : `<code>${c}</code>`}</div></div>`).join("") +
       [["vara-boa", "Vara Boa", 1], ["vara-super", "Super Vara", 2]].map(([k, n, v]) => `<div class="rec ${vr >= v ? "feito" : pode(R.RECEITAS[k].custo) ? "pode" : ""}"><img loading="lazy" decoding="async" class="b" src="${RA}${k}.png" alt=""><div><b>${n}${vr >= v ? " ✓" : ""}</b><div class="cs">${custo(R.RECEITAS[k].custo)}</div>${ctl ? (vr >= v ? "" : btn("!forjar " + k.replace("-", " "), "Forjar", pode(R.RECEITAS[k].custo))) : `<code>!forjar ${k.replace("-", " ")}</code>`}</div></div>`).join("") +
       `</div></section>`;
     // ---- pedreira ----
@@ -2504,7 +2533,7 @@
   const sexoHTML = (x) => (x.sx ? `<span class="sexo ${x.sx === "♂" ? "m" : "f"}" title="${x.sx === "♂" ? "Macho" : "Fêmea"}">${x.sx}</span>` : "");
   const habHTML = (x) => (x.hb ? `<span class="hab ${x.hbO ? "oculta" : ""}" title="${x.hbO ? "Habilidade oculta (rara)" : "Habilidade"}">${x.hbO ? "✨ " : ""}${esc(x.hb)}</span>` : "");
   function individuos(e) {   // [qtd, shiny, [[ivs, shiny, data]]] → lista em ordem (1 = mais forte), igual ao chat
-    return (e[2] || []).map(([cod, sh, t, a, n, lv, m, xp, m2, ev, hi, sx, hb, fv, fo]) => { const iv = String(cod).split("").map((x) => parseInt(x, 32)); return { iv, s: !!sh, t: t * 1000, f: forcaDe(iv), a: a || "", n: n != null ? NATUREZAS[n] : "", lv: lv || 0, m: m || "", xp: xp || 0, m2: m2 || "", ev: ev || null, hi: hi || "",
+    return (e[2] || []).map(([cod, sh, t, a, n, lv, m, xp, m2, ev, hi, sx, hb, fv, fo, m3, m4]) => { const iv = String(cod).split("").map((x) => parseInt(x, 32)); return { iv, s: !!sh, t: t * 1000, f: forcaDe(iv), a: a || "", n: n != null ? NATUREZAS[n] : "", lv: lv || 0, m: m || "", xp: xp || 0, m2: m2 || "", m3: m3 || "", m4: m4 || "", ev: ev || null, hi: hi || "",
       sx: sx === "m" ? "♂" : sx === "f" ? "♀" : "", hb: hb ? String(hb).replace(/\*$/, "") : "", hbO: /\*$/.test(hb || ""), fv: !!fv, fo: fo || "" }; })
       .sort((a, b) => b.f - a.f || a.t - b.t);
   }
@@ -2514,20 +2543,15 @@
     if (!x.lv) return "";
     const g = x.m && (window.USUM_GOLPES || {})[x.m], prox = x.lv >= 100 ? 0 : custoNivel(x.lv);
     return `<div class="ind-nv"><b>Nv. ${x.lv}</b>${prox ? `<div class="xp-barra" title="${x.xp}/${prox} XP"><i style="width:${Math.min(100, (x.xp / prox) * 100)}%"></i></div><small>${x.xp}/${prox} XP</small>` : "<small>nível máximo</small>"}
-      ${[x.m, x.m2].filter(Boolean).map((mv) => { const gg = (window.USUM_GOLPES || {})[mv]; return `<span class="golpe t-${gg ? gg[0] : "normal"}">⚔️ ${esc(mv)}${gg ? ` <em>${NOME_TIPO[gg[0]] || gg[0]} · poder ${gg[1]}</em>` : ""}</span>`; }).join("")}</div>`;
+      ${[x.m, x.m2, x.m3, x.m4].filter(Boolean).map((mv) => { const gg = (window.USUM_GOLPES || {})[mv]; return `<span class="golpe t-${gg ? gg[0] : "normal"}">⚔️ ${esc(mv)}${gg ? ` <em>${NOME_TIPO[gg[0]] || gg[0]} · poder ${gg[1]}</em>` : ""}</span>`; }).join("")}</div>`;
   }
   // botões de TM (troca o golpe por um aleatório) e Slot de Golpe (2º golpe aleatório) na ficha
   function tmBotoes(u, n, x, i) {
     const it = ((u.rn || {}).it) || {}, ntm = it.tm || 0, nsl = it["slot-golpe"] || 0, nm = nome(n).toLowerCase(), q = i + 1;
     const b = (cmd, txt, ok, conf) => `<button type="button" data-cmd="${esc(cmd)}" ${ok ? "" : "disabled"} title="${ok ? "" : "Forje na forja do rancho"}" data-confirma="${esc(conf)}">${txt}</button>`;
     let h = "";
-    if (x.m2) {
-      h += b(`!tm ${nm} ${q}`, `💿 TM no 1º golpe (${ntm})`, ntm > 0, `Usar 1 TM Aleatória em ${nome(n)} #${q}? ${x.m || "O 1º golpe"} vai ser trocado por um golpe aleatório.`);
-      h += b(`!tm ${nm} ${q} g2`, `💿 TM no 2º golpe (${ntm})`, ntm > 0, `Usar 1 TM Aleatória em ${nome(n)} #${q}? ${x.m2} vai ser trocado por um golpe aleatório.`);
-    } else {
-      h += b(`!tm ${nm} ${q}`, `💿 Usar TM (${ntm})`, ntm > 0, `Usar 1 TM Aleatória em ${nome(n)} #${q}? ${x.m || "O golpe"} vai ser trocado por um golpe aleatório.`);
-      h += b(`!slot ${nm} ${q}`, `➕ 2º golpe (${nsl})`, nsl > 0, `Usar 1 Slot de Golpe em ${nome(n)} #${q}? Ele ganha um 2º golpe aleatório.`);
-    }
+    [x.m, x.m2, x.m3, x.m4].forEach((g, k) => { if (g) h += b(`!tm ${nm} ${q} g${k + 1}`, `💿 TM no ${k + 1}º golpe (${ntm})`, ntm > 0, `Usar 1 TM Aleatória em ${nome(n)} #${q}? ${g} vai ser trocado por um golpe aleatório.`); });
+    if ([x.m, x.m2, x.m3, x.m4].some((g) => !g)) h += b(`!slot ${nm} ${q}`, `➕ Golpe vazio (${nsl})`, nsl > 0, `Usar 1 Slot de Golpe em ${nome(n)} #${q}? Ele ganha um golpe aleatório no espaço vazio.`);
     return h;
   }
   // o que esse Pokémon está fazendo no rancho (aparece na ficha; clique no Pokémon do rancho abre a ficha dele)
