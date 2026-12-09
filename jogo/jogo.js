@@ -2400,7 +2400,7 @@ function painelMochila() {
 }
 
 /* ---------------- estações de trabalho (rancho e caverna) ----------------
-   Coloca um Pokémon da Box para trabalhar; quando o tempo acaba, coleta os itens.
+   Coloca um Pokémon da Box para trabalhar: ele fica lá produzindo sem parar e os itens caem sozinhos na mochila (guarda até EST_MAX ciclos).
    Tipo certo = trabalha 2x mais rápido e traz 1 item a mais. (No teste os tempos são curtos.)
    Forja: escolhe a receita (os materiais são gastos na hora). Horta: escolhe a semente. */
 const DROP_TIPO_INI = { Normal: "Pena Macia", Fogo: "Brasa Viva", "Água": "Escama Azul", Grama: "Folha Rara", "Elétrico": "Fio Elétrico", Gelo: "Floco de Gelo", Lutador: "Faixa Gasta", Venenoso: "Gosma Roxa",
@@ -2422,13 +2422,13 @@ const RECEITAS = [
   ...Object.entries(ITEM_DO_TIPO).map(([t, n]) => ({ grupo: "Itens de equipar (+20% no golpe do tipo)", sai: n, custo: { [DROP_TIPO_INI[t]]: 10, "Minério de Ferro": 3, "Pó Estelar": 2, "Essência": 4 } }))
 ];
 const ESTACOES_TIPO = {
-  pedreira:  { nome: "Pedreira", txt: "O Pokémon quebra pedra e acha minérios.", tempo: 30, tipos: ["Pedra", "Terra"], itens: [["Minério", 75], ["Pó Estelar", 20], ["Pedra do Fogo", 1], ["Pedra da Água", 1], ["Pedra do Trovão", 1]] },
-  mina:      { nome: "Veio de minério", txt: "Mais fundo na caverna: minério melhor e pedras raras.", tempo: 40, tipos: ["Pedra", "Terra", "Aço"], itens: [["Minério", 48], ["Minério de Ferro", 32], ["Pedra da Lua", 2], ["Fragmento de Cristal", 18]] },
-  cristais:  { nome: "Cristais brilhantes", txt: "Colhe fragmentos dos cristais que iluminam a caverna.", tempo: 45, tipos: ["Psíquico", "Fada"], itens: [["Fragmento de Cristal", 70], ["Pó Estelar", 30]] },
-  forja:     { nome: "Forja", txt: "Forja Pokébolas com Apricorns e minério. Os materiais saem da mochila quando o Pokémon começa.", tempo: 30, tipos: ["Fogo", "Aço"], receitas: true },
-  forja_lava:{ nome: "Forja de lava", txt: "O calor da lava forja mais rápido e é a única que faz Ultra Ball.", tempo: 20, tipos: ["Fogo", "Aço"], receitas: true, lava: true },
-  horta:     { nome: "Horta", txt: "Planta uma semente de Apricorn ou uma Oran Berry (as duas vendem na Loja). Apricorn: colhe 2 da cor da semente. Berry: sempre colhe 2 berries. Junte 20 Oran Berry para fazer 1 Rare Candy na Forja.", tempo: 35, tipos: ["Grama", "Água"], semente: true },
-  apiario:   { nome: "Apiário", txt: "As abelhas fazem Mel.", tempo: 30, tipos: ["Inseto", "Fada"], itens: [["Mel", 90], ["Hiper Mel", 10]] },
+  pedreira:  { nome: "Pedreira", txt: "O Pokémon quebra pedra e acha minérios.", tempo: 180, tipos: ["Pedra", "Terra"], itens: [["Minério", 75], ["Pó Estelar", 20], ["Pedra do Fogo", 1], ["Pedra da Água", 1], ["Pedra do Trovão", 1]] },
+  mina:      { nome: "Veio de minério", txt: "Mais fundo na caverna: minério melhor e pedras raras.", tempo: 240, tipos: ["Pedra", "Terra", "Aço"], itens: [["Minério", 48], ["Minério de Ferro", 32], ["Pedra da Lua", 2], ["Fragmento de Cristal", 18]] },
+  cristais:  { nome: "Cristais brilhantes", txt: "Colhe fragmentos dos cristais que iluminam a caverna.", tempo: 270, tipos: ["Psíquico", "Fada"], itens: [["Fragmento de Cristal", 70], ["Pó Estelar", 30]] },
+  forja:     { nome: "Forja", txt: "Forja Pokébolas com Apricorns e minério. Os materiais saem da mochila quando o Pokémon começa.", tempo: 180, tipos: ["Fogo", "Aço"], receitas: true },
+  forja_lava:{ nome: "Forja de lava", txt: "O calor da lava forja mais rápido e é a única que faz Ultra Ball.", tempo: 120, tipos: ["Fogo", "Aço"], receitas: true, lava: true },
+  horta:     { nome: "Horta", txt: "Planta uma semente de Apricorn ou uma Oran Berry (as duas vendem na Loja). Apricorn: colhe 2 da cor da semente. Berry: sempre colhe 2 berries. Junte 20 Oran Berry para fazer 1 Rare Candy na Forja.", tempo: 210, tipos: ["Grama", "Água"], semente: true },
+  apiario:   { nome: "Apiário", txt: "As abelhas fazem Mel.", tempo: 180, tipos: ["Inseto", "Fada"], itens: [["Mel", 90], ["Hiper Mel", 10]] },
   casa:      { nome: "Sua casinha", info: "Aqui entram os móveis e a decoração da sua casa. Em breve você compra móveis com ₽ e materiais da pedreira e da forja." },
   daycare:   { nome: "Day Care", info: "Day Care" }
 };
@@ -2439,6 +2439,41 @@ function trabalhando(uid) { const dc = conta.daycare || {}; return dc.a === uid 
 function sortear(itens) { let r = nb() * 100; for (const [n, p] of itens) { if ((r -= p) < 0) return n; } return itens[0][0]; }
 function temCusto(c) { return Object.entries(c).every(([k, v]) => (conta.mochila[k] || 0) >= v); }
 let estAberta = null, escolhaEst = {};
+const EST_MAX = 40;   // quantos ciclos cada estação guarda sozinha (com o jogo fechado também)
+function produzirEstacao(id) {
+  const tr = estDados()[id], out = { ganhos: [], msgs: [] }; if (!tr) return out;
+  if (!tr.tipo) { const e = ESTACOES.find((q) => q.id === id); if (e) tr.tipo = e.tipo; }
+  const p = pokeUid(tr.uid); if (!p) { delete estDados()[id]; return out; }
+  const ti = ESTACOES_TIPO[tr.tipo]; if (!ti || ti.info) return out;
+  const T = tempoEst({ tipo: tr.tipo }, tr), dec = Date.now() - tr.ini; let ciclos = Math.floor(dec / T); if (ciclos < 1) return out;
+  const cheio = ciclos > EST_MAX; ciclos = Math.min(ciclos, EST_MAX);
+  const bom = rendeMais(ti, p), dar = (it) => { conta.mochila[it] = (conta.mochila[it] || 0) + 1; out.ganhos.push(it); };
+  const gastar = (custo) => { for (const [k, v] of Object.entries(custo)) { conta.mochila[k] -= v; if (conta.mochila[k] <= 0) delete conta.mochila[k]; } };
+  let feitos = 0; tr.parou = "";
+  for (let c = 0; c < ciclos; c++) {
+    if (ti.receitas) { const rec = RECEITAS.find((x) => x.sai === tr.faz); if (!rec) break;
+      if (!tr.pago) { if (!temCusto(rec.custo)) { tr.parou = "falta material para " + rec.sai; break; } gastar(rec.custo); }
+      dar(rec.sai); if (bom && BOLAS[rec.sai] && Math.random() < 0.35) dar(rec.sai); }
+    else if (ti.semente) { const sem = tr.berry ? "Oran Berry" : "Semente " + String(tr.faz).replace("Apricorn ", "");
+      if (!tr.pago) { if (!conta.mochila[sem]) { tr.parou = "acabou a " + sem; break; } if (!--conta.mochila[sem]) delete conta.mochila[sem]; }
+      dar(tr.faz); dar(tr.faz); if (bom && !tr.berry) dar(tr.faz); }
+    else for (let n = 0; n < 1 + (nb() < 0.5 ? 1 : 0) + (bom ? 1 : 0); n++) dar(sortear(ti.itens));
+    tr.pago = 0; feitos++;
+  }
+  if (feitos) darXp(p, 12 * feitos, out.msgs);
+  tr.ini = tr.parou || cheio ? Date.now() : tr.ini + feitos * T;   // parado: recomeça a contar quando tiver material de novo
+  return out;
+}
+// recolhe sozinho o que os Pokémon fizeram (a cada 20 s e quando o jogo abre)
+function colherRancho(silencioso) {
+  if (!conta || !conta.estacoes) return; const tudo = [];
+  for (const id of Object.keys(estDados())) { const r = produzirEstacao(id); tudo.push(...r.ganhos); }
+  if (!tudo.length) return; salvar();
+  if (!silencioso) toast("🏡 Seus Pokémon trabalharam: " + agrupar(tudo).map((g) => g.q + "× " + g.nome).join(", "));
+  addMsg("", "Rancho: seus Pokémon juntaram " + agrupar(tudo).map((g) => g.q + "× " + g.nome).join(", ") + ".", "sis", "cidade");
+}
+setInterval(() => { try { colherRancho(); } catch (e) {} }, 20000);
+setTimeout(() => { try { colherRancho(); } catch (e) {} }, 6000);   // o que juntou com o jogo fechado
 function painelEstacao(id) {
   const e = ESTACOES.find((q) => q.id === id); if (!e) return; const ti = ESTACOES_TIPO[e.tipo];
   if (e.tipo === "daycare") { painelDaycare(); return; }
@@ -2447,10 +2482,13 @@ function painelEstacao(id) {
   if (tr && !pokeUid(tr.uid)) delete estDados()[id];
   let corpo = `<p>${esc(ti.txt)}</p><p class="exemplo" style="margin-top:0">Tipos que rendem mais: <b>${ti.tipos.join(", ")}</b> (2x mais rápido e 1 item a mais).</p>`;
   if (tr && pokeUid(tr.uid)) {
-    const p = pokeUid(tr.uid), pct = Math.min(100, (Date.now() - tr.ini) / tempoEst(e, tr) * 100), pronto = pct >= 100;
-    corpo += `<div class="card trab"><div class="spr" style="${estiloSprite(p.k, 1.6)}"></div><div style="width:100%"><div class="nm">${esc(nomePoke(p))} está ${tr.faz ? "fazendo " + esc(tr.faz) : "trabalhando"}</div>
-      <div class="barra"><i style="width:${pct.toFixed(0)}%"></i></div><div>${pronto ? "Pronto para coletar!" : "Faltam " + Math.ceil((tempoEst(e, tr) - (Date.now() - tr.ini)) / 1000) + " s"}</div></div></div>
-      <div class="lin-acoes"><button class="btn verde" id="estCol" ${pronto ? "" : "disabled"}>Coletar</button><button class="btn" id="estTirar">Tirar o Pokémon</button></div>`;
+    if (!tr.tipo) tr.tipo = e.tipo;
+    const p = pokeUid(tr.uid), T = tempoEst(e, tr), dec = Date.now() - tr.ini, prontos = Math.min(EST_MAX, Math.floor(dec / T)), pct = (dec % T) / T * 100;
+    corpo += `<div class="card trab"><div class="spr" style="${estiloSprite(p.k, 1.6)}"></div><div style="width:100%"><div class="nm">${esc(nomePoke(p))} está ${tr.faz ? "fazendo " + esc(tr.faz) : "trabalhando"} sem parar</div>
+      <div class="barra"><i style="width:${prontos >= EST_MAX ? 100 : pct.toFixed(0)}%"></i></div>
+      <div>${tr.parou ? "⚠ Parou: " + esc(tr.parou) : prontos >= EST_MAX ? "Estoque cheio: colete para ele continuar" : "Próximo em " + Math.ceil((T - dec % T) / 1000) + " s"}${prontos ? " · <b>" + prontos + " pronto" + (prontos > 1 ? "s" : "") + "</b>" : ""}</div>
+      <div class="exemplo" style="margin:4px 0 0">Ele fica aqui trabalhando e você recebe os itens sozinho na mochila (a cada ${Math.round(T / 60000) || 1} min, guardando até ${EST_MAX}).</div></div></div>
+      <div class="lin-acoes"><button class="btn verde" id="estCol" ${prontos ? "" : "disabled"}>Coletar agora</button><button class="btn" id="estTirar">Tirar o Pokémon</button></div>`;
   } else {
     if (ti.receitas) { const rs = RECEITAS.filter((r) => !r.lava || ti.lava); const sel = escolhaEst[id] || rs[0].sai;
       const grupos = [...new Set(rs.map((r) => r.grupo))];
@@ -2467,7 +2505,7 @@ function painelEstacao(id) {
     const s = ev.target.closest("[data-sem]"); if (s) { escolhaEst[id] = s.dataset.sem; painelEstacao(id); return; }
     const b = ev.target.closest("[data-uid]");
     if (b) {
-      const novo = { uid: +b.dataset.uid, ini: Date.now() };
+      const novo = { uid: +b.dataset.uid, ini: Date.now(), tipo: e.tipo, pago: 1 };
       if (ti.receitas) { const rec = RECEITAS.find((x) => x.sai === (escolhaEst[id] || RECEITAS[0].sai)); if (!temCusto(rec.custo)) { toast("Falta material para " + rec.sai + ". Veja a receita."); return; } for (const [k, v] of Object.entries(rec.custo)) { conta.mochila[k] -= v; if (conta.mochila[k] <= 0) delete conta.mochila[k]; } novo.faz = rec.sai; }
       if (ti.semente && escolhaEst[id] === "berry") { if (!conta.mochila["Oran Berry"]) { toast("Você não tem Oran Berry. Compre na Loja da Scarlet Town."); return; } if (!--conta.mochila["Oran Berry"]) delete conta.mochila["Oran Berry"]; novo.faz = "Oran Berry"; novo.berry = 1; }
       else if (ti.semente) { const c = escolhaEst[id] || APRICORNS.find((x) => conta.mochila["Semente " + x]); if (!c || !conta.mochila["Semente " + c]) { toast("Você não tem essa semente. Compre na Loja da Scarlet Town."); return; } conta.mochila["Semente " + c]--; if (conta.mochila["Semente " + c] <= 0) delete conta.mochila["Semente " + c]; novo.faz = "Apricorn " + c; }
@@ -2475,14 +2513,8 @@ function painelEstacao(id) {
     }
     if (ev.target.id === "estTirar") { delete estDados()[id]; salvar(); painelEstacao(id); return; }
     if (ev.target.id === "estCol") {
-      const tr2 = estDados()[id], p = pokeUid(tr2.uid), bom = rendeMais(ti, p), ganhos = [];
-      const dar = (it) => { conta.mochila[it] = (conta.mochila[it] || 0) + 1; ganhos.push(it); };
-      if (ti.receitas) { dar(tr2.faz); if (bom && BOLAS[tr2.faz] && Math.random() < 0.35) dar(tr2.faz); }
-      else if (ti.semente) { dar(tr2.faz); dar(tr2.faz); if (bom && !tr2.berry) dar(tr2.faz); }   // berry: sempre colhe 2
-      else for (let n = 0; n < 1 + (nb() < 0.5 ? 1 : 0) + (bom ? 1 : 0); n++) dar(sortear(ti.itens));
-      const msgs = []; darXp(p, 12, msgs);
-      if (ti.receitas || ti.semente) delete estDados()[id]; else tr2.ini = Date.now();
-      salvar(); recebido(agrupar(ganhos), "coletado em " + ti.nome, "Coletou!"); addMsg("", "Você coletou " + ganhos.join(", ") + " em " + ti.nome + ". " + msgs.slice(1).join(" "), "sis", "cidade"); painelEstacao(id);
+      const r = produzirEstacao(id); if (!r.ganhos.length) return;
+      salvar(); recebido(agrupar(r.ganhos), "coletado em " + ti.nome, "Coletou!"); addMsg("", "Você coletou " + r.ganhos.join(", ") + " em " + ti.nome + ". " + r.msgs.slice(1).join(" "), "sis", "cidade"); painelEstacao(id);
     }
   };
 }
@@ -2589,7 +2621,49 @@ function dialogo(n, falas, fim) {
   passo();
 }
 function darItens(itens, de) { const l = []; for (const [k, v] of Object.entries(itens)) { conta.mochila[k] = (conta.mochila[k] || 0) + v; l.push(v + " " + k); } salvar(); recebido(Object.entries(itens).map(([nome, q]) => ({ nome, q })), de); return l.join(", "); }
-function falarComNpc(n) {
+/* Guia: além da Pokébola do dia, recebe sugestões e problemas (vão para o Cammy e o Quarty lerem) */
+const LEITORES_SUG = ["canaldocamaleao", "quarterao"];
+function menuGuia(n) {
+  const leitor = LEITORES_SUG.includes(String(conta.login || "").toLowerCase());
+  abrirPainel(n.nome, `<p class="fala">Oi! Em que posso ajudar?</p>
+    <div class="lin-acoes" style="flex-wrap:wrap"><button class="btn verde" id="gConv">💬 Conversar</button><button class="btn" id="gSug">💡 Mandar sugestão</button><button class="btn" id="gBug">🐞 Reportar problema</button>${leitor ? '<button class="btn" id="gVer">📬 Ver sugestões</button>' : ""}</div>`);
+  $("pCorpo").onclick = null; $("gConv").onclick = () => falarComNpc(n, true);
+  $("gSug").onclick = () => escreverSugestao(n, "sugestao");
+  $("gBug").onclick = () => escreverSugestao(n, "problema");
+  if (leitor) $("gVer").onclick = () => verSugestoes(n);
+}
+function escreverSugestao(n, tipo) {
+  const prob = tipo === "problema";
+  abrirPainel(n.nome, `<p class="fala">${prob ? "Achou algum problema? Conta pra mim o que aconteceu, onde você estava e o que fez antes. Eu passo direto pro Cammy e pro Quarty!" : "Tem uma ideia pro jogo? Escreve aqui que eu passo direto pro Cammy e pro Quarty!"}</p>
+    <textarea id="gTxt" maxlength="600" rows="5" style="width:100%;box-sizing:border-box;border-radius:12px;padding:10px;font:inherit;resize:vertical" placeholder="${prob ? "Ex.: na Rota 3, quando entrei no portal, o jogo travou..." : "Ex.: queria um minigame de pesca..."}"></textarea>
+    <div class="exemplo" style="margin:4px 0 0"><span id="gCont">0</span>/600 · vai com o seu nome (${esc(conta.nick || conta.login || "")})</div>`,
+    `<button class="btn" id="gVolta">Voltar</button><button class="btn verde" id="gEnv">Enviar</button>`);
+  $("pCorpo").onclick = null; const t = $("gTxt"); t.focus(); t.oninput = () => { $("gCont").textContent = t.value.length; };
+  t.onkeydown = (ev) => ev.stopPropagation();   // digitar aqui não move o boneco
+  $("gVolta").onclick = () => menuGuia(n);
+  $("gEnv").onclick = async () => {
+    const txt = t.value.trim(); if (txt.length < 3) { toast("Escreva um pouco mais."); return; }
+    if (!ON.ativo || !ON.token) { toast("Precisa estar online para mandar."); return; }
+    $("gEnv").disabled = true;
+    try { const r = await srv("/sugestao", { tipo, txt, nome: conta.nick || conta.login });
+      if (!r.ok) { toast(r.erro || "Não deu para mandar agora."); $("gEnv").disabled = false; return; }
+      dialogo(n, [prob ? "Anotado! Obrigado por avisar, vou passar pro Cammy e pro Quarty." : "Que ideia boa! Já passei pro Cammy e pro Quarty. Obrigado!"]);
+    } catch (e) { toast("Não deu para mandar agora. Tenta de novo daqui a pouco."); $("gEnv").disabled = false; }
+  };
+}
+async function verSugestoes(n, acao) {
+  let r; try { r = await srv("/sugestoes", acao || undefined); } catch (e) { toast("Não deu para abrir as sugestões agora."); return; }
+  const lista = r.lista || [], nl = lista.filter((x) => !x.lido).length;
+  abrirPainel("Sugestões e problemas", `<p class="exemplo" style="margin-top:0">${lista.length ? lista.length + " no total · " + nl + " não lida" + (nl === 1 ? "" : "s") : "Nada por enquanto."}</p>
+    ${lista.map((x) => `<div class="card" style="display:block;text-align:left;margin-bottom:8px;${x.lido ? "opacity:.6" : ""}"><div><b>${x.tipo === "problema" ? "🐞 Problema" : "💡 Sugestão"}</b> · ${esc(x.nome)} <small>(@${esc(x.login)} · ${new Date(x.t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })})</small></div>
+      <div style="white-space:pre-wrap;margin:6px 0">${esc(x.txt)}</div><div class="lin-acoes">${x.lido ? "" : `<button class="btn" data-lido="${x.id}">Marcar como lida</button>`}<button class="btn" data-apagar="${x.id}">Apagar</button></div></div>`).join("")}`,
+    `<button class="btn" id="gVolta2">Voltar</button>`);
+  $("gVolta2").onclick = () => menuGuia(n);
+  $("pCorpo").onclick = (ev) => { const l = ev.target.closest("[data-lido]"), a = ev.target.closest("[data-apagar]");
+    if (l) verSugestoes(n, { lido: +l.dataset.lido }); if (a) verSugestoes(n, { apagar: +a.dataset.apagar }); };
+}
+function falarComNpc(n, direto) {
+  if (n.id === "guia" && !direto) { menuGuia(n); return; }
   const e = npcEstado(n);
   if (n.tipo === "costura") { painelCostura(n); return; }
   if (n.tipo === "ovoseg") { falarOvoSegunda(n); return; }
