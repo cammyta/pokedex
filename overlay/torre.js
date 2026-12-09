@@ -19,7 +19,7 @@
 
   /* ---------- Torre de Alola ----------
      8 capitães (na ordem das provas, os mais fáceis), a Elite são os 4 Kahunas e o campeão é o Kukui.
-     time: [número, golpe 1, golpe 2] · os 3 primeiros lutam no modo normal; no pesadelo (e na Elite e no campeão) são os 6.
+     time: [número, golpe 1, golpe 2] (os líderes têm 2; os Pokémon da pessoa têm até 4) · os 3 primeiros lutam no modo normal; no pesadelo (e na Elite e no campeão) são os 6.
      Quem tem forma de Alola (Raticate, Marowak, Golem...) aparece na forma de Alola. */
   const SD = "https://play.pokemonshowdown.com/sprites/trainers/";
   const ALOLA = [
@@ -155,21 +155,22 @@
   const ITEM_TIPO = () => (USUM.rancho && USUM.rancho.ITENS) || {};
   function preparar(p) {
     const ev = p.ev || {}, max = Math.round((60 + p.lv * 4 + p.fz * 0.6) * (1 + ((ev.hp || 0) / 252) * 0.4));
-    return Object.assign({}, p, { tp: tiposDe(p.num), max, hp: max, mv: (p.mv || []).filter(Boolean).slice(0, 2) });
+    return Object.assign({}, p, { tp: tiposDe(p.num), max, hp: max, mv: (p.mv || []).filter(Boolean).slice(0, 4) });
   }
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-  // o melhor golpe contra esse alvo (2 = "Debater-se", quando nenhum dos dois funciona)
+  // o melhor golpe contra esse alvo (DEBATER = "Debater-se", quando nenhum golpe funciona)
   function escolher(a, d) {
     let melhor = -1, val = 0;
     a.mv.forEach((g, i) => { const [t, pw] = golpeInfo(g), it = ITEM_TIPO()[a.hi]; const v = pw * (a.tp.includes(t) ? 1.5 : 1) * efetividade(t, d.tp) * (it && it.tp === t ? 1.2 : 1); if (v > val) { val = v; melhor = i; } });
-    return melhor < 0 ? 2 : melhor;
+    return melhor < 0 ? DEBATER : melhor;
   }
+  const DEBATER = 9;   // índice do "Debater-se" (antes era 2, quando só havia 2 golpes)
   function velocidade(p, r) { return p.lv + p.fz * 0.15 + (((p.ev || {}).ve || 0) / 252) * 15 + r() * 3; }
   function golpear(a, d, i, r) {
     const ev = a.ev || {}, evd = d.ev || {};
-    const [t, pw] = i === 2 ? ["normal", 50] : golpeInfo(a.mv[i]);
-    const eff = i === 2 ? 1 : efetividade(t, d.tp), stab = i !== 2 && a.tp.includes(t) ? 1.5 : 1;
-    const it = ITEM_TIPO()[a.hi], item = i !== 2 && it && it.tp === t ? 1.2 : 1;
+    const [t, pw] = i === DEBATER ? ["normal", 50] : golpeInfo(a.mv[i]);
+    const eff = i === DEBATER ? 1 : efetividade(t, d.tp), stab = i !== DEBATER && a.tp.includes(t) ? 1.5 : 1;
+    const it = ITEM_TIPO()[a.hi], item = i !== DEBATER && it && it.tp === t ? 1.2 : 1;
     const atk = (8 + a.lv * 1.4 + a.fz * 0.2) * (1 + (Math.max(ev.at || 0, ev.sa || 0) / 252) * 0.25);
     const difNv = Math.max(0.4, Math.min(1.6, 1 + (a.lv - d.lv) / 50)), defEV = 1 - (Math.max(evd.df || 0, evd.sd || 0) / 252) * 0.2;
     const crit = r() < 0.0625 + ((ev.ve || 0) / 252) * 0.08;
@@ -199,7 +200,7 @@
 
   /* ---------- batalha na mão (turno a turno) ----------
      O site joga e o overlay refaz a mesma luta (mesma semente + mesmas escolhas) para conferir antes de dar a insígnia.
-     Escolhas (uma letra por ação): "1"/"2" = golpe 1 ou 2 · "a".."f" = trocar para o Pokémon 1..6 da party */
+     Escolhas (uma letra por ação): "1" a "4" = golpe 1 a 4 · "a".."f" = trocar para o Pokémon 1..6 da party */
   function novaLuta(A, B, semente) { return { r: rng(semente || 1), a: A.map(preparar), b: B.map(preparar), ia: 0, ib: 0, acoes: "", fim: 0, voltas: 0, troca: false }; }
   const vivo = (l, i) => l[i] && l[i].hp > 0;
   // aplica uma escolha; devolve os acontecimentos: ["g", lado, quem, alvo, golpe, dano, flags] · ["t", lado, de, para] · ["e", lado, slot] (entrou depois de desmaio)
@@ -258,8 +259,8 @@
   }
   function lutadorDe(login, num, sh) {
     const SV = S(), lista = SV.individuos(login, num), ind = lista.find((x) => !!x.s === !!sh) || lista[0]; if (!ind) return null;
-    const m1 = SV.golpeDe(ind, num) || "Tackle", m2 = ind.m2 && (window.USUM_GOLPES || {})[ind.m2] ? ind.m2 : "";
-    return { num, s: !!ind.s, lv: SV.nivelDe(ind, num), fz: SV.forcaIV(ind.iv), ev: ind.ev || {}, mv: [m1, m2], hi: ind.hi || "", a: ind.a || "" };
+    const mv = SV.golpesDe ? SV.golpesDe(ind) : [SV.golpeDe(ind, num)].filter(Boolean);
+    return { num, s: !!ind.s, lv: SV.nivelDe(ind, num), fz: SV.forcaIV(ind.iv), ev: ind.ev || {}, mv: mv.length ? mv : ["Tackle"], hi: ind.hi || "", a: ind.a || "" };
   }
   // XP da vitória (no nível de cada Pokémon da party)
   const xpDaVitoria = (i, pesadelo, lv, torre) => {
@@ -284,7 +285,7 @@
     for (; i < L.length; i++) {
       const lid = timeDoLider(torre, i, pesadelo), meus = time.slice(0, lid.length);
       const res = lutar(meus, lid, semente = (semente * 1103515245 + 12345) >>> 0);
-      lutas.push({ i, v: res.venceu ? 1 : 0, s: semente, p: res.a.map((x) => [x.num, x.s ? 1 : 0, x.lv, x.max, x.mv[0] || "", x.mv[1] || "", x.a || ""]), o: res.b.map((x) => [x.num, 0, x.lv, x.max, x.mv[0], x.mv[1]]), e: res.e });
+      lutas.push({ i, v: res.venceu ? 1 : 0, s: semente, p: res.a.map((x) => [x.num, x.s ? 1 : 0, x.lv, x.max, x.mv[0] || "", x.mv[1] || "", x.a || "", x.mv[2] || "", x.mv[3] || ""]), o: res.b.map((x) => [x.num, 0, x.lv, x.max, x.mv[0], x.mv[1]]), e: res.e });
       // XP para TODOS os Pokémon da party (no nível de cada um)
       time.forEach((x) => { const lv = (S().individuos(login, x.num).find((y) => !!y.s === x.s) || {}).lv || x.lv;
         const ganho = res.venceu ? xpDaVitoria(i, pesadelo, lv, torre) : CFG.xpPerdeu; const k = x.num + (x.s ? "s" : "");
@@ -306,11 +307,15 @@
 
   const CMD = /^!(torre|insignias|insígnias)\b/;
   const nomeTorre = (id) => (TORRES.find((x) => x.id === id) || {}).n || id;
+  const TORRE_FECHADA = true;
+  USUM.torreFechada = TORRE_FECHADA;
   function comando(m) {
     const txt = String(m.texto || "").trim(), low = txt.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), mt = low.match(/^!(torre|insignias)\b\s*(.*)$/);
     if (!mt) return;
     const L = m.login, N = m.nome || L, arg = mt[2] || "";
     const url = USUM.pokedexUrl ? ` · veja a batalha em <b>${esc(USUM.pokedexUrl.replace(/^https?:\/\//, "").replace(/\/?$/, "/"))}?p=torre&u=${esc(L)}</b>` : "";
+    // TORRE FECHADA PARA MANUTENÇÃO: ela vai para Ymmac (Camaleão Online) e volta remodelada. Para reabrir: TORRE_FECHADA = false
+    if (TORRE_FECHADA && mt[1] === "torre") return feed(`🗼🔒 <b>${esc(N)}</b>, a Torre dos Líderes está <b>fechada para manutenção</b>. Ela vai chegar em Ymmac, no Camaleão Online, toda remodelada!${m.bits ? " (os bits não liberam a torre enquanto ela estiver fechada)" : ""}`, L);
     if (mt[1] === "insignias" || /^(info|status|insignias)$/.test(arg)) {
       const st = estado(L), b = st.b || [], usadas = st.d === hoje() ? st.n || 0 : 0;
       return feed(`🗼 <b>${esc(N)}</b>: ${b.length}/${ALOLA.length} insígnias da Torre de Alola${st.v ? ` · venceu a torre ${st.v}x` : ""}${(st.bp || []).length ? ` · pesadelo ${(st.bp || []).length}/${ALOLA.length}` : ""} · chances nesta live: ${Math.max(0, CFG.porDia - usadas)}/${CFG.porDia}${url}`, L);
@@ -450,6 +455,6 @@
 
   // a borda "Torre de Alola" fica nos Pokémon que estavam na party quando a pessoa venceu a torre
   const temBorda = (login, num) => (estado(login).cmp || []).includes(+num);
-  USUM.torre = { TORRES, LIDERES, ALOLA, CFG, NV, qtdLider, timeDoLider, lutar, novaLuta, jogar, refazer, escolher, preparar, tiposDe, efetividade, golpeInfo, party, subir, comando, estado, temBorda,
+  USUM.torre = { TORRES, LIDERES, ALOLA, CFG, NV, qtdLider, timeDoLider, lutar, novaLuta, jogar, refazer, escolher, preparar, DEBATER, tiposDe, efetividade, golpeInfo, party, subir, comando, estado, temBorda,
     ehComando: (low) => CMD.test(low) };
 })();
