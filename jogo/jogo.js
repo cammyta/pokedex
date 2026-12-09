@@ -386,7 +386,7 @@ const MASCARA_ROTA1 = [
   "#############################",
   "#############################",
   "###..........GGGGG.EE#EEEE###",
-  "###......###.GGGGG.EEE#EEE###",
+  "###.P....###.GGGGG.EEE#EEE###",
   "###......###.......EEEE##E###",
   "###................EEEEEEE###",
   "###GGGGG..................###",
@@ -401,7 +401,7 @@ const MASCARA_ROTA1 = [
   "###########..............####",
   "############.........########",
   "#####...####.........########",
-  "##############...############",
+  "##############.P.############",
   "#############################",
   "#############################"
 ];
@@ -411,7 +411,7 @@ const MASCARA_ROTA4 = [
   "#############################",
   "#############################",
   "##.##.....#.#GGGG#.........##",
-  "##......#.#..GGGGG..#......##",
+  "##......#.#..GGGGG..#...P..##",
   "##.#......................###",
   "##........................###",
   "##.GGGGG..................###",
@@ -426,7 +426,7 @@ const MASCARA_ROTA4 = [
   "###.........GGGGGG.LL.#L.L###",
   "##.................LL.#L.L###",
   "##.......#.........LL..L.L###",
-  "##.......#.#......#.......###",
+  "##..P....#.#......#.......###",
   "##.........#......###########",
   "#############################"
 ];
@@ -741,7 +741,8 @@ function remotoAleatorio() {
   const kp = Object.keys(YMMAC), n = NOMES_LONGE[nb() * NOMES_LONGE.length | 0];
   return [{ nome: n, parceiro: kp[n.length % kp.length], equipe: n.length % 2 ? "sol" : "lua" }, LUGARES[nb() * LUGARES.length | 0]];
 }
-setInterval(() => { if (eu && nb() < 0.5) { const [p, l] = remotoAleatorio(); falarMundo(p, FALAS_MUNDO[nb() * FALAS_MUNDO.length | 0], l); } }, 7000);
+const SO_TESTE = () => /[?&]teste\b/.test(location.search);   // bonecos de mentirinha (e a conversa deles) só no ambiente de teste
+setInterval(() => { if (eu && SO_TESTE() && !ON.ativo && nb() < 0.5) { const [p, l] = remotoAleatorio(); falarMundo(p, FALAS_MUNDO[nb() * FALAS_MUNDO.length | 0], l); } }, 7000);
 
 /* aba Live: lê o chat da Twitch do canal (sem login, como o overlay). Se não conectar (ex.: na prévia), mostra mensagens de teste. */
 const CANAL = "canaldocamaleao";
@@ -1635,7 +1636,7 @@ function entrarNoMundo() {
   const iniciais = pessoas.filter((p) => p.bot);
   prepararConta();
   pessoas.length = 0; eu = novaPessoa(conta.nick, conta.look, conta.parceiro, 14, 13, false); pessoas.push(...iniciais); sincronizarParceiro();
-  if (!iniciais.length) criarBots(6);
+  if (!iniciais.length && SO_TESTE()) criarBots(6);
   atualizarInfo(); setTimeout(() => darFita("ymmac"), 1500); setTimeout(checarDaycare, 4000); setTimeout(() => { entregarCartasSistema(); atualizarSeloCorreio(); }, 3200); if (!conta.login) conta.login = conta.nick.toLowerCase(); instalarMochila(); carregarLive().then(() => ligarOnline());
   addMsg("", "Bem-vindo(a) à Scarlet Town! Clique no chão para andar, clique nos prédios para entrar.", "sis");
   if (conta.dormir) mostrarSono();   // voltou da soneca do Auto Battle
@@ -3070,7 +3071,7 @@ function irParaMapa(id, chega) {
     eu.x = cx * T + T / 2; eu.y = cy * T + T * 0.6; eu.rota = []; eu.trilha = []; eu.pk.x = eu.x; eu.pk.y = eu.y + 14; acaoPendente = null; marca = null;
     pessoas.length = 0; pessoas.push(eu);
     if (ON.ativo) { for (const m of ON.remotos.values()) atualizarRemoto(m); enviarPos(true); }
-    else if (botsDoMapa[id]) pessoas.push(...botsDoMapa[id]); else criarBots(MAPAS[id].bots);
+    else if (botsDoMapa[id]) pessoas.push(...botsDoMapa[id]); else if (SO_TESTE()) criarBots(MAPAS[id].bots);
     atualizarInfo();
     addMsg("", MAPAS[id].privado ? "Este é o seu rancho: só você entra aqui. Tudo que está trabalhando é seu." : "Você chegou em " + MAPAS[id].nome + ".", "sis", "cidade");
     cortina.classList.remove("on"); setTimeout(() => (trocando = false), 350);
