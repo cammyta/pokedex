@@ -971,7 +971,7 @@
     const p = new URLSearchParams(location.search);
     const u = p.get("u") || location.hash.slice(1);
     const pag = p.get("p") || (u ? "perfil" : "inicio");
-    if (["dex", "box", "fitas", "amigos", "mochila", "rancho"].includes(p.get("aba"))) aba = p.get("aba");
+    if (["dex", "box", "fitas", "amigos", "mochila"].includes(p.get("aba"))) aba = p.get("aba");
     const login = achar(u);
     if (u) document.getElementById("q").value = (login && D.t[login].n) || u;
     if (login) lembrar(login);
@@ -1172,7 +1172,7 @@
       </div>
       <p class="sub secao">Seu perfil nesta página aparece depois que você fala no chat. Os dados sobem sozinhos durante a live, <b>a cada 1 ou 2 minutos</b>, então uma captura nova pode demorar um pouquinho para aparecer aqui.</p>
       <div class="atalhos">
-        <a href="#j-selvagens">🌿 Selvagens</a><a href="#j-bolas">⚪ Pokébolas</a><a href="#j-parceiro">🥚 Parceiro</a><a href="#j-rancho">🏡 Rancho</a><a href="#j-bordas">🖼️ Bordas</a>
+        <a href="#j-selvagens">🌿 Selvagens</a><a href="#j-bolas">⚪ Pokébolas</a><a href="#j-parceiro">🥚 Parceiro</a><a href="#j-rancho">🎒 Itens e evolução</a><a href="#j-bordas">🖼️ Bordas</a>
         <a href="#j-status">💪 Força</a><a href="#j-trocas">🔁 Trocas</a><a href="#j-equipes">☀️ Equipes</a><a href="#j-carinhas">😆 Carinhas</a><a href="#j-perfil">🪪 Perfil</a>
         <a href="#j-reputacao">🏅 Reputação</a><a href="#j-live">📺 Na live</a><a href="#j-site">💬 Chat no site</a><a href="#j-faq">❓ Dúvidas</a>
       </div>
@@ -1218,29 +1218,16 @@
       <p class="sub secao"><b>Iniciais:</b> quem ainda não capturou nada pode escolher Rowlet, Litten, Popplio, Pikachu, Eevee ou Clefairy. O inicial escolhido
       <b>entra na sua Pokédex</b> (com força e natureza) e tem <b>10% de chance de vir shiny</b>, um sorteio só seu e fixo: repetir o comando não muda.</p>
 
-      <h2 id="j-rancho">Rancho Pokéfriends</h2>
-      <p class="sub">Cada treinador tem um rancho, que aparece na aba <b>🏡 Rancho</b> do seu perfil. Os itens vêm das capturas: cada Pokémon que você captura com <code>!capturar</code> tem chance de deixar cair alguma coisa (shiny e lendário sempre deixam). Pokémon de Fogo deixam mais Pedra do Fogo, os de Água mais Pedra da Água, e assim por diante.</p>
+      <h2 id="j-rancho">Itens e evolução</h2>
+      <p class="sub">O <b>Rancho Pokéfriends</b> saiu da live: a horta, a forja, o Day Care, a pesca, a pedreira e o dojo agora ficam na <b>Vila Rancho</b> do <a href="jogo/">Camaleão Online</a>. A mochila é a mesma do jogo.</p>
       <table class="tabela">
-        ${linha("!itens", "Mostra no chat o que tem na mochila do rancho")}
         ${linha("Evoluir com pedra", "Algumas evoluções pedem pedra ou item (tabela abaixo). Não precisa digitar nada: resgate <b>Evoluir meu Pokémon</b> e escreva qual evolução quer (ex: <i>vaporeon</i> com um Eevee). Se você já conversou o tempo necessário com ele e tem a pedra na mochila, ele evolui e a pedra é gasta. Se faltar algo, o chat avisa: tempo, pedra, ou os dois")}
         ${linha("!usar néctar rosa", "Itens de forma mudam a forma do parceiro: <code>!usar néctar rosa</code> no Oricorio, <code>!usar gracídea</code> no Shaymin, <code>!usar catálogo rotom calor</code> no Rotom (calor, lavar, gelo, ventilador, cortador ou normal)")}
-        ${linha("Essência ✨", "Toda Pokébola forjada gasta <b>Essência</b>. Você ganha essência <b>capturando</b> Pokémon (1 por captura, 3 se shiny, 5 se lendário) e <b>soltando</b> com <code>!release</code> (2 por Pokémon, 5 se shiny)")}
-        ${linha("!forjar great", "A forja faz Pokébolas com Essência, Apricorn e Minério. Precisa ter na caixa um Pokémon de <b>Aço, Terra ou Pedra</b> e um de <b>Fogo</b> (os mais fortes trabalham sozinhos; para escolher: <code>!forja geodude litten</code>). <code>!forjar great 5</code> faz 5 vezes. Também forja as bolas de Johto e as varas de pesca (<code>!forjar vara boa</code>)")}
-        ${linha("!mel / !hipermel", "Uma abelha da sua caixa (<b>Cutiefly, Ribombee, Combee ou Vespiquen</b>) faz Mel no apiário do rancho durante a live, devagar: mais ou menos 1 a cada 30 minutos, e às vezes a abelha volta sem nada (<code>!apiario cutiefly</code> escolhe qual). <code>!mel</code> chama um Pokémon selvagem na live. <code>!hipermel</code> tem 10% de chance de vir um Pokémon na última forma e 0,1% de um lendário")}
         ${linha("Check-in", "Na sua primeira mensagem de cada live você faz check-in e ganha 2 Great Balls, 1 Mel, 3 Essências e 1 Apricorn. A cada 5 dias seguidos ganha também 1 Ultra Ball e 1 Hiper Mel")}
         ${linha("!evostatus", "Mostra o que falta para o seu parceiro evoluir: o nível e a pedra/item de cada evolução, com ✅ e ❌. <code>!evostatus eevee</code> mostra de qualquer Pokémon. Tem o guia completo de pedras na página <a href='?p=evolucao'>🧬 Evolução</a>")}
         ${linha("!torre", "A <b>Torre dos Líderes de Alola</b> se joga no site, na página 🗼 Torre: você batalha com a sua party (parceiro + time salvo) escolhendo os golpes. Capitães usam 3 Pokémon, os 4 Kahunas e o Kukui usam 6. A batalha automática (20 bits) e as chances extras (30 bits) ficam em botões na página da torre. Cada vitória dá insígnia e XP para todos da party. <b>2 subidas por dia</b>; o progresso fica salvo. <code>!torre pesadelo</code> abre depois de vencer tudo, e <code>!insignias</code> mostra seu estojo. Veja a batalha na página <a href='?p=torre'>🗼 Torre</a>")}
         ${linha("!atacar (Raid)", "Quando o streamer abre uma <b>Raid</b>, aparece um Pokémon chefe 80% mais forte, com HP enorme, por 3 minutos. Digite <code>!atacar</code> (ou use o botão ⚔️ no chat do site) uma vez e o seu parceiro luta sozinho; quem continua digitando bate mais forte. A força dele, o estágio e o tipo contam. O chefe revida e deixa alguns parceiros fora de combate por um tempinho. Se ele cair, todo mundo que lutou ganha Essência e só quem lutou pode tentar capturar")}
-        ${linha("!pedreira geodude", "Um Pokémon de <b>Pedra</b> ou <b>Terra</b> da sua caixa quebra pedra na pedreira do rancho durante a live (se você não escolher, o mais forte vai sozinho). A cada 8 minutos mais ou menos ele acha algo: quase sempre <b>Minério</b> para a forja, às vezes Pó Estelar e, com sorte, <b>pedras de evolução</b> e <b>Revestimento Metálico</b> (só vem daqui; Magneton precisa dele e do nível 30 para virar Magnezone). Mais forte, mais rápido. Vai direto para a mochila")}
-        ${linha("!colher", "A horta tem 3 canteiros. Com um Pokémon de <b>Água</b> (rega) e um de <b>Grama</b> na caixa, o de Grama <b>planta sozinho</b> nos canteiros vazios durante a live, de graça. A cor do Apricorn depende do tipo dele: Grama/Fogo planta vermelho, Grama/Fada rosa, Grama/Veneno preto, só Grama verde (e às vezes vem uma surpresa). Em até 45 minutos dá 2 ou 3 Apricorns: <code>!colher</code>. Quer uma cor certa? Plante o seu com <code>!plantar azul</code>. <code>!horta squirtle bulbasaur</code> escolhe os ajudantes")}
-        ${linha("!pescar", "Joga a linha no rio do rancho (1 vez a cada 3 min). Vem Magikarp, outros peixes que entram na sua caixa, ou itens. Com Vara Boa e Super Vara aparecem peixes mais raros (Feebas, Dratini, Gyarados…)")}
-        ${linha("!daycare pikachu eevee", "Igual ao jogo: precisa de dois Pokémon diferentes, do mesmo grupo de ovo, um macho ♂ e uma fêmea ♀ (ou um Ditto com quase qualquer um). Lendários e bebês não botam ovo, e o ovo é da espécie da mãe. Deixa dois Pokémon da sua caixa no <b>Day Care</b> (clique no ninho de ovos no seu rancho para ver). A cada 20 min aparece um ovo, até 6. 30 min depois ele pode ser chocado com <code>!chocar</code>, e nasce a forma mais básica (Pichu, Togepi, Riolu…), com força herdada dos pais. É o <b>único jeito</b> de conseguir Pokémon bebê. <code>!daycare</code> mostra como está, <code>!daycare tirar</code> busca os pais")}
-        ${linha("!rancho pikachu", "Deixa um Pokémon morando no <b>Cantinho da Amizade</b> do rancho: ele ganha 2 de amizade por minuto de live (quem trabalha na forja, na horta ou no Day Care ganha 1). Com 60 de amizade, a espécie libera a <b>borda Rancho 🌱</b> da fotinha (escolha com <code>!borda</code>). <code>!rancho tirar</code> tira")}
-        ${linha("!dojo pikachu eevee", "Deixa até 2 Pokémon treinando no dojo do rancho (XP e EV a cada hora de live). <b>!dojo ev1 ataque</b> / <b>!dojo ev2 velocidade</b> escolhe o EV de cada um; <b>!dojo nenhum</b> esvazia")}
         ${linha("!bolha", "Bolhas de chat conquistadas, além da sua equipe: <b>Neon</b> ✨ (capture 50 shiny), <b>Raid</b> ⚔️ (lute em 10 Raids), <b>Dojo</b> 🥋 (complete 10 treinos no dojo), <b>Sub</b> 💜 (seja sub do canal), <b>Bits</b> 💎 (mande 200 bits), <b>Rancho</b> 🌱 (faça uma amizade perfeita no rancho) e <b>Cinéfilo</b> 🎬 (fique numa live de filme até o fim, conversando no começo e nos últimos 20 minutos). A nova já entra em uso. <code>!bolha cinefilo</code>, <code>!bolha rancho</code> ou <code>!bolha equipe</code> para trocar")}
-        ${linha("Força dos ajudantes", "Quanto mais forte o Pokémon (a % de força), melhor ele trabalha: a horta cresce até 40% mais rápido, o Day Care bota ovo até 40% mais rápido e a forja tem chance de fazer uma bola a mais")}
-        ${linha("Entrar com a Twitch", "No seu perfil, clique em <b>Entrar com a Twitch</b> para fazer tudo isso clicando (forjar, plantar, colher, pescar, Day Care, móveis, escolher parceiro, soltar). Os botões mandam o comando no chat da live por você, então só funcionam com a live ligada")}
-        ${linha("!fazer sofá", "A bancada faz móveis para a casinha (cama, sofá, TV, pelúcias…). Com 8 móveis a casinha vira um chalé")}
       </table>
       ${tabelaItens()}
 
@@ -1967,7 +1954,7 @@
       ${timeHtml(u)}
       ${barraLogin(login)}
       <nav class="abas">
-        <button data-a="dex">📖 Pokédex</button><button data-a="box">📦 Box</button><button data-a="fitas">Fitas</button><button data-a="amigos">Amigos</button><button data-a="mochila">Mochila</button><button data-a="rancho">🏡 Rancho</button>
+        <button data-a="dex">📖 Pokédex</button><button data-a="box">📦 Box</button><button data-a="fitas">Fitas</button><button data-a="amigos">Amigos</button><button data-a="mochila">Mochila</button>
       </nav>
       <div id="conteudo"></div>`;
     app.querySelectorAll(".abas button").forEach((b) => b.onclick = () => { aba = b.dataset.a; desenhar(login); });
