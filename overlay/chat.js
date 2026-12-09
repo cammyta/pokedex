@@ -253,9 +253,9 @@
       selo(); setInterval(selo, 2000);
     }
 
-    // votos do cineminha: cada pessoa tem 1 voto (pode mudar); "sol" = gostei, "lua" = não gostei
-    const votos = () => { const v = (ler("usum_cinema", {}).votos) || {}, p = { sol: 0, lua: 0 };
-      Object.values(v).forEach((x) => { if (x === "g") p.sol++; else if (x === "n") p.lua++; }); return p; };
+    // votos do cineminha: 1 voto por pessoa, que pode mudar de lado durante o filme ("sol" = gostei, "lua" = não gostei)
+    const votos = () => { const c = ler("usum_cinema", {}), p = { sol: 0, lua: 0 };
+      Object.values(c.votos || {}).forEach((x) => { if (x === "g") p.sol++; else if (x === "n") p.lua++; }); return p; };
     const corDe = (login) => cine ? ({ g: "sol", n: "lua" }[((ler("usum_cinema", {}).votos) || {})[login]] || "") : (times()[login] || "");
     function atualizarPlacar() {
       const p = cine ? votos() : placar(), tot = p.sol + p.lua;
@@ -314,7 +314,7 @@
       } else if (ev.tipo === "selvagem") {
         d.className = "aviso selvagem" + (ev.lendario ? " lendario" : "") + (ev.shiny ? " shiny" : "");
         const im = USUM.imgPokemon({ num: ev.num, forma: USUM.formaRegional(ev.num), shiny: ev.shiny }, "Surprised"); im.className = "ret"; d.appendChild(im);
-        d.insertAdjacentHTML("beforeend", `<span class="t">${ev.tag ? `<small class="forca">${esc(ev.tag)}</small> ` : ""}Um <b>${esc(ev.nome)}</b>${ev.shiny ? " ✦ shiny" : ""} ${ev.lendario ? "lendário" : "selvagem"} apareceu!${ev.forca != null ? ` <small class="forca">força ${ev.forca}% · ${esc(ev.natureza || "")}</small>` : ""} Digite <b>!capturar</b></span>`);
+        d.insertAdjacentHTML("beforeend", `<span class="t">${ev.tag ? `<small class="forca">${esc(ev.tag)}</small> ` : ""}Um <b>${esc(ev.nome)}</b>${ev.shiny ? " ✦ shiny" : ""} ${ev.lendario ? "lendário" : "selvagem"} apareceu!${ev.forca != null ? ` <small class="forca">força ${ev.forca}% · ${esc(ev.natureza || "")}</small>` : ""} Digite <b>!cap</b></span>`);
       } else if (ev.tipo === "captura") {
         d.className = "aviso captura" + (ev.shiny ? " shiny" : "");
         const im = USUM.imgPokemon({ num: ev.num, forma: USUM.formaRegional(ev.num), shiny: ev.shiny }, "Joyous"); im.className = "ret"; d.appendChild(im);
@@ -333,6 +333,10 @@
         d.className = "aviso borda-nova b-" + (ev.borda || "");
         const im = USUM.imgPokemon({ num: ev.num, forma: USUM.formaRegional(ev.num), shiny: false }, "Joyous"); im.className = "ret"; d.appendChild(im);
                 if (ev.borda === "torre") d.insertAdjacentHTML("beforeend", `<span class="t">🗼🌺 <b>${esc(ev.nome)}</b> venceu a Torre de Alola! ${esc(ev.pnome)} ganharam a <b>borda Torre de Alola</b> · escolha com <b>!borda torre</b></span>`); else if (ev.borda === "bits") d.insertAdjacentHTML("beforeend", `<span class="t">💰 <b>${esc(ev.nome)}</b> liberou a <b>borda Bits</b> com a Moeda Amuleto (mandou 100 bits)! Ela vale para qualquer Pokémon parceiro · escolha com <b>!borda bits</b></span>`); else d.insertAdjacentHTML("beforeend", `<span class="t">🏅 <b>${esc(ev.nome)}</b> liberou a borda <b>${esc(ev.bordaNome)}</b> de ${esc(ev.pnome)}! ${ev.borda === "arcoiris" ? "(capturou um com força 100%)" : ev.borda === "shiny" ? "(capturou um shiny)" : ev.borda === "rancho" ? "(amizade cheia no rancho 🏡)" : ev.borda === "raid" ? "(o Pokémon que mais lutou nas Raids ⚔️)" : ev.borda === "dojo" ? "(treino máximo no dojo 🥋)" : ev.borda === "bits" ? "(mandou 100 bits, vale para qualquer parceiro)" : `(${ev.n} capturados)`} · aparece na fotinha quando ${esc(ev.pnome)} é o parceiro</span>`);
+      } else if (ev.tipo === "carta") {
+        d.className = "aviso carta";
+        const im = USUM.imgPokemon({ num: ev.num, forma: USUM.formaRegional(ev.num), shiny: !!ev.shiny }, "Joyous"); im.className = "ret"; d.appendChild(im);
+        d.insertAdjacentHTML("beforeend", `<span class="t">🃏 <b>${esc(ev.nome)}</b> ganhou a carta de ${esc(ev.pnome)}${ev.nova ? " (nova!)" : ""} · álbum de ${esc(ev.album)} ${ev.total}/${ev.max} · veja no Camaleão Online</span>`);
       } else if (ev.tipo === "surto") {
         d.className = "aviso surto";
         d.innerHTML = ev.modo === "rapido"
@@ -444,11 +448,12 @@
       if (cmd === "!gostei" || cmd === "!naogostei" || cmd === "!nãogostei" || (cmd === "!nao" && /^!n[aã]o\s+gostei/i.test(txt))) {
         const v = cmd === "!gostei" ? "g" : "n";
         const antes = ((ler("usum_cinema", {}).votos) || {})[m.login];
-        mudar(m, "usum_cinema", (x) => { x.votos = x.votos || {}; x.votos[m.login] = v; });
-        if (cine && antes !== v) {
-          const tudo = ler("usum_cinema", {}); tudo.votos = tudo.votos || {}; tudo.votos[m.login] = v;   // mostra na hora nesta tela
-          setTimeout(atualizarPlacar, 300); pulsar(v === "g" ? "sol" : "lua");
-          aviso(v === "g" ? "sol" : "lua", `<b>${esc(m.nome)}</b> ${v === "g" ? "gostou do filme 💖" : "não curtiu o filme 🖤"}`);
+        // 1 voto por pessoa: votos[login] guarda o voto atual (mudar de ideia troca o voto, não soma outro)
+        mudar(m, "usum_cinema", (x) => { x.votos = x.votos || {}; x.votos[m.login] = v; delete x.cont; });
+        if (cine) {
+          setTimeout(atualizarPlacar, 300); setTimeout(atualizarPlacar, 2200); pulsar(v === "g" ? "sol" : "lua");
+          // o aviso só aparece quando a pessoa vota pela primeira vez ou muda de lado (para não lotar o chat)
+          if (antes !== v) aviso(v === "g" ? "sol" : "lua", `<b>${esc(m.nome)}</b> ${v === "g" ? "gostou do filme 💖" : "não curtiu o filme 🖤"}`);
         }
         return;
       }
@@ -480,11 +485,13 @@
       // !filme The Witches → é esse que está passando (quem comprou ganha o brilho dourado). Filme diferente zera a votação.
       if (cmd === "!filme" && (m.dono || m.ajudante || m.mod)) {
         const arg = txt.slice(cmd.length).trim();
-        if (!arg) { if (cine) aviso("", `🎬 Use <b>!filme nome do filme</b> (ou <b>!filme fim</b>)`); return; }
         if (/^(fim|limpar|nenhum|parar)$/i.test(arg)) { mudar(m, "usum_cinema", (x) => { delete x.filme; }); if (cine) aviso("", `🎬 Sessão encerrada`); return; }
-        const f = USUM.acharFilme(arg), nome = f ? semAno(f.nome) : arg;
+        // !filme sozinho → começa o 1º filme da lista do cartaz
+        const f = arg ? USUM.acharFilme(arg) : (USUM.lerCartaz()[0] || null);
+        if (!arg && !f) { if (cine) aviso("", `🎬 A lista do cartaz está vazia. Use <b>!filme nome do filme</b>`); return; }
+        const nome = f ? semAno(f.nome) : arg;
         const novo = !USUM.mesmoFilme(nome, USUM.filmeAgora());
-        mudar(m, "usum_cinema", (x) => { x.filme = nome; if (novo) x.votos = {}; });
+        mudar(m, "usum_cinema", (x) => { x.filme = nome; if (novo) { x.votos = {}; x.cont = { g: 0, n: 0 }; } });
         if (cine) {
           setTimeout(atualizarPlacar, 400);
           const quem = f && (f.quem || []).length ? ` · escolhido por <b>@${f.quem.map(esc).join(", @")}</b> ✨` : "";
@@ -493,7 +500,7 @@
         return;
       }
       if (cmd === "!cinema" && (m.dono || m.ajudante || m.mod) && /^(zerar|limpar|novo)$/i.test(txt.split(/\s+/)[1] || "")) {
-        mudar(m, "usum_cinema", (x) => { x.votos = {}; });
+        mudar(m, "usum_cinema", (x) => { x.votos = {}; x.cont = { g: 0, n: 0 }; });
         if (cine) { setTimeout(atualizarPlacar, 400); aviso("", `🎬 Votação zerada: novo filme, votem de novo com <b>!gostei</b> ou <b>!naogostei</b>!`); }
         return;
       }
@@ -601,7 +608,7 @@
         const nv = ind ? SV.nivelDe(ind, pc.num) : 1, filhos = SV.evolucoes(pc.num), g = ind && SV.golpeDe(ind, pc.num), G = window.USUM_GOLPES || {};
         const evo = filhos.map((f) => { const n = SV.nivelParaEvoluir(f), it = USUM.rancho ? USUM.rancho.itemParaEvoluir(f) : ""; return esc(USUM.nomeDe(f)) + (n ? ` no nível ${n}` : "") + (it ? ` com ${esc(USUM.rancho.ITENS[it].n)}` : ""); });
         aviso(times()[m.login], `<b>${esc(m.nome)}</b>: ${esc(USUM.nomeDe(pc.num))} <b>nível ${nv}</b>${nv < 100 ? ` (${ind && ind.xp || 0}/${SV.custoNivel(nv)} XP)` : " (máximo!)"}` +
-          (g ? ` · golpe${ind.m2 && G[ind.m2] ? "s" : ""}: <b>${esc(g)}</b> (${esc(G[g][0])}, poder ${G[g][1]})` + (ind.m2 && G[ind.m2] ? ` e <b>${esc(ind.m2)}</b> (${esc(G[ind.m2][0])}, poder ${G[ind.m2][1]})` : "") : "") + (filhos.length ? ` · evolui: ${evo.join(", ")}` : " · não evolui mais"), pc);
+          (g ? ` · golpes: ` + (SV.golpesDe ? SV.golpesDe(ind) : [g]).map((x) => `<b>${esc(x)}</b> (${esc(G[x][0])}, ${G[x][1]})`).join(", ") : "") + (filhos.length ? ` · evolui: ${evo.join(", ")}` : " · não evolui mais"), pc);
         return;
       }
       if ((cmd === "!caixa" || cmd === "!box" || cmd === "!pokedex") && USUM.selvagens) {
@@ -614,7 +621,11 @@
         return;
       }
       /* ---- troca entre treinadores: !trade @pessoa meu [por dela] → !trade aceitar / recusar ---- */
-      if ((cmd === "!trade" || cmd === "!troca" || cmd === "!trocar") && USUM.selvagens && !/^\d/.test(txt.split(/\s+/)[1] || "")) {
+      // trocas agora só no Camaleão Online (até 5 por dia, com quem já tem 3 corações de amizade)
+      if ((cmd === "!trade" || cmd === "!troca" || cmd === "!trocar") && !/^\d/.test(txt.split(/\s+/)[1] || "")) {
+        aviso(times()[m.login], `🔁 <b>${esc(m.nome)}</b>, as trocas agora são feitas só no <b>Camaleão Online</b> (até 5 por dia, com quem você já tem 3 corações de amizade)`); return;
+      }
+      if (false) {
         const SV = USUM.selvagens, t = times()[m.login], arg = txt.slice(cmd.length).trim();
         const EVO_TROCA = { 64: 65, 67: 68, 75: 76, 93: 94, 525: 526, 533: 534, 708: 709, 710: 711 };
         const nm = (n, sh) => USUM.nomeDe(n) + (sh ? " ✦" : "");
@@ -954,7 +965,7 @@
       if (cmd === "!evoluir" && !(m.dono || (USUM.podeParty && (USUM.podeParty(m) || USUM.podeParty(m, "2"))))) {
         aviso(times()[m.login], `<b>${esc(m.nome)}</b>, para evoluir seu parceiro use a recompensa <b>Evoluir meu Pokémon</b> nos pontos do canal`); return;
       }
-      if (/^!capturar\b/.test(low)) return;
+      if (/^!(capturar|cap)\b/.test(low)) return;
       if (USUM.rancho && USUM.rancho.ehComando(low)) return;
       if (/^!(torre|insignias|insígnias)\b/.test(low)) return;
       if (/^!(recarregar|reload)\b/.test(low) && (m.dono || m.mod || m.ajudante)) return;   // recarrega as telas (core/backup.js)   // Torre dos Líderes: respondida pelo core/torre.js
