@@ -1119,7 +1119,7 @@ function rodadaAuto() {
       AUTO.ult = `${POKES[k].nome} escapou da Poké Ball`;
     }
     AUTO.v++; const msgs = [], base = Math.round(POKES[k].st.reduce((x, y) => x + y, 0) / 6 * nv / 4 * 0.9);   // XP 10% menor
-    const antes = meu.nv; darXp(meu, base, msgs); AUTO.xp += Math.round(base * (1 + bonusXp()));
+    const antes = meu.nv; darXp(meu, base, msgs, true); AUTO.xp += Math.round(base * (1 + bonusXp()) + xpExtra30());
     const dd = diario(); dd.derrotas[mapaAtual_] = (dd.derrotas[mapaAtual_] || 0) + 1;
     { const g = Math.round(nv * 3 * (1 + buffCartas("dinheiro"))); conta.dinheiro += g; AUTO.din = (AUTO.din || 0) + g; atualizarInfo(); }   // auto battle: metade do dinheiro
     for (const d of sortearDrops(sel)) if (Math.random() < 0.5) { conta.mochila[d] = (conta.mochila[d] || 0) + 1; AUTO.drops[d] = (AUTO.drops[d] || 0) + 1; }   // drop pela metade
@@ -1288,22 +1288,64 @@ const EFEITOS_CARTA = { kecleon: "XP dos Pokémon e 10% de desconto na Loja", an
 const CARTAS_ANDAR = ["pidgeot", "inteleon", "heliolisk"];
 function buffAndar() { if (!conta) return 0; const eq = cartasEquipadas(), n = CARTAS_ANDAR.filter((k) => eq.includes(k)).length; return n === 3 ? 0.8 : n * 0.15; }
 function efeitoCarta(k, pack = "ymmac") {
+  if (eh30(k)) return { tipo: "xp30", t: "", val: B30.xpDe(k.slice(4)) };
   if (pack === "ymmac" && CARTAS_ANDAR.includes(k)) return { tipo: "andar", t: "", val: 15 };
   if (pack === "ymmac" && k === "kecleon") return { tipo: "kecleon", t: "", val: 1 };   // o mascote do canal: +1% de XP e 10% de desconto na Loja
   const r = semente(pack + ":" + k), pk = POKES[k], tipos = ["dano", "dano", "xp", "drop", "dinheiro", "ovo", "horta", "captura"], tipo = tipos[r() * tipos.length | 0];
   const val = Math.round(Math.min(1, 0.1 + raridade(k) * 0.2 + r() * 0.15) * 10) / 10;   // 0,1% a 1%: mais raro, mais forte
   return { tipo, t: tipo === "dano" ? pk.tipos[r() * pk.tipos.length | 0] : "", val };
 }
-function textoEfeito(e) { return "+" + e.val.toLocaleString("pt-BR") + "% " + EFEITOS_CARTA[e.tipo].replace("{t}", "de " + (e.t || "")); }
-function cartasEquipadas() { conta.cartasEq = (conta.cartasEq || []).filter((k) => k && (conta.cartas || {})[k]); return conta.cartasEq; }
+function textoEfeito(e) { if (e.tipo === "xp30") return "+" + e.val + " de XP por batalha"; return "+" + e.val.toLocaleString("pt-BR") + "% " + EFEITOS_CARTA[e.tipo].replace("{t}", "de " + (e.t || "")); }
+/* Cartas do Booster 30 anos (abertas na live com pontos do canal ou bits; o servidor guarda a pasta).
+   Equipadas no perfil, cada uma dá de 30 a 50 de XP extra por batalha vencida (mais rara, mais XP). Ids no equipamento: "30c:<id>". */
+const B30 = window.BOOSTER30;
+function cartas30() {   // a pasta vem do servidor; guarda uma cópia na conta para funcionar sem internet
+  const s = ON && ON.estado && ON.estado.cartas30;
+  if (s && conta) { const c = {}; for (const k in s) if (!k.startsWith("_") && B30.CARTAS[k]) c[k] = s[k]; conta.c30 = c; conta.c30ab = s._ab || 0; }
+  return (conta && conta.c30) || {};
+}
+const eh30 = (k) => typeof k === "string" && k.startsWith("30c:");
+function xpExtra30() { return conta ? cartasEquipadas().filter(eh30).reduce((a, k) => a + B30.xpDe(k.slice(4)), 0) : 0; }
+function cartasEquipadas() { const c30 = cartas30(); conta.cartasEq = (conta.cartasEq || []).filter((k) => k && (eh30(k) ? c30[k.slice(4)] : (conta.cartas || {})[k])); return conta.cartasEq; }
 function buffCartas(tipo, t) { return cartasEquipadas().reduce((a, k) => { const e = efeitoCarta(k); return a + (e.tipo === tipo && (!t || e.t === t) ? e.val / 100 : 0); }, 0); }
 function htmlCartasEq() {
-  const eq = cartasEquipadas(), tem = Object.keys(conta.cartas || {}).filter((k) => POKES[k] && conta.cartas[k] > 0).sort((a, b) => POKES[a].r - POKES[b].r);
-  const slot = (i) => { const k = eq[i]; return k ? `<div class="ceq on"><img src="${srcPoke(POKES[k])}" alt=""><b>${esc(POKES[k].nome)}</b><small>${esc(textoEfeito(efeitoCarta(k)))}</small><button class="btn" data-tirac="${i}">Tirar</button></div>` : `<div class="ceq"><div class="ceq-v">+</div><small>espaço livre</small></div>`; };
-  return `<p class="exemplo">Equipe até 4 cartas do seu álbum. Cada uma dá um bônus pequeno para a sua conta (de 0,1% a 1%). Cartas mais raras dão mais.</p>
+  const c30 = cartas30(), eq = cartasEquipadas(), tem = Object.keys(conta.cartas || {}).filter((k) => POKES[k] && conta.cartas[k] > 0).sort((a, b) => POKES[a].r - POKES[b].r)
+    .concat(B30.ORDEM.filter((id) => c30[id]).sort((a, b) => B30.RAR[B30.CARTAS[b].rar].ordem - B30.RAR[B30.CARTAS[a].rar].ordem).map((id) => "30c:" + id));
+  const imgC = (k) => eh30(k) ? `<img class="c30" src="${esc(B30.CARTAS[k.slice(4)].img)}" alt="" loading="lazy">` : `<img src="${srcPoke(POKES[k])}" alt="">`, nomeC = (k) => eh30(k) ? B30.CARTAS[k.slice(4)].nome : POKES[k].nome;
+  const chipC = (k) => eh30(k) ? `<span class="chip rar" style="--c:${B30.RAR[B30.CARTAS[k.slice(4)].rar].cor}">30 anos · ${B30.RAR[B30.CARTAS[k.slice(4)].rar].nome}</span>` : chipRaridade(k);
+  const slot = (i) => { const k = eq[i]; return k ? `<div class="ceq on">${imgC(k)}<b>${esc(nomeC(k))}</b><small>${esc(textoEfeito(efeitoCarta(k)))}</small><button class="btn" data-tirac="${i}">Tirar</button></div>` : `<div class="ceq"><div class="ceq-v">+</div><small>espaço livre</small></div>`; };
+  return `<p class="exemplo">Equipe até 4 cartas do seu álbum. Cada uma dá um bônus pequeno para a sua conta (de 0,1% a 1%). Cartas mais raras dão mais. As cartas do <b>Booster 30 anos</b> dão de <b>30 a 50 de XP extra</b> por batalha vencida.</p>
     <div class="ceqs">${[0, 1, 2, 3].map(slot).join("")}</div>
     <h3>Suas cartas (${tem.length})</h3>${tem.length ? `<div class="ceq-lista">${tem.map((k) => { const e = efeitoCarta(k), usada = eq.includes(k);
-      return `<button class="ceq-i ${usada ? "usada" : ""}" data-eqc="${k}" ${usada || eq.length >= 4 ? "disabled" : ""}><img src="${srcPoke(POKES[k])}" alt=""><span><b>${esc(POKES[k].nome)}</b> ${chipRaridade(k)}<small>${esc(textoEfeito(e))}</small></span>${usada ? "<em>equipada</em>" : ""}</button>`; }).join("")}</div>` : '<div class="exemplo">Você ainda não tem cartas. Elas caem dos Pokémon selvagens.</div>'}`;
+      return `<button class="ceq-i ${usada ? "usada" : ""}" data-eqc="${k}" ${usada || eq.length >= 4 ? "disabled" : ""}>${imgC(k)}<span><b>${esc(nomeC(k))}</b> ${chipC(k)}<small>${esc(textoEfeito(e))}</small></span>${usada ? "<em>equipada</em>" : ""}</button>`; }).join("")}</div>` : '<div class="exemplo">Você ainda não tem cartas. Elas caem dos Pokémon selvagens e saem do Booster 30 anos da live.</div>'}`;
+}
+
+/* ---------- Pasta do Booster 30 anos ---------- */
+function htmlPasta30() {
+  const c = cartas30(), tem = Object.keys(c).length, rep = Object.values(c).reduce((a, v) => a + Math.max(0, v - 1), 0), eq = conta.cartasEq || [];
+  const secoes = [["Set principal", B30.ORDEM.filter((id) => /^\d/.test(id))], ["Mew RGB", B30.POOL.rgb], ["Coleção Clássica", B30.POOL.classica]];
+  const carta = (id) => { const k = B30.CARTAS[id], r = B30.RAR[k.rar], q = c[id] || 0, usada = eq.includes("30c:" + id);
+    return q ? `<button class="c30i tem ${usada ? "usada" : ""}" data-c30="${id}" style="--c:${r.cor}" title="${esc(k.nome)} · ${esc(r.nome)}"><img src="${esc(k.img)}" alt="${esc(k.nome)}" loading="lazy" onerror="if(!this.dataset.w){this.dataset.w=1;this.src='${esc(k.web)}'}else this.parentNode.classList.add('semimg')"><span class="nm">${esc(k.nome)}</span>${q > 1 ? `<i>×${q}</i>` : ""}${usada ? "<em>equipada</em>" : ""}</button>`
+      : `<div class="c30i" style="--c:${r.cor}"><span class="n">${esc(k.num)}</span><small>${esc(r.nome)}</small></div>`; };
+  return `<div class="lin-acoes"><button class="btn" data-album="">← Álbuns</button><b>Booster 30 anos (30th Celebration)</b></div>
+    <div class="dexres"><div><b>${tem}</b> cartas na pasta</div><div><b>${B30.TOTAL}</b> no set</div><div><b>${rep}</b> repetidas</div><div><b>${conta.c30ab || 0}</b> boosters abertos</div></div>
+    <div class="barra"><i style="width:${(tem / B30.TOTAL * 100).toFixed(1)}%"></i></div>
+    <p class="exemplo">Na live, resgate <b>Booster 30 anos</b> (300 pontos do canal) ou mande <b>7 bits</b> para abrir um booster na tela. Cada pack tem 5 cartas, com as chances de um booster americano: 1 Pikachu sempre, Double Rare 1 em 4, Illustration Rare 1 em 5, Coleção Clássica 1 em 10, Special Illustration Rare 1 em 20, Futuristic Rare 1 em 100 e o Mew RGB, raríssimo.
+      Clique numa carta para ver e equipar: equipada no perfil, ela dá de <b>30 a 50 de XP extra</b> por batalha vencida.</p>
+    ${secoes.map(([t, ids]) => `<h3>${t} <small>${ids.filter((id) => c[id]).length}/${ids.length}</small></h3><div class="c30lista">${ids.map(carta).join("")}</div>`).join("")}`;
+}
+function verCarta30(id) {
+  const k = B30.CARTAS[id], r = B30.RAR[k.rar], q = cartas30()[id] || 0, eq = cartasEquipadas(), usada = eq.includes("30c:" + id);
+  const d = document.createElement("div"); d.className = "c30zoom";
+  d.innerHTML = `<div class="c30z" style="--c:${r.cor}"><img src="${esc(k.img)}" alt="" onerror="this.style.display='none'"><b>${esc(k.nome)}</b><small>${esc(k.num)} · ${esc(r.nome)}${q > 1 ? ` · ${q} na pasta` : ""}</small>
+    <span>Equipada: <b>+${r.xp} de XP</b> por batalha vencida</span>
+    <div class="lin-acoes">${usada ? '<button class="btn" data-z="tirar">Tirar do perfil</button>' : `<button class="btn verde" data-z="eq" ${eq.length >= 4 ? "disabled" : ""}>${eq.length >= 4 ? "Os 4 espaços estão ocupados" : "Equipar no perfil"}</button>`}<button class="btn" data-z="x">Fechar</button></div></div>`;
+  d.onclick = (e) => { const b = e.target.closest("[data-z]"); if (e.target === d || (b && b.dataset.z === "x")) { d.remove(); return; } if (!b) return;
+    const lista = cartasEquipadas();
+    if (b.dataset.z === "eq" && lista.length < 4) { lista.push("30c:" + id); toast(k.nome + " equipada: +" + r.xp + " de XP por batalha"); }
+    if (b.dataset.z === "tirar") lista.splice(lista.indexOf("30c:" + id), 1);
+    salvar(); d.remove(); painelDex("cartas"); };
+  document.body.appendChild(d);
 }
 
 /* ================= Inventário unificado com a live =================
@@ -1815,8 +1857,8 @@ function ganharXpTreinador(q, msgs) {
   while (conta.nivel < NIVEL_MAX && conta.xpT >= xpTreinadorPara(conta.nivel)) { conta.xpT -= xpTreinadorPara(conta.nivel); conta.nivel++; msgs.push("Você subiu para o nível " + conta.nivel + " de treinador!"); if (eu) { eu.subiuAte = performance.now() + 2600; eu.subiuNv = conta.nivel; } }
   atualizarInfo();
 }
-function darXp(p, base, msgs) {
-  let q = Math.round(base * (1 + bonusXp()) * (p.bola === "Friend Ball" ? 1.1 : 1) * (fimDeSemana() ? 2 : 1));   // fim de semana: XP em dobro
+function darXp(p, base, msgs, batalha) {
+  let q = Math.round((base * (1 + bonusXp()) + (batalha ? xpExtra30() : 0)) * (p.bola === "Friend Ball" ? 1.1 : 1) * (fimDeSemana() ? 2 : 1));   // fim de semana: XP em dobro · cartas 30 anos: XP extra por batalha
   msgs.push(nomePoke(p) + " ganhou " + q + " de XP.");
   while (q > 0 && p.nv < 100) {
     const falta = xpPara(p.nv) - p.xp;
@@ -1980,7 +2022,7 @@ async function depoisDoTurno() {
   if (sel.hp <= 0) {
     const tr = bat.treinador; $("bSpSel").classList.add("desmaia"); await falas([POKES[sel.k].nome + (tr ? " do " + tr.nome : " selvagem") + " desmaiou!"], 900);
     if (!tr) { const dd = diario(); dd.derrotas[mapaAtual] = (dd.derrotas[mapaAtual] || 0) + 1; }
-    const msgs = []; somarAmzP(meu, 1); darXp(meu, Math.round(POKES[sel.k].st.reduce((a, b) => a + b, 0) / 6 * sel.nv / 4), msgs);
+    const msgs = []; somarAmzP(meu, 1); darXp(meu, Math.round(POKES[sel.k].st.reduce((a, b) => a + b, 0) / 6 * sel.nv / 4), msgs, true);
     const drops = tr ? [] : sortearDrops(sel); for (const d of drops) conta.mochila[d] = (conta.mochila[d] || 0) + 1;
     if (!tr) { const g = Math.round(sel.nv * 6 * (1 + buffCartas("dinheiro"))); conta.dinheiro += g; msgs.push("Você ganhou " + g + " ₽."); atualizarInfo(); }
     let carta = null; if (!tr && Math.random() < cartaChance(sel)) { carta = sel.k; setTimeout(() => anunciar({ tipo: "carta", k: sel.k, nome: conta.nick }, true), 1500); const nova = darCarta(sel.k); msgs.push(POKES[sel.k].nome + " deixou cair a carta dele!" + (nova ? " (nova no álbum)" : "")); }
@@ -2110,7 +2152,8 @@ function htmlBonusConta() {
   return `<h3>Bônus da conta <small>(nível ${n} de ${NIVEL_MAX})</small></h3><div class="pinfo">
     <div><span>XP dos Pokémon</span><b>+${Math.round(bonusXp() * 100)}%</b></div><div><span>Chance de captura</span><b>+${Math.round((bonusCaptura() - 1) * 100)}%</b></div>
     <div><span>Chance de drop</span><b>+${c * 5}%</b></div><div><span>Coisas à venda no Mercado</span><b>${limiteAnuncios()}</b></div></div>
-    ${cartasEquipadas().length ? `<div class="exemplo">Cartas equipadas: ${cartasEquipadas().map((k) => esc(POKES[k].nome + " (" + textoEfeito(efeitoCarta(k)) + ")")).join(" · ")}</div>` : ""}
+    ${xpExtra30() ? `<div class="pinfo"><div><span>XP extra por batalha (cartas 30 anos)</span><b>+${xpExtra30()}</b></div></div>` : ""}
+    ${cartasEquipadas().length ? `<div class="exemplo">Cartas equipadas: ${cartasEquipadas().map((k) => esc((eh30(k) ? B30.CARTAS[k.slice(4)].nome : POKES[k].nome) + " (" + textoEfeito(efeitoCarta(k)) + ")")).join(" · ")}</div>` : ""}
     <div class="exemplo">${prox ? `No nível ${prox}: ${prox === 100 ? "XP +15%, captura +25% e 20 coisas no Mercado" : "+2% de XP, +2% de captura e +5% de drop"}. Depois do 100, cada nível fica bem mais difícil.` : "Nível máximo! Você é uma lenda de Ymmac."}</div>`;
 }
 function htmlRepLive(p, pf) {
@@ -2129,7 +2172,7 @@ function painelPerfil(p, aba = "perfil") {
   const pf = perfilDe(p), fundo = FUNDOS[pf.fundo] || FUNDOS.classico;
   const [c, g] = novoCv(48, 64); g.drawImage(desenharBoneco(p.look, "f", 0), -8, 0);
   const abas = `<div class="abas-p"><button data-pa="perfil" class="${aba === "perfil" ? "on" : ""}">Perfil</button><button data-pa="time" class="${aba === "time" ? "on" : ""}">Time</button><button data-pa="fitas" class="${aba === "fitas" ? "on" : ""}">Fitas</button>${pf.eu ? `<button data-pa="bolhas" class="${aba === "bolhas" ? "on" : ""}">Bolhas</button><button data-pa="cartas" class="${aba === "cartas" ? "on" : ""}">Cartas</button>` : ""}${pf.eu ? `<button data-pa="amigos" class="${aba === "amigos" ? "on" : ""}">Amigos</button>` : ""}${pf.eu ? `<button data-pa="editar" class="${aba === "editar" ? "on" : ""}">Editar</button>` : ""}</div>`;
-  const bhP = bolhaUsada(p), ceqTopo = p === eu && cartasEquipadas().length ? `<div class="ptopo-cartas">${cartasEquipadas().map((k) => `<img src="${srcPoke(POKES[k])}" alt="" title="${esc(POKES[k].nome + ": " + textoEfeito(efeitoCarta(k)))}">`).join("")}</div>` : "";
+  const bhP = bolhaUsada(p), ceqTopo = p === eu && cartasEquipadas().length ? `<div class="ptopo-cartas">${cartasEquipadas().map((k) => eh30(k) ? `<img class="c30" src="${esc(B30.CARTAS[k.slice(4)].img)}" alt="" title="${esc(B30.CARTAS[k.slice(4)].nome + ": " + textoEfeito(efeitoCarta(k)))}">` : `<img src="${srcPoke(POKES[k])}" alt="" title="${esc(POKES[k].nome + ": " + textoEfeito(efeitoCarta(k)))}">`).join("")}</div>` : "";
   const topo = `<div class="perfil-topo ${bhP ? "pbolha pb-" + bhP : ""}" style="background:${fundo.css}">${bhP ? `<span class="pb-selo">${BOLHAS[bhP].ic} ${esc(BOLHAS[bhP].n)}</span>` : ""}${ceqTopo}<img class="boneco" src="${c.toDataURL()}" alt=""><div><div class="pn"${ehMod(p) ? ` style="color:${COR_MOD}"` : ""}>${esc(p.nome)}${ehMod(p) ? ' <span class="chip mod">Moderador</span>' : ""}${pf.sub ? ' <span class="chip sub">Sub</span>' : ""}${p.equipe ? ` <span class="chip ${p.equipe}">${p.equipe === "sol" ? "Sol" : "Lua"}</span>` : ""}</div><div class="pnv">Treinador nível ${pf.nivel}</div><div class="pcorpo">${esc(pf.sobre || "")}</div></div></div>`;
   let corpo;
   if (aba === "fitas") corpo = htmlEstojo(fitasDe(p), false);
@@ -2207,8 +2250,9 @@ function painelDex(aba = "ymmac", filtro = "") {
     corpo = `<h3>Álbum do jogo</h3><div class="albuns">${caixa("ymmac", "Ymmac", temY, regionais.length, "cartas que caem nas batalhas aqui no jogo", temY === regionais.length ? "✓ Completo: +5% de XP" : "Completo: +5% de XP nos seus Pokémon", "ymmac")}</div>
       <h3>Álbuns das regiões <small>(só pela live)</small></h3><p class="exemplo">Os Pokémon que aparecem na live soltam a carta do álbum da região do jogo que está rolando. Ex: quando a live é de Sun/Moon, caem cartas de Alola. As cartas daqui do jogo não contam para esses álbuns.</p>
       <div class="albuns">${ALBUNS_REGIAO.map(([id, nome, jogos, nums]) => caixa(id, nome, Object.keys(cartasLive(id)).length, nums.length, "Pokédex de " + jogos, "Prêmio: em breve")).join("")}</div>
-      <h3>Coleções TCG <small>(só pela live)</small></h3>${ALBUNS_TCG.length ? `<div class="albuns">${ALBUNS_TCG.map((t) => caixa("tcg:" + t.id, t.nome, Object.keys(cartasLive("tcg:" + t.id)).length, t.cartas.length, "coleção TCG da live", "Prêmio: em breve")).join("")}</div>` : '<div class="exemplo">Nenhuma coleção TCG foi adicionada ainda. Quando o Camaleão abrir uma coleção na live, ela aparece aqui.</div>'}`;
+      <h3>Coleções TCG <small>(só pela live)</small></h3><div class="albuns">${caixa("c30", "Booster 30 anos", Object.keys(cartas30()).length, B30.TOTAL, "30th Celebration · abra na live (300 pontos do canal ou 7 bits)", "Equipadas: +30 a +50 de XP por batalha", "c30")}</div>${ALBUNS_TCG.length ? `<div class="albuns">${ALBUNS_TCG.map((t) => caixa("tcg:" + t.id, t.nome, Object.keys(cartasLive("tcg:" + t.id)).length, t.cartas.length, "coleção TCG da live", "Prêmio: em breve")).join("")}</div>` : '<div class="exemplo">Nenhuma coleção TCG foi adicionada ainda. Quando o Camaleão abrir uma coleção na live, ela aparece aqui.</div>'}`;
   }
+  else if (aba === "cartas" && albumAberto === "c30") corpo = htmlPasta30();
   else if (aba === "cartas" && albumAberto !== "ymmac") {
     const reg = ALBUNS_REGIAO.find((x) => x[0] === albumAberto); const [, nome, jogos, nums] = reg; const c = cartasLive(albumAberto), tem = Object.keys(c).length;
     corpo = `<div class="lin-acoes"><button class="btn" data-album="">← Álbuns</button><b>Álbum de ${nome}</b></div><div class="dexres"><div><b>${tem}</b> cartas</div><div><b>${nums.length}</b> no álbum</div></div><div class="barra"><i style="width:${(tem / nums.length * 100).toFixed(1)}%"></i></div>
@@ -2231,7 +2275,7 @@ function painelDex(aba = "ymmac", filtro = "") {
       <div class="exemplo">${real ? "Quantas pessoas da live já tiveram cada espécie (dados da live" + (LIVE.em ? ", atualizados " + quandoLive(LIVE.em) : "") + ")." : "Números de exemplo enquanto os dados da live não carregam."}</div>`;
   }
   abrirPainel("Pokédex", abas + corpo);
-  $("pCorpo").onclick = (e) => { const al = e.target.closest("[data-album]"); if (al) { albumAberto = al.dataset.album || null; painelDex("cartas"); return; } const a = e.target.closest("[data-da]"); if (a) { albumAberto = null; painelDex(a.dataset.da); } };
+  $("pCorpo").onclick = (e) => { const al = e.target.closest("[data-album]"); if (al) { albumAberto = al.dataset.album || null; painelDex("cartas"); return; } const c3 = e.target.closest("[data-c30]"); if (c3) { verCarta30(c3.dataset.c30); return; } const a = e.target.closest("[data-da]"); if (a) { albumAberto = null; painelDex(a.dataset.da); } };
   const bb = $("dexBusca"); if (bb) { bb.oninput = () => { clearTimeout(bb._t); bb._t = setTimeout(() => { painelDex("live", bb.value); const n = $("dexBusca"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); }; }
 }
 
