@@ -295,12 +295,12 @@ button{font:inherit;cursor:pointer}
 <canvas id="trans" class="oculto" aria-hidden="true"></canvas>
 <script>window.CAMALEAO_GIST = "6401c2fb4d2043a0cc9e68cbadf2e639";</script>
 <script src="servidor-config.js" onerror="this.remove()"></script>
-<script src="albuns.js"></script>
-<script src="dados.js"></script>
-<script src="todas.js"></script>
-<script>window.C30_PASTA = "cartas30/";</script>
-<script src="cartas30.js"></script>
-<script src="jogo.js"></script>
+<script>
+  // versão nova do jogo chega sem precisar de Ctrl+F5: o endereço dos arquivos muda a cada 10 minutos
+  window.C30_PASTA = "cartas30/";
+  (function () { const v = Math.floor(Date.now() / 600000);
+    for (const f of ["albuns.js", "dados.js", "todas.js", "cartas30.js", "jogo.js"]) document.write('<script src="' + f + '?v=' + v + '"><\/script>'); })();
+</script>
 <style>
 /* ===== tema dos menus no estilo do chat da live ===== */
 :root{--vidro:rgba(22,16,58,.93);--vidro2:rgba(255,255,255,.07);--borda:rgba(255,255,255,.14);--txt:#f3f0ff;--txt2:#bdb6e6;--roxo:#7b5cf0;--sol:#ffc85c;--lua:#a493ff}
