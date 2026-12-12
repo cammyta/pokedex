@@ -786,6 +786,8 @@
     love: { n: "Love", ic: "💘", como: "digite !love no chat", ganhou: "digitou !love" },
     manha: { n: "Manhã", ic: "🌅", como: "digite !manha no chat", ganhou: "digitou !manha" },
     tarde: { n: "Tarde", ic: "🌇", como: "digite !tarde no chat", ganhou: "digitou !tarde" },
+    switch: { n: "Switch", ic: "🎮", como: "registre seu friend code com !fc SW-1234-5678-9012 (ele aparece embaixo das suas mensagens)", ganhou: "registrou o friend code" },
+    mario: { n: "Mario", ic: "🍄", como: "registre seu friend code com !fc SW-1234-5678-9012", ganhou: "registrou o friend code" },
     "tp-normal": { n: "Tipo Normal", ic: "⚪", como: "digite !bolha normal no chat", ganhou: "digitou !bolha normal" },
     "tp-lutador": { n: "Tipo Lutador", ic: "🥊", como: "digite !bolha lutador no chat", ganhou: "digitou !bolha lutador" },
     "tp-voador": { n: "Tipo Voador", ic: "🪶", como: "digite !bolha voador no chat", ganhou: "digitou !bolha voador" },
