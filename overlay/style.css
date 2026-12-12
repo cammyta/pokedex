@@ -1129,11 +1129,10 @@ img.ovo { image-rendering: pixelated; object-fit: contain; transform-origin: 50%
     radial-gradient(circle at 46% 30%, rgba(255,255,255,.85) 0 1px, transparent 2.2px),
     radial-gradient(circle at 52% 88%, rgba(255,170,225,.95) 0 1.2px, transparent 2.6px),
     linear-gradient(90deg, rgba(8,50,120,.42), rgba(8,50,120,.18) 45%, rgba(8,50,120,0) 65%),
-    url(../assets/temas/britney-fundo.jpg) right center/auto 100% no-repeat,
-    url(../assets/temas/britney-fundo.jpg) left center/auto 100% no-repeat,
-    #1478c8;
+    url(../assets/temas/britney-rosto.png) right bottom/auto min(100%, 150px) no-repeat,
+    url(../assets/temas/britney-textura.jpg) left center/cover no-repeat,
+    #1f86d2;
   box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 0 0 4px rgba(255,92,190,.8), 0 6px 18px rgba(4,20,60,.5), 0 0 26px rgba(255,90,190,.6), 0 0 40px rgba(140,220,255,.35); }
-.chat .msg.msg.bolha-britney.com-fita { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, right 64px center, left center, 0 0; }
 .chat .msg.msg.bolha-britney .marca { display: none; }
 /* faixa rosa atravessando (luz da capa) + brilhinhos e coraçõezinhos */
 .chat .msg.msg.bolha-britney::before { content: ""; position: absolute; inset: -40% -20%; pointer-events: none; z-index: 2; mix-blend-mode: screen;
