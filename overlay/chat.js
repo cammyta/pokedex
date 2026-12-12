@@ -1042,8 +1042,12 @@ function imgPikachuPichado(p, emo) {
         const d = txt.slice(cmd.length).replace(/\D/g, "");
         if (d.length !== 12) { aviso(times()[m.login], `Friend code do Switch: <b>!fc SW-1234-5678-9012</b>`); return; }
         const fc = `SW-${d.slice(0, 4)}-${d.slice(4, 8)}-${d.slice(8)}`;
-        mudarPerfil(m, (e) => (e.fc = fc));
-        aviso(times()[m.login], `Friend code de <b>${esc(m.nome)}</b> salvo no perfil 🎮`); return;
+        // registrar o friend code libera as bolhas Switch (com o código embaixo das mensagens) e Mario, e já passa a usar a do Switch
+        const R = USUM.rancho;
+        mudarPerfil(m, (e) => { e.fc = fc;
+          if (R && R.darBolha) { R.darBolha(m.login, m.nome, "mario", { semTrocar: true }); R.darBolha(m.login, m.nome, "switch");
+            const tb = ler("usum_bolhas", {}), b = tb[m.login]; if (b && b.usa !== "switch") { b.usa = "switch"; gravar("usum_bolhas", tb); } } });
+        aviso(times()[m.login], `🎮 Friend code de <b>${esc(m.nome)}</b> salvo! Ele aparece embaixo das mensagens na bolha Switch. Também liberou a bolha Mario: <b>!bolha mario</b>`); return;
       }
       if ((cmd === "!meujogo" || cmd === "!jogofav" || cmd === "!jogofavorito") && window.USUM_acharJogo) {
         const arg = txt.slice(cmd.length).trim();
@@ -1155,6 +1159,8 @@ function imgPikachuPichado(p, emo) {
       if (THANOS_JA(m.login) && USUM.rancho && USUM.rancho.darBolha) { const f = ler("usum_thanos_dado", {}); if (!f[m.login]) { f[m.login] = 1; gravar("usum_thanos_dado", f); USUM.rancho.darBolha(m.login, m.nome, "thanos"); } }
       const bolha = USUM.rancho && USUM.rancho.bolhaDe ? USUM.rancho.bolhaDe(m.login) : "";
       if (bolha) d.classList.add("bolha-" + bolha);
+      // bolha Switch: o friend code da pessoa (!fc) aparece embaixo da mensagem
+      if (bolha === "switch") { const fc = (ler("usum_perfil", {})[m.login] || {}).fc, tx = d.querySelector(".texto"); if (fc && tx) tx.insertAdjacentHTML("afterend", `<div class="fc-linha"><i></i>${esc(fc)}</div>`); }
       // comprou um filme do cartaz (comentário no Letterboxd): balão de ingresso
       const comp = USUM.compradorDe(m.login);
       if (comp) {
