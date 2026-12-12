@@ -775,6 +775,7 @@
     pantera: { n: "Pantera Negra", ic: "🐾", como: "esteja no chat quando rolar o !marvel pantera na maratona", ganhou: "estava no chat na maratona" },
     thunderbolts: { n: "Thunderbolts", ic: "⚡", como: "esteja no chat quando rolar o !marvel thunderbolts na maratona", ganhou: "estava no chat na maratona" },
     strange: { n: "Doutor Estranho", ic: "🌀", como: "esteja no chat quando rolar o !marvel strange na maratona", ganhou: "estava no chat na maratona" },
+    irmandade: { n: "Irmandade de Mutantes", ic: "🧲", como: "esteja no chat quando rolar o !marvel irmandade na maratona", ganhou: "estava no chat na maratona" },
     simbionte: { n: "Venom Simbionte", ic: "🖤", como: "esteja no chat quando rolar o !marvel venom na maratona", ganhou: "estava no chat na maratona" },
     japao: { n: "Japão", ic: "🌸", como: "digite !japao no chat", ganhou: "digitou !japao" },
     brasil: { n: "Brasil", ic: "🇧🇷", como: "digite !brasil no chat", ganhou: "digitou !brasil" },
