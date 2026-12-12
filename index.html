@@ -753,6 +753,7 @@
     <a href="?p=fitas" data-p="fitas">🎀 Fitas</a>
     <a href="?p=jogar" data-p="jogar">📖 Como jogar</a>
     <a href="?p=bolas" data-p="bolas">⚪ Pokébolas</a>
+    <a href="?p=bolhas" data-p="bolhas">🫧 Bolhas e Bordas</a>
     <a href="?p=fotos" data-p="fotos">🧢 Fotos de treinador</a>
     <a href="?p=torre" data-p="torre">🗼 Torre</a>
     <a href="?p=evolucao" data-p="evolucao">🧬 Evolução</a>
@@ -991,6 +992,7 @@
     if (pag === "creditos") { marcar(""); return paginaCreditos(); }
     if (pag === "fotos") { marcar("fotos"); return paginaFotos(); }
     if (pag === "bolas") { marcar("bolas"); return paginaBolas(); }
+    if (pag === "bolhas") { marcar("bolhas"); return paginaBolhas(); }
     if (pag === "evolucao") { marcar("evolucao"); return paginaEvolucao(); }
     if (pag === "torre") { marcar("torre"); return paginaTorre(login || (TWX.eu && D.t[TWX.eu] ? TWX.eu : achar(lembrado())) || ""); }
     if (login) { marcar("perfil"); return perfil(login); }
@@ -1835,6 +1837,76 @@
           <div class="ev-lista">${porItem[id].map(([de, para]) => `<div class="ev-linha">${pk(de)}<span class="seta">→</span>${pk(para)}</div>`).join("")}</div></section>`).join("")}</div>`;
     const busca = app.querySelector("#evb");
     busca.oninput = () => { const q = busca.value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim(); app.querySelectorAll(".ev-card").forEach((c) => (c.hidden = q && !c.dataset.busca.includes(q))); };
+  }
+
+  // Bolhas e Bordas: como ganhar cada uma (a lista vem do rancho.js do overlay, então bolha nova aparece aqui sozinha ao publicar)
+  function paginaBolhas() {
+    const B = (window.USUM && USUM.rancho && USUM.rancho.BOLHAS) || {};
+    const COM_BORDA = new Set(["blade", "elektra", "xmen", "spider", "ghost", "avengers", "capamerica", "capmarvel", "thanos", "thor", "hulk", "ironman", "quarteto", "wolverine", "punisher", "venom", "simbionte", "morbius", "deadpool", "eternals", "guardioes", "phoenix", "antman", "pantera", "thunderbolts", "strange", "pride", "britney", "japao", "brasil", "natal", "night", "love", "manha", "tarde"]);
+    const ids = Object.keys(B);
+    const cartao = (id, cmd, txt) => `<div class="bb-item"><span class="bb-ic">${B[id].ic}</span><div><b>${esc(B[id].n)}</b>${COM_BORDA.has(id) || id.startsWith("tp-") ? ' <span class="bb-tag">+ borda</span>' : ""}<small>${cmd ? `<code>${esc(cmd)}</code> ` : ""}${txt ? esc(txt) : ""}</small></div></div>`;
+    const livres = ids.filter((id) => !id.startsWith("tp-") && /^digite !/.test(B[id].como));
+    const tipos = ids.filter((id) => id.startsWith("tp-"));
+    const marvel = ids.filter((id) => /!marvel/.test(B[id].como));
+    const conquistas = ids.filter((id) => !livres.includes(id) && !tipos.includes(id) && !marvel.includes(id));
+    app.innerHTML = `
+      <style>
+        .bb-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 10px 0 22px; }
+        .bb-item { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+        .bb-item b { display: inline; } .bb-item small { display: block; opacity: .85; margin-top: 3px; line-height: 1.35; }
+        .bb-ic { font-size: 24px; width: 34px; text-align: center; flex: none; }
+        .bb-ic img { width: 32px; height: 32px; display: block; }
+        .bb-tag { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: rgba(255,210,90,.18); color: #ffd25a; white-space: nowrap; }
+        .bb-aviso { padding: 10px 14px; border-radius: 12px; background: rgba(120,190,255,.1); border: 1px solid rgba(120,190,255,.25); margin: 8px 0 18px; }
+      </style>
+      <h2>Bolhas e Bordas</h2>
+      <p class="sub">A <b>bolha</b> é o visual do cartão da sua mensagem no chat da live. A <b>borda</b> é o anel em volta da foto do seu parceiro Pokémon.
+        Muitas bolhas já vêm com a borda do mesmo tema (marcadas com <span class="bb-tag">+ borda</span>), que vale para qualquer parceiro.</p>
+      <table class="tabela">
+        <tr><td><code>!bolha</code></td><td>Mostra no chat as bolhas que você já tem</td></tr>
+        <tr><td><code>!bolha nome</code></td><td>Troca para outra bolha que você tem (ex: <code>!bolha japao</code>)</td></tr>
+        <tr><td><code>!bolha equipe</code></td><td>Volta para a bolha da sua equipe (Sol ou Lua)</td></tr>
+        <tr><td><code>!borda</code></td><td>Mostra as bordas liberadas para o seu parceiro atual</td></tr>
+        <tr><td><code>!borda nome</code></td><td>Usa essa borda no parceiro atual (ex: <code>!borda prata</code>, <code>!borda night</code>)</td></tr>
+        <tr><td><code>!borda auto</code> · <code>!borda nenhuma</code></td><td>Volta para a borda mais rara · tira a borda</td></tr>
+      </table>
+
+      <h3 style="margin-top:22px">🎨 Bolhas de tipo (grátis, para todo mundo)</h3>
+      <div class="bb-aviso">Digite <code>!bolha</code> e o tipo: <code>!bolha fogo</code>, <code>!bolha agua</code>, <code>!bolha dragao</code>… Você ganha a bolha <b>e</b> a borda do tipo, e as duas já entram em uso no seu parceiro.
+        Cada tipo tem um efeito diferente: brasas no Fogo, bolhas na Água, folhas na Planta, raios no Elétrico, laminado escuro no Sombrio e muito mais. Também vale em inglês (<code>!bolha fire</code>, <code>!bolha water</code>…).</div>
+      <div class="bb-grade">${tipos.map((id) => { const t = id.slice(3); return `<div class="bb-item"><span class="bb-ic"><img src="assets/temas/tipo-${t}.png" alt="" loading="lazy"></span><div><b>${esc(B[id].n.replace("Tipo ", ""))}</b> <span class="bb-tag">+ borda</span><small><code>!bolha ${esc(t)}</code></small></div></div>`; }).join("")}</div>
+
+      <h3>💬 Bolhas por comando (grátis, para todo mundo)</h3>
+      <p class="sub">É só digitar o comando no chat da live. A bolha já entra em uso na hora.</p>
+      <div class="bb-grade">${livres.map((id) => cartao(id, B[id].como.replace(/^digite /, "").replace(/ no chat$/, ""), "")).join("")}
+        ${B.natal ? cartao("natal", "", B.natal.como) : ""}</div>
+      <p class="sub" style="margin-top:-12px">Atalhos: <code>!noite</code> = Night · <code>!morning</code> = Manhã · <code>!sunset</code> = Tarde · <code>!amor</code> ou <code>!romance</code> = Love · <code>!ash</code> = Anipoke · <code>!chloe</code> = Koharu · <code>!brit</code> = Britney.
+        Nas que têm borda, o comando já coloca a borda no seu parceiro também.</p>
+
+      <h3 style="margin-top:22px">🏆 Bolhas de conquista</h3>
+      <p class="sub">Essas você ganha jogando na live. Quando ganhar, aparece um aviso no chat e a bolha já entra em uso.</p>
+      <div class="bb-grade">${conquistas.filter((id) => id !== "natal").map((id) => cartao(id, "", B[id].como.charAt(0).toUpperCase() + B[id].como.slice(1))).join("")}</div>
+
+      <h3>🎬 Maratona Marvel (o Camaleão libera)</h3>
+      <div class="bb-aviso">Durante a maratona, quando o Camaleão (ou um mod) manda <code>!marvel nome-do-filme</code>, <b>todo mundo que conversou no chat na última hora</b> ganha a bolha e a borda daquele filme.
+        Quem chegar e falar no chat nas 3 horas seguintes também ganha. No <b>Venom</b> vêm duas bolhas: a vermelha e a <b>Simbionte</b> (com a borda de gosma).
+        Com o <b>Ghost Rider</b> também dá para usar <code>!borda chamas</code>. O <b>Thanos</b> é especial: o Camaleão dá para uma pessoa com <code>!thanos nome</code>, e com ele vem a borda <code>!borda pedras</code> (Joias do Infinito).</div>
+      <div class="bb-grade">${marvel.map((id) => cartao(id, id === "simbionte" ? "!marvel venom" : id === "thanos" ? "!thanos nome" : "!marvel " + (/!marvel (\S+)/.exec(B[id].como) || [, id])[1], "")).join("")}</div>
+
+      <h3>🖼️ Bordas do parceiro (ganhas com cada Pokémon)</h3>
+      <p class="sub">Essas são de cada espécie: valem só para o Pokémon com que você conquistou.</p>
+      <table class="tabela">
+        <tr><td>🥉 <b>Bronze</b> · 🥈 <b>Prata</b> · 🥇 <b>Ouro</b> · 💚 <b>Esmeralda</b></td><td>Capture essa espécie 5, 10, 15 ou 20 vezes na grama (troca, evolução e inicial não contam)</td></tr>
+        <tr><td>✨ <b>Shiny</b></td><td>Capture um shiny dessa espécie na grama e use ele como parceiro</td></tr>
+        <tr><td>🌈 <b>Arco-íris neon</b></td><td>Capture um com força 100%, deixe ele na caixa e use ele como parceiro</td></tr>
+        <tr><td>🌱 <b>Rancho</b></td><td>Amizade cheia com esse Pokémon no rancho</td></tr>
+        <tr><td>⚔️ <b>Raid</b></td><td>O Pokémon que você mais usou em Raids (a partir de 5)</td></tr>
+        <tr><td>🗼 <b>Torre de Alola</b></td><td>Ele estava no seu time quando você venceu a Torre de Alola</td></tr>
+        <tr><td>🥋 <b>Dojo</b></td><td>Treino máximo no dojo do rancho (510 EVs)</td></tr>
+        <tr><td>💎 <b>Bits</b></td><td>Mande 100 bits no canal (essa vale para todos os seus Pokémon)</td></tr>
+      </table>
+      <p class="sub" style="margin-top:12px">As bolhas aparecem no chat da live e no chat Pokémon do add-on; as bordas aparecem no chat da live, em volta da foto do parceiro.
+        Quer o chat Pokémon no seu navegador? <a href="chat-pokemon.zip">Baixe o add-on aqui</a>.</p>`;
   }
 
   function paginaBolas() {
