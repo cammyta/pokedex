@@ -1,4 +1,16 @@
 /* Chat Sol x Lua: duelo de equipes, retrato PMD de cada pessoa e reações */
+// Pikachu pichado (só com a bolha Deadpool): carinhas em assets/pichado/0025 (shiny/ para o shiny); se faltar, usa a normal
+function imgPikachuPichado(p, emo) {
+  const pasta = "assets/pichado/0025/" + (p.shiny ? "shiny/" : "");
+  const fila = [];
+  if (emo && emo !== "Normal") { fila.push(emo); ((USUM.EMOCAO_PARECIDA || {})[emo] || []).forEach((x) => fila.push(x)); }
+  fila.push("Normal");
+  const img = new Image(); img.className = "pmd pichado"; img.alt = "";
+  let i = 0;
+  img.onerror = () => { i++; if (i < fila.length) img.src = pasta + fila[i] + ".png"; else img.replaceWith(USUM.imgPokemon(p, emo)); };
+  img.src = pasta + fila[0] + ".png";
+  return img;
+}
 (function () {
   window.USUM = window.USUM || {};
   const CFG = Object.assign({ maxMensagens: 14, sumirDepoisDeSegundos: 0, mostrarParceiro: true, esconderComandos: false, ignorar: [] },
@@ -7,7 +19,18 @@
 
   const ler = (k, pad) => { try { return JSON.parse(localStorage.getItem(k)) || pad; } catch (e) { return pad; } };
   const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const vistosChat = {};   // quem falou no chat (para o !marvel blade dar a bolha a quem está aqui)
+  // quem falou no chat (para o !marvel dar a bolha a quem está aqui) · fica salvo, então o !recarregar não apaga
+  const vistosChat = (() => { try { const v = JSON.parse(localStorage.getItem("usum_vistos_chat") || "{}"), lim = Date.now() - 2 * 3600e3; for (const k in v) if (v[k].t < lim) delete v[k]; return v; } catch (e) { return {}; } })();
+  // Thanos liberado de cara para: o canal, o quarterao e a purplerain89z
+  const THANOS_JA = (lg) => lg === "canaldocamaleao" || lg === "quarterao" || lg === "purplerain89z";
+  if (!localStorage.getItem("usum_thanos_limpo1")) { try {
+    const t = ler("usum_bolhas", {}), dados = ler("usum_thanos_dado", {});
+    for (const lg in t) { const b = t[lg]; if ((b.tem || []).includes("thanos") && !THANOS_JA(lg)) { b.tem = b.tem.filter((x) => x !== "thanos"); if (b.usa === "thanos") b.usa = b.tem[b.tem.length - 1] || ""; } }
+    gravar("usum_bolhas", t); gravar("usum_thanos_dado", dados); localStorage.setItem("usum_thanos_limpo1", "1");
+    const ab = ler("usum_marvel_aberto", null); if (ab && ab.id === "thanos") gravar("usum_marvel_aberto", null);
+  } catch (e) {} }
+  let vistosT = 0;
+  const salvarVistos = () => { const a = Date.now(); if (a - vistosT < 20e3) return; vistosT = a; try { localStorage.setItem("usum_vistos_chat", JSON.stringify(vistosChat)); } catch (e) {} };
   const times = () => ler("usum_times", {});
   const placar = () => ler("usum_placar", { sol: 0, lua: 0 });
   function primeiraVez(id) {
@@ -510,13 +533,83 @@
         }
         return;
       }
+      // !pride (qualquer pessoa): libera a bolha e a borda Pride 🏳️‍🌈 (orgulho LGBTQIA+) e já passa a usar a bolha
+      if (cmd === "!pride" || cmd === "!orgulho") {
+        const R = USUM.rancho; if (!R || !R.darBolha) return;
+        umaVez(m, () => {
+          if (R.darBolha(m.login, m.nome, "pride")) return;   // primeira vez: o aviso de bolha nova já aparece
+          const tb = ler("usum_bolhas", {}), b = tb[m.login]; if (b && b.usa !== "pride") { b.usa = "pride"; gravar("usum_bolhas", tb); }
+          aviso(times()[m.login] || "", `🏳️‍🌈 <b>${esc(m.nome)}</b> está usando a bolha Pride! Borda: <b>!borda pride</b>`);
+        });
+        return;
+      }
+      // !japao e !brasil (qualquer pessoa): liberam a bolha e a borda do país e já passam a usar a bolha
+      { const PAIS = { "!japao": "japao", "!japão": "japao", "!japones": "japao", "!japonês": "japao", "!nihon": "japao", "!brasil": "brasil", "!brazil": "brasil" }[cmd];
+        if (PAIS) {
+          const R = USUM.rancho; if (!R || !R.darBolha) return;
+          umaVez(m, () => {
+            if (R.darBolha(m.login, m.nome, PAIS)) return;
+            const tb = ler("usum_bolhas", {}), b = tb[m.login]; if (b && b.usa !== PAIS) { b.usa = PAIS; gravar("usum_bolhas", tb); }
+            aviso(times()[m.login] || "", PAIS === "japao" ? `🌸 <b>${esc(m.nome)}</b> está usando a bolha Japão! Borda: <b>!borda japao</b>` : `🇧🇷 <b>${esc(m.nome)}</b> está usando a bolha Brasil! Borda: <b>!borda brasil</b>`);
+          });
+          return;
+        } }
+      // !night e !love (qualquer pessoa): liberam a bolha e a borda e já passam a usar as duas
+      { const ID = { "!night": "night", "!noite": "night", "!love": "love", "!amor": "love", "!romance": "love", "!manha": "manha", "!manhã": "manha", "!morning": "manha", "!dia": "manha", "!tarde": "tarde", "!sunset": "tarde", "!pordosol": "tarde", "!entardecer": "tarde" }[cmd];
+        if (ID) { const R = USUM.rancho; if (!R || !R.darBolha) return;
+          umaVez(m, () => {
+            R.darBolha(m.login, m.nome, ID);
+            const tb = ler("usum_bolhas", {}), b = tb[m.login]; if (b && b.usa !== ID) { b.usa = ID; gravar("usum_bolhas", tb); }
+            const pc = parceiroDe(m.login); if (pc.num) { const pf = ler("usum_perfil", {}), e = pf[m.login] = pf[m.login] || {}; e.bordas = e.bordas || {}; e.bordas[pc.num] = ID; gravar("usum_perfil", pf); }
+            { const NM = { night: "🌃 Night", love: "💘 Love", manha: "🌅 Manhã", tarde: "🌇 Tarde" }[ID]; aviso(times()[m.login] || "", `${NM.slice(0, NM.indexOf(" "))} <b>${esc(m.nome)}</b> está usando a bolha e a borda ${NM.slice(NM.indexOf(" ") + 1)}!`); }
+          });
+          return; } }
+      // !goh e !koharu (qualquer pessoa): bolhas de Jornadas
+      { const ID = (cmd === "!goh" || cmd === "!gou") ? "goh" : (cmd === "!koharu" || cmd === "!chloe") ? "koharu" : "";
+        if (ID) { const R = USUM.rancho; if (!R || !R.darBolha) return;
+          umaVez(m, () => {
+            if (R.darBolha(m.login, m.nome, ID)) return;
+            const tb = ler("usum_bolhas", {}), b = tb[m.login]; if (b && b.usa !== ID) { b.usa = ID; gravar("usum_bolhas", tb); }
+            aviso(times()[m.login] || "", ID === "goh" ? `🌀 <b>${esc(m.nome)}</b> está usando a bolha Goh!` : `🌸 <b>${esc(m.nome)}</b> está usando a bolha Koharu!`);
+          });
+          return; } }
+      // !anipoke (qualquer pessoa): libera a bolha Anipoke ⚡ (o Ash saindo do cartão) e já passa a usar
+      if (cmd === "!anipoke" || cmd === "!ash") {
+        const R = USUM.rancho; if (!R || !R.darBolha) return;
+        umaVez(m, () => {
+          if (R.darBolha(m.login, m.nome, "anipoke")) return;
+          const tb = ler("usum_bolhas", {}), b = tb[m.login]; if (b && b.usa !== "anipoke") { b.usa = "anipoke"; gravar("usum_bolhas", tb); }
+          aviso(times()[m.login] || "", `⚡ <b>${esc(m.nome)}</b> está usando a bolha Anipoke!`);
+        });
+        return;
+      }
+      // !britney (qualquer pessoa): libera a bolha Britney 💖 e já passa a usar
+      if (cmd === "!britney" || cmd === "!brit") {
+        const R = USUM.rancho; if (!R || !R.darBolha) return;
+        umaVez(m, () => {
+          if (R.darBolha(m.login, m.nome, "britney")) return;   // primeira vez: o aviso de bolha nova já aparece
+          const tb = ler("usum_bolhas", {}), b = tb[m.login]; if (b && b.usa !== "britney") { b.usa = "britney"; gravar("usum_bolhas", tb); }
+          aviso(times()[m.login] || "", `💖 <b>${esc(m.nome)}</b> está usando a bolha Britney! Borda: <b>!borda britney</b>`);
+        });
+        return;
+      }
+      // !thanos nome → dá a bolha do Thanos (e a borda das Joias do Infinito) só para essa pessoa
+      if (cmd === "!thanos" && (m.dono || m.ajudante || m.mod)) {
+        const alvo = (txt.split(/\s+/)[1] || "").replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
+        if (!alvo) { aviso("", `Use <b>!thanos nome</b> para dar a bolha do Thanos a alguém`); return; }
+        const R = USUM.rancho; if (!R || !R.darBolha) return;
+        umaVez(m, () => { const v = vistosChat[alvo]; if (!R.darBolha(alvo, v ? v.nome : (txt.split(/\s+/)[1] || alvo).replace(/^@/, ""), "thanos")) aviso("", `<b>${esc(alvo)}</b> já tem a bolha do Thanos 🟣`); });
+        return;
+      }
       if ((cmd === "!marvel" || cmd === "!herois" || cmd === "!heróis") && (m.dono || m.ajudante || m.mod)) {
-        const arg0 = (txt.split(/\s+/)[1] || "").toLowerCase();
-        if (["blade", "elektra", "xmen", "spider"].includes(arg0)) {   // quem falou no chat na última hora ganha a bolha (e já passa a usar)
+        let arg0 = (txt.split(/\s+/)[1] || "").toLowerCase(); if (/^ghost/.test(arg0)) arg0 = "ghost"; if (/^(avengers|vingadores|avenger)$/.test(arg0)) arg0 = "avengers"; if (/^(capmarvel|capita|capitã|capitamarvel|capitãmarvel|captainmarvel|carol)$/.test(arg0)) arg0 = "capmarvel"; if (/^(capamerica|capitao|capitão|capitaoamerica|capitãoamerica|cap|captain|captainamerica|america)$/.test(arg0)) arg0 = "capamerica"; if (/^(thanos|tanos)$/.test(arg0)) arg0 = "thanos"; if (/^(thor|mjolnir)$/.test(arg0)) arg0 = "thor"; if (/^(hulk|hulkesmaga)$/.test(arg0)) arg0 = "hulk"; if (/^(ironman|iron|homemdeferro)$/.test(arg0)) arg0 = "ironman"; if (/^(quarteto|quartetofantastico|quartetofantástico|fantastic|fantasticfour|f4|4)$/.test(arg0)) arg0 = "quarteto"; if (/^(wolverine|logan|carcaju)$/.test(arg0)) arg0 = "wolverine"; if (/^(punisher|justiceiro|frank|frankcastle)$/.test(arg0)) arg0 = "punisher"; if (/^(venom|simbionte|symbiote|eddie|eddiebrock)$/.test(arg0)) arg0 = "venom"; if (/^(morbius|morbio|vampiro|michaelmorbius)$/.test(arg0)) arg0 = "morbius"; if (/^(deadpool|dead|wade|wadewilson|mercenario)$/.test(arg0)) arg0 = "deadpool"; if (/^(eternals|eternos|eterno|eternal)$/.test(arg0)) arg0 = "eternals"; if (/^(guardioes|guardioesdagalaxia|guardians|gotg|starlord)$/.test(arg0)) arg0 = "guardioes"; if (/^(phoenix|fenix|jeangrey|jean)$/.test(arg0)) arg0 = "phoenix"; if (/^(antman|homemformiga|formiga|scottlang)$/.test(arg0)) arg0 = "antman"; if (/^(pantera|panteranegra|blackpanther|wakanda|tchalla)$/.test(arg0)) arg0 = "pantera"; if (/^(thunderbolts|thunderbolt|raio)$/.test(arg0)) arg0 = "thunderbolts"; if (/^(strange|doutorestranho|doctorstrange|drstrange|estranho)$/.test(arg0)) arg0 = "strange";
+        if (arg0 === "thanos") return;   // Thanos é exclusivo: só com !thanos nome
+        if (["blade", "elektra", "xmen", "spider", "ghost", "avengers", "ironman", "hulk", "thor", "thanos", "capamerica", "capmarvel", "quarteto", "wolverine", "punisher", "venom", "morbius", "deadpool", "eternals", "guardioes", "phoenix", "antman", "pantera", "thunderbolts", "strange"].includes(arg0)) {   // quem falou no chat na última hora ganha a bolha (e já passa a usar)
           const R = USUM.rancho; if (!R || !R.darBolha) return;
           const agora = Date.now(); vistosChat[m.login] = { t: agora, nome: m.nome };
-          for (const [lg, v] of Object.entries(vistosChat)) if (agora - v.t < 60 * 60e3) R.darBolha(lg, v.nome, arg0);
-          return;
+          for (const [lg, v] of Object.entries(vistosChat)) if (agora - v.t < 60 * 60e3) { R.darBolha(lg, v.nome, arg0); if (arg0 === "venom") R.darBolha(lg, v.nome, "simbionte"); }
+          gravar("usum_marvel_aberto", { id: arg0, t: agora });   // quem falar nas próximas 3 horas também ganha a bolha desse filme
+          vistosT = 0; salvarVistos(); return;
         }
         gravar("usum_tema_chat", ""); aplicarTema(); return;   // !marvel sozinho não liga mais nada
       }
@@ -741,7 +834,8 @@
         const arg = txt.split(/\s+/).slice(1).join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
         const NOMES = { bronze: "bronze", prata: "prata", silver: "prata", ouro: "ouro", gold: "ouro", esmeralda: "esmeralda", emerald: "esmeralda",
           arcoiris: "arcoiris", rainbow: "arcoiris", shiny: "shiny", brilhante: "shiny", neon: "arcoiris", arcoirisneon: "arcoiris", nenhuma: "nenhuma", nenhum: "nenhuma", sem: "nenhuma", off: "nenhuma", tirar: "nenhuma",
-          auto: "auto", automatica: "auto", melhor: "auto", raid: "raid", rancho: "rancho", dojo: "dojo", bits: "bits", moeda: "bits", torre: "torre", torredealola: "torre", alola: "torre" };
+          auto: "auto", automatica: "auto", melhor: "auto", raid: "raid", rancho: "rancho", dojo: "dojo", bits: "bits", moeda: "bits", torre: "torre", torredealola: "torre", alola: "torre",
+          pedras: "pedras", joias: "pedras", joia: "pedras", infinito: "pedras", joiasdoinfinito: "pedras", pedrasdoinfinito: "pedras", manopla: "pedras", gems: "pedras", flame: "flame", flames: "flame", chamas: "flame", chama: "flame", blade: "blade", elektra: "elektra", xmen: "xmen", spider: "spider", spiderman: "spider", ghost: "ghost", ghostrider: "ghost", avengers: "avengers", vingadores: "avengers", "capmarvel": "capmarvel", "capita": "capmarvel", "capitamarvel": "capmarvel", "captainmarvel": "capmarvel", "carol": "capmarvel", "capamerica": "capamerica", "capitao": "capamerica", "capitaoamerica": "capamerica", "cap": "capamerica", "captain": "capamerica", "captainamerica": "capamerica", "america": "capamerica", thanos: "thanos", tanos: "thanos", thor: "thor", mjolnir: "thor", hulk: "hulk", hulkesmaga: "hulk", ironman: "ironman", iron: "ironman", homemdeferro: "ironman", natal: "natal", natalina: "natal", christmas: "natal", xmas: "natal", noel: "natal", pride: "pride", orgulho: "pride", britney: "britney", brit: "britney", anipoke: "anipoke", ash: "anipoke", anime: "anipoke", goh: "goh", gou: "goh", koharu: "koharu", chloe: "koharu", japao: "japao", japones: "japao", nihon: "japao", sakura: "japao", brasil: "brasil", brazil: "brasil", lgbt: "pride", lgbtqia: "pride", quarteto: "quarteto", quartetofantastico: "quarteto", fantastic: "quarteto", f4: "quarteto", wolverine: "wolverine", logan: "wolverine", carcaju: "wolverine", punisher: "punisher", justiceiro: "punisher", venom: "venom", simbionte: "simbionte", gosma: "simbionte", venomgosma: "simbionte", morbius: "morbius", morbio: "morbius", vampiro: "morbius", deadpool: "deadpool", wade: "deadpool", eternals: "eternals", eternos: "eternals", guardioes: "guardioes", guardioesdagalaxia: "guardioes", guardians: "guardioes", gotg: "guardioes", starlord: "guardioes", phoenix: "phoenix", fenix: "phoenix", jeangrey: "phoenix", jean: "phoenix", antman: "antman", homemformiga: "antman", formiga: "antman", scottlang: "antman", pantera: "pantera", panteranegra: "pantera", blackpanther: "pantera", wakanda: "pantera", tchalla: "pantera", thunderbolts: "thunderbolts", thunderbolt: "thunderbolts", raio: "thunderbolts", strange: "strange", doutorestranho: "strange", night: "night", noite: "night", manha: "manha", morning: "manha", dia: "manha", tarde: "tarde", sunset: "tarde", pordosol: "tarde", love: "love", amor: "love", romance: "love", doctorstrange: "strange", drstrange: "strange", estranho: "strange", normal: "tp-normal", lutador: "tp-lutador", lutadora: "tp-lutador", luta: "tp-lutador", fighting: "tp-lutador", voador: "tp-voador", voadora: "tp-voador", voo: "tp-voador", flying: "tp-voador", veneno: "tp-veneno", venenoso: "tp-veneno", poison: "tp-veneno", terra: "tp-terra", chao: "tp-terra", ground: "tp-terra", pedra: "tp-pedra", rocha: "tp-pedra", rock: "tp-pedra", inseto: "tp-inseto", bug: "tp-inseto", fantasma: "tp-fantasma", assombracao: "tp-fantasma", metal: "tp-metal", aco: "tp-metal", steel: "tp-metal", fogo: "tp-fogo", fire: "tp-fogo", agua: "tp-agua", water: "tp-agua", planta: "tp-planta", grama: "tp-planta", grass: "tp-planta", eletrico: "tp-eletrico", eletrica: "tp-eletrico", electric: "tp-eletrico", eletric: "tp-eletrico", psiquico: "tp-psiquico", psiquica: "tp-psiquico", psychic: "tp-psiquico", gelo: "tp-gelo", ice: "tp-gelo", dragao: "tp-dragao", dragon: "tp-dragao", sombrio: "tp-sombrio", sombria: "tp-sombrio", noturno: "tp-sombrio", dark: "tp-sombrio", fada: "tp-fada", fairy: "tp-fada" };
         const alvo = NOMES[arg];
         if (!arg || !alvo) {
           aviso(t, lib.length ? `<b>${esc(m.nome)}</b>, bordas de ${esc(pn)}: ${lib.map((b) => "<b>" + b.nome + "</b>").join(", ")} · use <b>!borda prata</b>, <b>!borda nenhuma</b> ou <b>!borda auto</b>`
@@ -1053,7 +1147,12 @@
         <div class="corpo"><div class="quem"><span class="nome">${esc(m.nome)}</span>${chip}${badges}</div>${amizadeHtml(m, txt)}<div class="texto">${html}</div></div>`;
       // fita escolhida pendurada no canto direito do cartão
       // bolha conquistada (Rancho, Cinéfilo): troca o visual do cartão (o chip da equipe continua)
-      vistosChat[m.login] = { t: Date.now(), nome: m.nome };
+      vistosChat[m.login] = { t: Date.now(), nome: m.nome }; salvarVistos();
+      { const ab = ler("usum_marvel_aberto", null); if (ab && ab.id && ab.id !== "thanos" && Date.now() - ab.t < 3 * 3600e3 && USUM.rancho && USUM.rancho.darBolha) USUM.rancho.darBolha(m.login, m.nome, ab.id); if (ab && ab.id === "venom" && USUM.rancho && USUM.rancho.darBolha) USUM.rancho.darBolha(m.login, m.nome, "simbionte"); }
+      // Natal (de agora até 6 de janeiro): quem conversa no chat ganha a bolha e a borda Natal 🎄 (quem já usa outra bolha continua com ela)
+      { const hj = new Date(), natal = hj.getMonth() === 11 || (hj.getMonth() === 0 && hj.getDate() <= 6);
+        if (natal && USUM.rancho && USUM.rancho.darBolha) USUM.rancho.darBolha(m.login, m.nome, "natal", { semTrocar: true }); }
+      if (THANOS_JA(m.login) && USUM.rancho && USUM.rancho.darBolha) { const f = ler("usum_thanos_dado", {}); if (!f[m.login]) { f[m.login] = 1; gravar("usum_thanos_dado", f); USUM.rancho.darBolha(m.login, m.nome, "thanos"); } }
       const bolha = USUM.rancho && USUM.rancho.bolhaDe ? USUM.rancho.bolhaDe(m.login) : "";
       if (bolha) d.classList.add("bolha-" + bolha);
       // comprou um filme do cartaz (comentário no Letterboxd): balão de ingresso
@@ -1069,6 +1168,29 @@
       if (CFG.mostrarParceiro && USUM.selvagens && USUM.selvagens.bordaDe) {
         const pc = parceiroDe(m.login), b = pc.num ? (USUM.selvagens.bordaUsada || USUM.selvagens.bordaDe)(m.login, pc.num, !!pc.shiny) : null;
         if (b && b.id) d.querySelector(".av-caixa").classList.add("borda", "borda-" + b.id);
+        // bordas dos filmes (Marvel): anel vermelho e dourado + o símbolo do filme no canto e estrelinhas em órbita
+        // borda de chamas (!borda flame): fogo subindo em volta da foto
+        // joias do infinito (!borda pedras): anel dourado com as 6 joias brilhando em sequência
+        if (b && b.id === "pedras") { d.classList.add("com-pedras"); const cx = d.querySelector(".av-caixa"); cx.insertAdjacentHTML("afterbegin", '<span class="jd-aura"></span>'); cx.insertAdjacentHTML("beforeend", '<span class="jd-brilho"></span><span class="jd-joias">' + ["esp", "men", "rea", "pod", "tem", "alm"].map((c) => `<i class="jd-${c}"></i>`).join("") + "</span>"); }
+        if (b && b.id === "flame") d.classList.add("com-fogo"), d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="fl-fogo"></span>');
+        if (b && ["blade", "elektra", "xmen", "spider", "ghost", "avengers", "ironman", "hulk", "thor", "thanos", "capamerica", "capmarvel", "quarteto", "wolverine", "punisher", "venom", "simbionte", "morbius", "deadpool", "eternals", "guardioes", "phoenix", "antman", "pantera", "thunderbolts", "strange"].includes(b.id)) { const cx = d.querySelector(".av-caixa"); cx.classList.add("borda-marvel"); if (b.id === "simbionte") { cx.classList.add("borda-simbionte"); cx.insertAdjacentHTML("beforeend", '<span class="vg-gosma"></span><span class="vg-pingo"></span>'); }
+          cx.insertAdjacentHTML("beforeend", `<span class="mv-orbita"><i></i><i></i><i></i></span><span class="mv-selo"><i style="background-image:url(assets/temas/${b.id === "simbionte" ? "venom" : b.id}-branco.png)"></i></span>`); }
+        // borda Pride (!pride): anel arco-íris girando com coraçõezinhos em órbita
+        if (b && b.id === "pride") d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="pr-orbita"><i></i><i></i><i></i><i></i></span>');
+        // borda Britney (!britney): anel rosa, azul e amarelo girando, com coração, estrela, brilho e microfone de headset em órbita
+        if (b && b.id === "britney") d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="br-orbita"><i></i><i></i><i></i><i></i></span>');
+        // borda Japão: selo vermelho 和 no canto e pétalas de sakura em órbita
+        if (b && b.id === "japao") d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="jp-selo"></span><span class="jp-orbita"><i></i><i></i><i></i><i></i><i></i></span>');
+        if (b && b.id === "night") d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="nt-lua"></span><span class="nt-orbita"><i></i><i></i><i></i><i></i></span>');
+        if (b && b.id === "manha") d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="mn-sol"></span><span class="mn-orbita"><i></i><i></i><i></i></span>');
+        if (b && b.id === "tarde") d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="td-sol"></span><span class="td-orbita"><i></i><i></i><i></i></span>');
+        if (b && b.id === "love") d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="lv-selo"></span><span class="lv-orbita"><i></i><i></i><i></i></span>');
+        // bordas de TIPO (!bolha fogo...): o ícone do tipo no canto e faíscas da cor do tipo em órbita
+        if (b && b.id && b.id.startsWith("tp-")) d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="tp-fx' + (["fogo", "veneno", "dragao", "terra", "inseto", "voador", "fantasma"].includes(b.id.slice(3)) ? " faixa" : "") + '"></span><span class="tp-selo"></span><span class="tp-orbita"><i></i><i></i><i></i></span>');
+        // borda Brasil: as cinco estrelas do Cruzeiro do Sul em órbita
+        if (b && b.id === "brasil") d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="bra-orbita"><i></i><i></i><i></i><i></i><i></i></span>');
+        // borda Natal: bengala doce girando, gorrinho do Papai Noel no canto e flocos de neve em órbita
+        if (b && b.id === "natal") d.classList.add("com-gorro"), d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="nt-neve"><i></i><i></i><i></i></span><span class="nt-gorro"></span>');
         // parceiro shiny: estrelinhas brilhando em volta da foto, com qualquer borda (ou sem borda)
         if (pc.num && pc.shiny) { const cx = d.querySelector(".av-caixa"); cx.classList.add("parc-shiny"); cx.insertAdjacentHTML("beforeend", '<span class="sh-brilho"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></span>'); }
       }
@@ -1081,7 +1203,10 @@
       if (fita) { d.classList.add("com-fita"); d.insertAdjacentHTML("beforeend", `<div class="fita-aba">${metal(USUM.urlFita(fita))}</div>`); }
       if (CFG.mostrarParceiro) {
         const parc = parceiroDe(m.login);
-        d.querySelector(".av").appendChild(USUM.imgPokemon(parc, USUM.emocaoDoTexto(txt)));
+        // bolha Deadpool + Pikachu (normal ou shiny): a fotinha vem pichada, em todas as carinhas
+        const emoP = USUM.emocaoDoTexto(txt);
+        const pichado = bolha === "deadpool" && parc && !parc.ovo && Number(parc.num) === 25 && !parc.forma;
+        d.querySelector(".av").appendChild(pichado ? imgPikachuPichado(parc, emoP) : USUM.imgPokemon(parc, emoP));
         const bola = (m.sub || m.dono || m.ajudante) ? (ler("usum_bolas", {})[m.login] || "poke") : "poke";
         const enc = d.querySelector(".encaixe");
         if (bola !== "poke") enc.classList.add("especial");
