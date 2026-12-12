@@ -185,6 +185,7 @@
   // chamado pelo encontro.html quando alguém captura (uma tela só)
   function aoCapturar(pegaram, p) {
     const ganhos = [];
+    if (RANCHO_NO_JOGO) return ganhos;   // o rancho agora mora no Camaleão Online: a live não dá mais itens
     const ess = p.lendario ? 5 : p.shiny ? 3 : 1;
     pegaram.forEach((u) => mudarR(u.login, (r) => { r.nm = u.nome; r.it.essencia = (r.it.essencia || 0) + ess; if (p.shiny) r.sh = (r.sh || 0) + 1; }));
     if (p.shiny) pegaram.forEach((u) => { try { checarBolhas(u.login, u.nome); } catch (e) {} });
@@ -748,7 +749,63 @@
     dojo: { n: "Dojo", ic: "🥋", como: "complete 10 treinos no dojo do rancho", ganhou: "completou 10 treinos no dojo" },
     sub: { n: "Sub", ic: "💜", como: "seja sub do canal", ganhou: "é sub do canal" },
     bits: { n: "Bits", ic: "💎", como: "mande 200 bits no canal (somando tudo)", ganhou: "mandou 200 bits" },
-    torre: { n: "Torre de Alola", ic: "🗼", como: "vença a Torre dos Líderes de Alola inteira (!torre)", ganhou: "venceu a Torre de Alola" } };
+    torre: { n: "Torre de Alola", ic: "🗼", como: "vença a Torre dos Líderes de Alola inteira (!torre)", ganhou: "venceu a Torre de Alola" },
+    blade: { n: "Blade", ic: "🗡️", como: "esteja no chat quando rolar o !marvel blade na maratona", ganhou: "estava no chat na maratona" },
+    elektra: { n: "Elektra", ic: "🥢", como: "esteja no chat quando rolar o !marvel elektra na maratona", ganhou: "estava no chat na maratona" },
+    xmen: { n: "X-Men", ic: "❌", como: "esteja no chat quando rolar o !marvel xmen na maratona", ganhou: "estava no chat na maratona" },
+    spider: { n: "Spider", ic: "🕷️", como: "esteja no chat quando rolar o !marvel spider na maratona", ganhou: "estava no chat na maratona" },
+    ghost: { n: "Ghost Rider", ic: "🔥", como: "esteja no chat quando rolar o !marvel ghost na maratona", ganhou: "estava no chat na maratona" },
+    avengers: { n: "Avengers", ic: "🛡️", como: "esteja no chat quando rolar o !marvel avengers na maratona", ganhou: "estava no chat na maratona" },
+    ironman: { n: "Iron Man", ic: "🤖", como: "esteja no chat quando rolar o !marvel ironman na maratona", ganhou: "estava no chat na maratona" },
+    hulk: { n: "Hulk", ic: "💚", como: "esteja no chat quando rolar o !marvel hulk na maratona", ganhou: "estava no chat na maratona" },
+    thor: { n: "Thor", ic: "🔨", como: "esteja no chat quando rolar o !marvel thor na maratona", ganhou: "estava no chat na maratona" },
+    thanos: { n: "Thanos", ic: "🟣", como: "esteja no chat quando rolar o !marvel thanos na maratona", ganhou: "estava no chat na maratona" },
+    capamerica: { n: "Capitão América", ic: "🛡️", como: "esteja no chat quando rolar o !marvel capamerica na maratona", ganhou: "estava no chat na maratona" },
+    capmarvel: { n: "Capitã Marvel", ic: "⭐", como: "esteja no chat quando rolar o !marvel capmarvel na maratona", ganhou: "estava no chat na maratona" },
+    quarteto: { n: "Quarteto Fantástico", ic: "4️⃣", como: "esteja no chat quando rolar o !marvel quarteto na maratona", ganhou: "estava no chat na maratona" },
+    wolverine: { n: "Wolverine", ic: "🐾", como: "esteja no chat quando rolar o !marvel wolverine na maratona", ganhou: "estava no chat na maratona" },
+    punisher: { n: "Justiceiro", ic: "💀", como: "esteja no chat quando rolar o !marvel punisher na maratona", ganhou: "estava no chat na maratona" },
+    venom: { n: "Venom", ic: "🦷", como: "esteja no chat quando rolar o !marvel venom na maratona", ganhou: "estava no chat na maratona" },
+    morbius: { n: "Morbius", ic: "🦇", como: "esteja no chat quando rolar o !marvel morbius na maratona", ganhou: "estava no chat na maratona" },
+    deadpool: { n: "Deadpool", ic: "⚔️", como: "esteja no chat quando rolar o !marvel deadpool na maratona", ganhou: "estava no chat na maratona" },
+    eternals: { n: "Eternos", ic: "✨", como: "esteja no chat quando rolar o !marvel eternos na maratona", ganhou: "estava no chat na maratona" },
+    guardioes: { n: "Guardiões da Galáxia", ic: "🚀", como: "esteja no chat quando rolar o !marvel guardioes na maratona", ganhou: "estava no chat na maratona" },
+    phoenix: { n: "Fênix", ic: "🔥", como: "esteja no chat quando rolar o !marvel phoenix na maratona", ganhou: "estava no chat na maratona" },
+    antman: { n: "Homem-Formiga", ic: "🐜", como: "esteja no chat quando rolar o !marvel antman na maratona", ganhou: "estava no chat na maratona" },
+    pantera: { n: "Pantera Negra", ic: "🐾", como: "esteja no chat quando rolar o !marvel pantera na maratona", ganhou: "estava no chat na maratona" },
+    thunderbolts: { n: "Thunderbolts", ic: "⚡", como: "esteja no chat quando rolar o !marvel thunderbolts na maratona", ganhou: "estava no chat na maratona" },
+    strange: { n: "Doutor Estranho", ic: "🌀", como: "esteja no chat quando rolar o !marvel strange na maratona", ganhou: "estava no chat na maratona" },
+    simbionte: { n: "Venom Simbionte", ic: "🖤", como: "esteja no chat quando rolar o !marvel venom na maratona", ganhou: "estava no chat na maratona" },
+    japao: { n: "Japão", ic: "🌸", como: "digite !japao no chat", ganhou: "digitou !japao" },
+    brasil: { n: "Brasil", ic: "🇧🇷", como: "digite !brasil no chat", ganhou: "digitou !brasil" },
+    britney: { n: "Britney", ic: "💖", como: "digite !britney no chat", ganhou: "digitou !britney" },
+    anipoke: { n: "Anipoke", ic: "⚡", como: "digite !anipoke no chat", ganhou: "digitou !anipoke" },
+    goh: { n: "Goh", ic: "🌀", como: "digite !goh no chat", ganhou: "digitou !goh" },
+    koharu: { n: "Koharu", ic: "🌸", como: "digite !koharu no chat", ganhou: "digitou !koharu" },
+    night: { n: "Night", ic: "🌃", como: "digite !night no chat", ganhou: "digitou !night" },
+    love: { n: "Love", ic: "💘", como: "digite !love no chat", ganhou: "digitou !love" },
+    manha: { n: "Manhã", ic: "🌅", como: "digite !manha no chat", ganhou: "digitou !manha" },
+    tarde: { n: "Tarde", ic: "🌇", como: "digite !tarde no chat", ganhou: "digitou !tarde" },
+    "tp-normal": { n: "Tipo Normal", ic: "⚪", como: "digite !bolha normal no chat", ganhou: "digitou !bolha normal" },
+    "tp-lutador": { n: "Tipo Lutador", ic: "🥊", como: "digite !bolha lutador no chat", ganhou: "digitou !bolha lutador" },
+    "tp-voador": { n: "Tipo Voador", ic: "🪶", como: "digite !bolha voador no chat", ganhou: "digitou !bolha voador" },
+    "tp-veneno": { n: "Tipo Veneno", ic: "☠️", como: "digite !bolha veneno no chat", ganhou: "digitou !bolha veneno" },
+    "tp-terra": { n: "Tipo Terra", ic: "⛰️", como: "digite !bolha terra no chat", ganhou: "digitou !bolha terra" },
+    "tp-pedra": { n: "Tipo Pedra", ic: "🪨", como: "digite !bolha pedra no chat", ganhou: "digitou !bolha pedra" },
+    "tp-inseto": { n: "Tipo Inseto", ic: "🐞", como: "digite !bolha inseto no chat", ganhou: "digitou !bolha inseto" },
+    "tp-fantasma": { n: "Tipo Fantasma", ic: "👻", como: "digite !bolha fantasma no chat", ganhou: "digitou !bolha fantasma" },
+    "tp-metal": { n: "Tipo Metal", ic: "⚙️", como: "digite !bolha metal no chat", ganhou: "digitou !bolha metal" },
+    "tp-fogo": { n: "Tipo Fogo", ic: "🔥", como: "digite !bolha fogo no chat", ganhou: "digitou !bolha fogo" },
+    "tp-agua": { n: "Tipo Água", ic: "💧", como: "digite !bolha agua no chat", ganhou: "digitou !bolha agua" },
+    "tp-planta": { n: "Tipo Planta", ic: "🍃", como: "digite !bolha planta no chat", ganhou: "digitou !bolha planta" },
+    "tp-eletrico": { n: "Tipo Elétrico", ic: "⚡", como: "digite !bolha eletrico no chat", ganhou: "digitou !bolha eletrico" },
+    "tp-psiquico": { n: "Tipo Psíquico", ic: "🔮", como: "digite !bolha psiquico no chat", ganhou: "digitou !bolha psiquico" },
+    "tp-gelo": { n: "Tipo Gelo", ic: "❄️", como: "digite !bolha gelo no chat", ganhou: "digitou !bolha gelo" },
+    "tp-dragao": { n: "Tipo Dragão", ic: "🐉", como: "digite !bolha dragao no chat", ganhou: "digitou !bolha dragao" },
+    "tp-sombrio": { n: "Tipo Sombrio", ic: "🌙", como: "digite !bolha sombrio no chat", ganhou: "digitou !bolha sombrio" },
+    "tp-fada": { n: "Tipo Fada", ic: "✨", como: "digite !bolha fada no chat", ganhou: "digitou !bolha fada" },
+    pride: { n: "Pride", ic: "🏳️‍🌈", como: "digite !pride no chat", ganhou: "digitou !pride: orgulho LGBTQIA+" },
+    natal: { n: "Natal", ic: "🎄", como: "converse no chat na época de Natal (até 6 de janeiro)", ganhou: "passou o Natal com a gente" } };
   // total de bits que a pessoa já mandou (as fitas guardam em pk_treinadores)
   const bitsDe = (login) => { try { return ((JSON.parse(localStorage.getItem("pk_treinadores") || "{}")[login]) || {}).bits || 0; } catch (e) { return 0; } };
   // contadores das bolhas novas: r.sh (shiny capturados) e r.rd (Raids que lutou)
@@ -788,10 +845,11 @@
   }
   function bolhasDe(login) { return ler("usum_bolhas", {})[login] || { tem: [] }; }
   function bolhaDe(login) { const b = bolhasDe(login); return b.usa && (b.tem || []).includes(b.usa) ? b.usa : ""; }
-  function darBolha(login, nome, id) {
+  function darBolha(login, nome, id, op) {
     const todos = ler("usum_bolhas", {}), b = todos[login] || (todos[login] = { tem: [] });
     if ((b.tem || []).includes(id)) return false;
-    b.tem = (b.tem || []).concat(id); b.usa = id; gravar("usum_bolhas", todos);
+    // semTrocar: quem já usa outra bolha continua com ela (a nova fica guardada para o !bolha)
+    b.tem = (b.tem || []).concat(id); if (!(op && op.semTrocar && b.usa)) b.usa = id; gravar("usum_bolhas", todos);
     publicar(id === "rancho" ? "ic:casa" : "rancho:ic-daycare", `🫧 <b>${esc(nome)}</b> conquistou a <b>bolha ${BOLHAS[id].n}</b> ${BOLHAS[id].ic} no chat! (${BOLHAS[id].ganhou}) · troque com <b>!bolha</b>`, login);
     return true;
   }
@@ -873,6 +931,9 @@
   const listaCusto = (c) => Object.entries(c).map(([id, n]) => `${n} ${esc(ITENS[id].n)}`).join(" + ");
 
   /* ---------- comandos ---------- */
+  // Rancho Pokéfriends saiu da live: agora é a Vila Rancho do Camaleão Online. Ficam na live só a evolução e as bolhas.
+  const RANCHO_NO_JOGO = true, avisoJogo = {};
+  const RANCHO_FORA = /^!(itens|item|usar|forja|forjar|horta|plantar|colher|pescar|pesca|fazer|rancho|casa|receitas|daycare|creche|chocar|pedreira|minerar|mel|hipermel|apiario|apiário|tm|slot|dojo|treinar|segurar|equipar)\b/;
   const CMD = /^!(evostatus|evolucao|evolução|comoevoluir|itens|item|usar|forja|forjar|horta|plantar|colher|pescar|pesca|fazer|rancho|casa|receitas|daycare|creche|chocar|bolha|bolhas|pedreira|minerar|mel|hipermel|apiario|apiário|tm|slot|dojo|treinar|segurar|equipar)\b/;
   let lider = false;
   const site = /github\.io$/.test(location.hostname);
@@ -1105,9 +1166,16 @@
     }
     if (cmd === "bolha" || cmd === "bolhas") {
       const b = bolhasDe(L), tem = b.tem || [], a = limpa(arg);
-      if (!a) { const faltam = Object.keys(BOLHAS).filter((id) => !tem.includes(id));
-        return publicar("ic:casa", `🫧 <b>${esc(N)}</b>, suas bolhas: <b>Equipe</b> (Sol/Lua)${tem.filter((id) => BOLHAS[id]).map((id) => ", <b>" + BOLHAS[id].n + "</b> " + BOLHAS[id].ic).join("")}. Usando: <b>${bolhaDe(L) && BOLHAS[bolhaDe(L)] ? BOLHAS[bolhaDe(L)].n : "Equipe"}</b> · troque com <b>!bolha ${tem[0] || "rancho"}</b> ou <b>!bolha equipe</b>` + (faltam.length ? ` · faltam: ${faltam.map((id) => BOLHAS[id].n + " (" + BOLHAS[id].como + (id === "neon" ? `: ${shinyTotal(L)}/50` : id === "raid" ? `: ${rancho(L).rd || 0}/10` : "") + ")").join(", ")}` : ""), L); }
-      const id = /^(equipe|time|sol|lua|normal|nenhuma|padrao)$/.test(a) ? "" : Object.keys(BOLHAS).find((k) => a.startsWith(k.slice(0, 4)) || limpa(BOLHAS[k].n).startsWith(a));
+      if (!a) { const faltam = Object.keys(BOLHAS).filter((id) => !tem.includes(id) && !id.startsWith("tp-"));
+        return publicar("ic:casa", `🫧 <b>${esc(N)}</b>, suas bolhas: <b>Equipe</b> (Sol/Lua)${tem.filter((id) => BOLHAS[id]).map((id) => ", <b>" + BOLHAS[id].n + "</b> " + BOLHAS[id].ic).join("")}. Usando: <b>${bolhaDe(L) && BOLHAS[bolhaDe(L)] ? BOLHAS[bolhaDe(L)].n : "Equipe"}</b> · troque com <b>!bolha ${tem[0] || "rancho"}</b> ou <b>!bolha equipe</b>` + ` · tipos: <b>!bolha fogo</b>, <b>!bolha agua</b>, <b>!bolha planta</b>… (todos os 18, já vem com a borda)` + (faltam.length ? ` · faltam: ${faltam.map((id) => BOLHAS[id].n + " (" + BOLHAS[id].como + (id === "neon" ? `: ${shinyTotal(L)}/50` : id === "raid" ? `: ${rancho(L).rd || 0}/10` : "") + ")").join(", ")}` : ""), L); }
+      // !bolha fogo / !bolha agua...: bolhas de TIPO são livres: libera, já usa e equipa a borda do tipo no parceiro atual
+      { const TP = { normal: "tp-normal", lutador: "tp-lutador", lutadora: "tp-lutador", luta: "tp-lutador", fighting: "tp-lutador", voador: "tp-voador", voadora: "tp-voador", voo: "tp-voador", flying: "tp-voador", veneno: "tp-veneno", venenoso: "tp-veneno", poison: "tp-veneno", terra: "tp-terra", chao: "tp-terra", ground: "tp-terra", pedra: "tp-pedra", rocha: "tp-pedra", rock: "tp-pedra", inseto: "tp-inseto", bug: "tp-inseto", fantasma: "tp-fantasma", assombracao: "tp-fantasma", metal: "tp-metal", aco: "tp-metal", steel: "tp-metal", fogo: "tp-fogo", fire: "tp-fogo", chama: "tp-fogo", agua: "tp-agua", water: "tp-agua", planta: "tp-planta", grama: "tp-planta", grass: "tp-planta", eletrico: "tp-eletrico", eletrica: "tp-eletrico", electric: "tp-eletrico", eletric: "tp-eletrico", psiquico: "tp-psiquico", psiquica: "tp-psiquico", psychic: "tp-psiquico", gelo: "tp-gelo", ice: "tp-gelo", dragao: "tp-dragao", dragon: "tp-dragao", sombrio: "tp-sombrio", sombria: "tp-sombrio", noturno: "tp-sombrio", dark: "tp-sombrio", fada: "tp-fada", fairy: "tp-fada" }[a.replace(/ /g, "")];
+        if (TP) { const todos = ler("usum_bolhas", {}), b = todos[L] || (todos[L] = { tem: [] });
+          if (!(b.tem || []).includes(TP)) b.tem = (b.tem || []).concat(TP); b.usa = TP; gravar("usum_bolhas", todos);
+          const pc = ler("usum_parceiros", {})[L];
+          if (pc && pc.num) { const pf = ler("usum_perfil", {}), e = pf[L] = pf[L] || {}; e.bordas = e.bordas || {}; e.bordas[pc.num] = TP; gravar("usum_perfil", pf); }
+          return publicar("ic:casa", `${BOLHAS[TP].ic} <b>${esc(N)}</b> agora usa a bolha e a borda <b>${BOLHAS[TP].n}</b>!`, L); } }
+      const id = /^(equipe|time|sol|lua|nenhuma|padrao)$/.test(a) ? "" : Object.keys(BOLHAS).find((k) => a.startsWith(k.slice(0, 4)) || limpa(BOLHAS[k].n).startsWith(a));
       if (id === undefined) return publicar("ic:casa", `<b>${esc(N)}</b>, não conheço essa bolha. Use <b>!bolha ${Object.keys(BOLHAS).join("</b>, <b>!bolha ")}</b> ou <b>!bolha equipe</b>`, L);
       if (id && !tem.includes(id)) return publicar("ic:casa", `<b>${esc(N)}</b>, você ainda não tem a bolha ${BOLHAS[id].n}: ${BOLHAS[id].como}`, L);
       const todos = ler("usum_bolhas", {}); todos[L] = Object.assign({ tem: [] }, todos[L], { usa: id }); gravar("usum_bolhas", todos);
@@ -1149,7 +1217,7 @@
     }
   }
   if (USUM.aoMensagem && !site && S() && S().carregarGolpes) S().carregarGolpes();   // lista de golpes que cada Pokémon aprende
-  if (USUM.aoMensagem && !site) setInterval(() => { if (!lider) return; try { treinadores().forEach((l) => { fixarTrabalhadores(l); checarBolhas(l); try { S().consertarTimes(l); } catch (e) {} }); rodadaOvos(); rodadaAmizade(); rodadaPedreira(); rodadaHorta(); rodadaApiario(); rodadaDojo(); if (S().garantirGolpes) treinadores().forEach((l) => S().garantirGolpes(l)); } catch (e) { console.error("[rancho]", e); } }, 60e3);
+  if (USUM.aoMensagem && !site) setInterval(() => { if (!lider) return; try { treinadores().forEach((l) => { if (!RANCHO_NO_JOGO) fixarTrabalhadores(l); checarBolhas(l); try { S().consertarTimes(l); } catch (e) {} }); if (!RANCHO_NO_JOGO) { rodadaOvos(); rodadaAmizade(); rodadaPedreira(); rodadaHorta(); rodadaApiario(); rodadaDojo(); } if (S().garantirGolpes) treinadores().forEach((l) => S().garantirGolpes(l)); } catch (e) { console.error("[rancho]", e); } }, 60e3);
   // roda numa tela só: a líder na hora; se a líder estiver com o chat caído, outra tela assume depois de ~1,5 s
   function umaVezR(m, fn) {
     const k = (m.id || m.login + ":" + m.texto) + "", ler_ = () => ler("usum_rancho_feitos", []);
@@ -1181,6 +1249,12 @@
     if (/^!(hiper\s*mel|hiper|hypermel|hyper\s*mel|usar\s+(o\s+)?(hiper\s*mel|hipermel)|mel\s+hiper)\b/.test(lw2)) m = Object.assign({}, m, { texto: "!hipermel" });
     else if (/^!(usar\s+(o\s+)?mel|honey)\b/.test(lw2)) m = Object.assign({}, m, { texto: "!mel" });
     if (!CMD.test(String(m.texto).trim().toLowerCase())) return;
+    if (RANCHO_NO_JOGO && RANCHO_FORA.test(String(m.texto).trim().toLowerCase())) {
+      if (!lider) return;   // só uma tela responde (senão sai repetido, uma vez por tela do OBS)
+      const ag = Date.now(); if (ag - (avisoJogo[m.login] || 0) < 10 * 60e3) return; avisoJogo[m.login] = ag;
+      const j = USUM.pokedexUrl ? USUM.pokedexUrl.replace(/^https?:\/\//, "").replace(/\/?$/, "/") + "jogo/" : "";
+      return publicarEv({ tipo: "rancho", img: "ic:casa", login: m.login, html: `🏡 <b>${esc(m.nome)}</b>, o rancho agora fica dentro do <b>Camaleão Online</b> (horta, forja, Day Care, pesca e itens)${j ? `: <b>${esc(j)}</b>` : ""}` });
+    }
     try { comando(m); } catch (e) { console.error("[rancho]", e); }
     // manda para o site logo (em vez de esperar o minuto)
     clearTimeout(trata._pub); trata._pub = setTimeout(() => { try { USUM.backup && USUM.backup.enviarPublico && USUM.backup.enviarPublico(); } catch (e) {} }, 2500);
