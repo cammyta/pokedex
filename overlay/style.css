@@ -2038,13 +2038,33 @@ img.ovo { image-rendering: pixelated; object-fit: contain; transform-origin: 50%
 
 /* Solgaleo e Lunala: a arte da caixa do Ultra Sun / Ultra Moon no lado direito do cartão, nas cores da caixa,
    linhas de velocidade correndo por cima e brilhos subindo */
-.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal) .marca { display: none; }
-.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal) .corpo { padding-right: 150px; }
-.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal).com-fita .corpo { padding-right: 190px; }
-.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal)::before { right: 0; left: 0; top: 0; width: auto; height: auto; margin: 0; inset: 0; border-radius: inherit; opacity: .5;
+.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal, .bolha-necrozma) .marca { display: none; }
+.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal, .bolha-necrozma) .corpo { padding-right: 150px; }
+.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal, .bolha-necrozma).com-fita .corpo { padding-right: 190px; }
+.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal, .bolha-necrozma)::before { right: 0; left: 0; top: 0; width: auto; height: auto; margin: 0; inset: 0; border-radius: inherit; opacity: .5;
   -webkit-mask: linear-gradient(90deg, transparent 30%, #000 70%); mask: linear-gradient(90deg, transparent 30%, #000 70%); }
-.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal):nth-last-child(-n+3)::before { animation: nz-linhas 1.6s linear infinite; }
+.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal, .bolha-necrozma):nth-last-child(-n+3)::before { animation: nz-linhas 1.6s linear infinite; }
 @keyframes nz-linhas { from { background-position: 0 0; } to { background-position: -220px 40px; } }
+
+/* Necrozma (normal): a arte da carta Necrozma V em preto e branco (só o prisma dos olhos colorido), linhas de luz brancas correndo */
+.chat .msg.msg.bolha-necrozma {
+  background:
+    linear-gradient(90deg, rgba(18,18,22,.94) 0, rgba(22,22,26,.88) calc(100% - 400px), rgba(26,26,30,.5) calc(100% - 320px), rgba(26,26,30,0) calc(100% - 220px)),
+    url(../assets/temas/nz-normal.webp) right -10px center/340px auto no-repeat,
+    linear-gradient(90deg, #121216, #2a2a30 60%, #6a6a72);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4.5px #101012, 0 6px 18px rgba(0,0,0,.6), 0 0 20px rgba(255,255,255,.35); }
+.chat .msg.msg.bolha-necrozma.com-fita { background-position: 0 0, right 0 center, 0 0; }
+.chat .msg.msg.bolha-necrozma::before { background: repeating-linear-gradient(-18deg, transparent 0 22px, rgba(255,255,255,.55) 23px 24px, transparent 25px 47px, rgba(190,190,200,.45) 48px 49px, transparent 50px 70px) 0 0/220px 220px; }
+.chat .msg.msg.bolha-necrozma::after {
+  background:
+    linear-gradient(115deg, transparent 32%, rgba(255,255,255,.2) 46%, transparent 58%) 0 0/100% 100%,
+    radial-gradient(circle, #fff 0 1px, transparent 2.2px) 8px 6px/34px 26px,
+    radial-gradient(circle, #c8c8d0 0 1.2px, transparent 2.6px) 20px 14px/46px 34px,
+    radial-gradient(circle, transparent 0, transparent 1px) 0 0/10px 10px;
+  filter: drop-shadow(0 0 3px rgba(255,255,255,.9)); }
+.chat .msg.msg.bolha-necrozma .av { box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 4px #d8d8de, 0 0 0 6px #0a0a0c, 0 0 14px rgba(255,255,255,.6); }
+.chat .msg.msg.bolha-necrozma .nome { color: #ffffff; text-shadow: 0 0 1px #000, 0 2px 0 #000, 0 0 8px rgba(255,255,255,.55); }
+.chat .msg.msg.bolha-necrozma .texto { text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.7); }
 
 /* Solgaleo: preto com o vermelho e o laranja da caixa do Ultra Sun */
 .chat .msg.msg.bolha-solgaleo {
