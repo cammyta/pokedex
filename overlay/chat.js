@@ -566,7 +566,7 @@ function imgPikachuPichado(p, emo) {
           return; } }
       // Bolhas lendárias (Ultra Necrozma, Solgaleo, Lunala, Xerneas, Yveltal): SÓ o Camaleão e o Quarty dão.
       // !solgaleo → todo mundo que falou no chat na última hora ganha (e quem falar nas próximas 3 horas também) · !solgaleo nome → só essa pessoa
-      { const ID = { "!ultranecrozma": "ultranecrozma", "!necrozma": "ultranecrozma", "!solgaleo": "solgaleo", "!duskmane": "solgaleo", "!lunala": "lunala", "!dawnwings": "lunala", "!xerneas": "xerneas", "!pokemonx": "xerneas", "!yveltal": "yveltal", "!pokemony": "yveltal" }[cmd];
+      { const ID = { "!ultranecrozma": "ultranecrozma", "!necrozma": "necrozma", "!solgaleo": "solgaleo", "!duskmane": "solgaleo", "!lunala": "lunala", "!dawnwings": "lunala", "!xerneas": "xerneas", "!pokemonx": "xerneas", "!yveltal": "yveltal", "!pokemony": "yveltal" }[cmd];
         if (ID) { if (!(m.dono || m.ajudante)) return;
           const R = USUM.rancho; if (!R || !R.darBolha) return;
           const NM = R.BOLHAS[ID].ic + " " + R.BOLHAS[ID].n, BORDA = ["xerneas", "yveltal"].includes(ID) ? "X e Y" : "Necrozma";
