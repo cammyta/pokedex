@@ -1981,3 +1981,193 @@ img.ovo { image-rendering: pixelated; object-fit: contain; transform-origin: 50%
 .chat .msg.msg.bolha-mario .av { box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 4px #e3001b, 0 0 0 6px #1b4fc4, 0 0 14px rgba(255,216,74,.6); }
 .chat .msg.msg.bolha-mario .nome { color: #ffe36a; text-shadow: 0 2px 0 #6b0010, 0 0 8px rgba(255,216,74,.6); }
 .chat .msg.msg.bolha-mario .texto { color: #fff; text-shadow: 0 1px 2px rgba(70,0,6,.9), 0 0 6px rgba(70,0,6,.45); }
+
+/* ---------- Bolhas Necrozma (!ultranecrozma, !solgaleo, !lunala): o Necrozma (PNG do Marcos) dentro do cartão,
+   raios de luz girando atrás dele, brilhos subindo e um reflexo de prisma passando. As três usam a mesma borda Necrozma ---------- */
+.chat .msg.msg.bolha-ultranecrozma, .chat .msg.msg.bolha-solgaleo, .chat .msg.msg.bolha-lunala { position: relative; overflow: hidden; border-color: transparent; }
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala) .corpo { position: relative; z-index: 3; padding-right: 96px; }
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala).com-fita .corpo { padding-right: 150px; }
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala) .av-caixa { position: relative; z-index: 3; }
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala) .marca { top: auto; bottom: -6px; margin: 0; height: calc(100% + 6px); max-height: 128px; width: auto;
+  opacity: 1; z-index: 2; border-radius: 0; transform: none; -webkit-mask: none; mask: none; box-shadow: none; transform-origin: 70% 100%; }
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala) .marca::after { content: ""; display: block; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.9) 47%, rgba(255,240,170,.5) 51%, rgba(150,230,255,.5) 55%, transparent 64%) 0 0/300% 100% no-repeat; mix-blend-mode: screen; }
+/* raios de luz girando atrás do Pokémon */
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala)::before { content: ""; position: absolute; right: -60px; top: 50%; width: 230px; height: 230px; margin-top: -115px;
+  pointer-events: none; z-index: 1; border-radius: 50%; mix-blend-mode: screen; opacity: .6;
+  -webkit-mask: radial-gradient(circle, #000 12%, rgba(0,0,0,.55) 40%, transparent 70%); mask: radial-gradient(circle, #000 12%, rgba(0,0,0,.55) 40%, transparent 70%); }
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala).com-fita::before { right: 0; }
+/* brilhos subindo + cristais */
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; mix-blend-mode: screen; opacity: .8; }
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala):nth-last-child(-n+3)::before { animation: nz-raios 9s linear infinite; }
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala):nth-last-child(-n+3)::after { animation: nz-brilhos 3.2s linear infinite; }
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala):nth-last-child(-n+3) .marca { animation: ani-ash-entra .7s cubic-bezier(.2,1.4,.4,1) both, nz-flutua 4s ease-in-out .7s infinite; }
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala):nth-last-child(-n+3) .marca::after { animation: ani-ash-brilho 4.4s ease-in-out 1.2s infinite; }
+@keyframes nz-raios { to { transform: rotate(360deg); } }
+@keyframes nz-flutua { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
+@keyframes nz-brilhos { 0% { background-position: 0 0, 8px 6px, 20px 14px, 0 0; } 100% { background-position: 0 0, 8px -30px, 20px -26px, 0 0; } }
+.chat .msg.msg:is(.bolha-ultranecrozma, .bolha-solgaleo, .bolha-lunala) .texto { color: #fff; }
+
+/* Ultra Necrozma: amarelo brilhante, com a cabeça dele no meio da explosão de luz da arte das caixas (em dourado, bordas esfumadas) */
+.chat .msg.msg.bolha-ultranecrozma .marca { display: none; }
+.chat .msg.msg.bolha-ultranecrozma .corpo { padding-right: 150px; }
+.chat .msg.msg.bolha-ultranecrozma.com-fita .corpo { padding-right: 196px; }
+.chat .msg.msg.bolha-ultranecrozma {
+  background:
+    linear-gradient(90deg, rgba(110,60,0,.84) 0, rgba(130,74,0,.66) calc(100% - 400px), rgba(170,104,0,.2) calc(100% - 300px), rgba(255,200,40,0) calc(100% - 230px)),
+    url(../assets/temas/nz-ultra-cabeca.webp) right -40px center/330px auto no-repeat,
+    radial-gradient(130% 170% at 82% 50%, #fff4b0 0, #ffd23a 26%, #f6b000 52%, #d07c00 78%, #8a4a00 100%);
+  box-shadow: 0 0 0 2px #fffbe0, 0 0 0 4.5px #ffc400, 0 6px 18px rgba(70,40,0,.5), 0 0 26px rgba(255,214,40,.75), 0 0 44px rgba(255,240,150,.45); }
+.chat .msg.msg.bolha-ultranecrozma.com-fita { background-position: 0 0, right 10px center, 0 0; }
+.chat .msg.msg.bolha-ultranecrozma::before { right: 0; left: 0; top: 0; width: auto; height: auto; margin: 0; inset: 0; border-radius: inherit; opacity: .5;
+  -webkit-mask: linear-gradient(90deg, transparent 30%, #000 70%); mask: linear-gradient(90deg, transparent 30%, #000 70%);
+  background: repeating-linear-gradient(-14deg, transparent 0 22px, rgba(255,255,255,.7) 23px 24px, transparent 25px 47px, rgba(255,230,120,.6) 48px 49px, transparent 50px 70px) 0 0/220px 220px; }
+.chat .msg.msg.bolha-ultranecrozma:nth-last-child(-n+3)::before { animation: nz-linhas 1.6s linear infinite; }
+.chat .msg.msg.bolha-ultranecrozma::after {
+  background:
+    radial-gradient(circle, transparent 0, transparent 1px) 0 0/10px 10px,
+    radial-gradient(circle, #fff 0 1px, transparent 2.2px) 8px 6px/34px 26px,
+    radial-gradient(circle, #fff6b0 0 1.2px, transparent 2.6px) 20px 14px/46px 34px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cpath d='M18 10l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' fill='%23fff'/%3E%3Cpath d='M88 52l1.4 4 4 1.4-4 1.4-1.4 4-1.4-4-4-1.4 4-1.4z' fill='%23fff5b0'/%3E%3C/svg%3E") 0 0/120px 80px;
+  filter: drop-shadow(0 0 3px rgba(255,236,120,.95)); }
+.chat .msg.msg.bolha-ultranecrozma:nth-last-child(-n+3)::after { animation: nz-brilhos 3.2s linear infinite, nz-pulsa 2.4s ease-in-out infinite; }
+@keyframes nz-pulsa { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+.chat .msg.msg.bolha-ultranecrozma .av { box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 4px #ffd21a, 0 0 0 6px #6a3a00, 0 0 18px rgba(255,222,60,.95); }
+.chat .msg.msg.bolha-ultranecrozma .nome { color: #fff7b8; text-shadow: 0 0 1px #4a2600, 0 2px 0 #4a2600, 0 0 8px rgba(255,200,30,.95); }
+.chat .msg.msg.bolha-ultranecrozma .texto { text-shadow: 0 1px 2px rgba(60,30,0,.95), 0 0 6px rgba(60,30,0,.7); }
+
+/* Solgaleo e Lunala: a arte da caixa do Ultra Sun / Ultra Moon no lado direito do cartão, nas cores da caixa,
+   linhas de velocidade correndo por cima e brilhos subindo */
+.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal) .marca { display: none; }
+.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal) .corpo { padding-right: 150px; }
+.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal).com-fita .corpo { padding-right: 190px; }
+.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal)::before { right: 0; left: 0; top: 0; width: auto; height: auto; margin: 0; inset: 0; border-radius: inherit; opacity: .5;
+  -webkit-mask: linear-gradient(90deg, transparent 30%, #000 70%); mask: linear-gradient(90deg, transparent 30%, #000 70%); }
+.chat .msg.msg:is(.bolha-solgaleo, .bolha-lunala, .bolha-xerneas, .bolha-yveltal):nth-last-child(-n+3)::before { animation: nz-linhas 1.6s linear infinite; }
+@keyframes nz-linhas { from { background-position: 0 0; } to { background-position: -220px 40px; } }
+
+/* Solgaleo: preto com o vermelho e o laranja da caixa do Ultra Sun */
+.chat .msg.msg.bolha-solgaleo {
+  background:
+    linear-gradient(90deg, #140604 0, #140604 calc(100% - 440px), rgba(20,6,4,.72) calc(100% - 380px), rgba(20,6,4,.25) calc(100% - 310px), rgba(20,6,4,0) calc(100% - 250px)),
+    url(../assets/temas/nz-box-sol.webp) right -20px center/360px auto no-repeat,
+    linear-gradient(160deg, #3a0a06, #140604 60%);
+  box-shadow: 0 0 0 2px #ffd36a, 0 0 0 4.5px #d0200e, 0 6px 18px rgba(20,4,0,.6), 0 0 22px rgba(255,90,30,.6); }
+.chat .msg.msg.bolha-solgaleo.com-fita { background-position: 0 0, right 40px center, 0 0; }
+.chat .msg.msg.bolha-solgaleo::before { background: repeating-linear-gradient(-18deg, transparent 0 22px, rgba(255,120,40,.55) 23px 24px, transparent 25px 47px, rgba(255,230,160,.5) 48px 49px, transparent 50px 70px) 0 0/220px 220px; }
+.chat .msg.msg.bolha-solgaleo::after {
+  background:
+    linear-gradient(115deg, transparent 32%, rgba(255,200,120,.22) 46%, transparent 58%) 0 0/100% 100%,
+    radial-gradient(circle, #ffe9b0 0 1px, transparent 2.2px) 8px 6px/34px 26px,
+    radial-gradient(circle, #ff9a3a 0 1.2px, transparent 2.6px) 20px 14px/44px 32px,
+    radial-gradient(circle, transparent 0, transparent 1px) 0 0/10px 10px;
+  filter: drop-shadow(0 0 3px rgba(255,140,50,.95)); }
+.chat .msg.msg.bolha-solgaleo .av { box-shadow: inset 0 0 0 2.5px #fff3cf, 0 0 0 4px #ffb02e, 0 0 0 6px #b5160a, 0 0 16px rgba(255,100,30,.85); }
+.chat .msg.msg.bolha-solgaleo .nome { color: #ffcf5a; text-shadow: 0 0 1px #000, 0 2px 0 #2a0402, 0 0 8px rgba(255,80,20,.9); }
+.chat .msg.msg.bolha-solgaleo .texto { text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.7); }
+
+/* Lunala: preto com o azul e o violeta da caixa do Ultra Moon */
+.chat .msg.msg.bolha-lunala {
+  background:
+    linear-gradient(90deg, #060816 0, #060816 calc(100% - 440px), rgba(6,8,22,.72) calc(100% - 380px), rgba(6,8,22,.25) calc(100% - 310px), rgba(6,8,22,0) calc(100% - 250px)),
+    url(../assets/temas/nz-box-lua.webp) right -30px center/360px auto no-repeat,
+    linear-gradient(160deg, #1a1650, #060816 60%);
+  box-shadow: 0 0 0 2px #cdeeff, 0 0 0 4.5px #2f5fd8, 0 6px 18px rgba(2,4,20,.6), 0 0 22px rgba(90,150,255,.6); }
+.chat .msg.msg.bolha-lunala.com-fita { background-position: 0 0, right 30px center, 0 0; }
+.chat .msg.msg.bolha-lunala::before { background: repeating-linear-gradient(18deg, transparent 0 22px, rgba(90,170,255,.55) 23px 24px, transparent 25px 47px, rgba(150,120,255,.45) 48px 49px, transparent 50px 70px) 0 0/220px 220px; }
+.chat .msg.msg.bolha-lunala::after {
+  background:
+    linear-gradient(115deg, transparent 32%, rgba(190,225,255,.22) 46%, transparent 58%) 0 0/100% 100%,
+    radial-gradient(circle, #fff 0 1px, transparent 2.2px) 8px 6px/32px 24px,
+    radial-gradient(circle, #9fd4ff 0 1.2px, transparent 2.6px) 20px 14px/46px 34px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cpath d='M30 12l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z' fill='%23fff'/%3E%3Cpath d='M92 54l1.2 3.4 3.4 1.2-3.4 1.2-1.2 3.4-1.2-3.4-3.4-1.2 3.4-1.2z' fill='%23cdeeff'/%3E%3C/svg%3E") 0 0/120px 80px;
+  filter: drop-shadow(0 0 3px rgba(140,200,255,.95)); }
+.chat .msg.msg.bolha-lunala .av { box-shadow: inset 0 0 0 2.5px #f0faff, 0 0 0 4px #8fd2ff, 0 0 0 6px #2a3fb0, 0 0 16px rgba(110,170,255,.85); }
+.chat .msg.msg.bolha-lunala .nome { color: #a9dcff; text-shadow: 0 0 1px #000, 0 2px 0 #050a1c, 0 0 8px rgba(90,150,255,.95); }
+.chat .msg.msg.bolha-lunala .texto { text-shadow: 0 1px 2px rgba(0,4,16,.95), 0 0 6px rgba(0,4,16,.7); }
+
+/* borda Necrozma (vem com as três bolhas): anel de cristal negro com luz de prisma girando, prisma brilhando no canto
+   e três fragmentos de cristal em órbita */
+.msg .av-caixa.borda-necrozma::before { padding: 4.5px; background: var(--reflexo) 0 0/300% 100%,
+  conic-gradient(from var(--ang, 0deg), #0b0b10, #ffe14a 8%, #0b0b10 16%, #1c1c26 30%, #fff 34%, #6fe0ff 37%, #ff7ad0 40%, #ffd84a 43%, #0b0b10 48%, #23232e 62%, #ffe14a 70%, #0b0b10 78%, #1c1c26 92%, #0b0b10);
+  animation: girar 4s linear infinite; }
+.msg .av-caixa.borda-necrozma::after { box-shadow: 0 0 0 1.5px rgba(255,255,255,.8), 0 0 14px rgba(255,220,70,.85), 0 0 26px rgba(140,220,255,.45); animation: nz-aura 3s ease-in-out infinite; }
+@keyframes nz-aura { 0%, 100% { box-shadow: 0 0 0 1.5px rgba(255,255,255,.8), 0 0 14px rgba(255,220,70,.85), 0 0 26px rgba(140,220,255,.45); }
+  50% { box-shadow: 0 0 0 1.5px #fff, 0 0 20px rgba(255,236,120,1), 0 0 34px rgba(255,140,220,.45); } }
+.msg .av-caixa.borda-necrozma .nz-prisma { position: absolute; left: -9px; top: -9px; width: 26px; height: 28px; z-index: 7; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 28'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff7b0'/%3E%3Cstop offset='.35' stop-color='%23ffd21a'/%3E%3Cstop offset='.6' stop-color='%2370e0ff'/%3E%3Cstop offset='1' stop-color='%23ff7ad0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M13 1 L24 8 L24 20 L13 27 L2 20 L2 8Z' fill='%230b0b10' stroke='%23fff' stroke-width='1.4'/%3E%3Cpath d='M13 5 L20 10 L20 18 L13 23 L6 18 L6 10Z' fill='url(%23a)'/%3E%3Cpath d='M13 5 L13 23 M6 10 L20 18 M20 10 L6 18' stroke='%23fff' stroke-opacity='.55' stroke-width='.8'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter: drop-shadow(0 0 5px rgba(255,220,70,.95)); }
+.msg:nth-last-child(-n+3) .av-caixa.borda-necrozma .nz-prisma { animation: nz-pisca 2.4s ease-in-out infinite; }
+@keyframes nz-pisca { 0%, 100% { filter: drop-shadow(0 0 4px rgba(255,220,70,.9)); } 50% { filter: drop-shadow(0 0 9px #fff) drop-shadow(0 0 12px rgba(120,220,255,.9)); } }
+.msg .av-caixa.borda-necrozma .nz-orbita { position: absolute; left: 50%; top: 50%; width: calc(var(--av-lado, 84px) + 22px); height: calc(var(--av-lado, 84px) + 22px);
+  margin: calc((var(--av-lado, 84px) + 22px) / -2) 0 0 calc((var(--av-lado, 84px) + 22px) / -2); z-index: 5; pointer-events: none; will-change: transform; animation: mv-gira 8s linear infinite; }
+.msg:not(:nth-last-child(-n+3)) .av-caixa.borda-necrozma .nz-orbita { animation: none; }
+.msg .av-caixa.borda-necrozma .nz-orbita i { position: absolute; width: 8px; height: 12px; clip-path: polygon(50% 0, 100% 38%, 50% 100%, 0 38%);
+  background: linear-gradient(160deg, #fff 0 18%, #1a1a24 30%, #050508 70%, #ffe14a 100%); filter: drop-shadow(0 0 3px #fff); }
+.msg .av-caixa.borda-necrozma .nz-orbita i:nth-child(1) { left: 50%; top: -4px; }
+.msg .av-caixa.borda-necrozma .nz-orbita i:nth-child(2) { right: 2%; bottom: 14%; transform: rotate(120deg); }
+.msg .av-caixa.borda-necrozma .nz-orbita i:nth-child(3) { left: 2%; bottom: 14%; width: 6px; height: 6px; clip-path: none; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #ffe14a, 0 0 12px #6fe0ff; }
+
+/* ---------- Bolhas Pokémon X e Y (!xerneas, !yveltal): a arte da caixa de cada jogo no lado direito do cartão, nas cores da caixa,
+   linhas de luz correndo e brilhos subindo. As duas usam a mesma borda X e Y ---------- */
+/* Xerneas: o azul-petróleo e a luz clara da floresta da caixa do Pokémon X */
+.chat .msg.msg.bolha-xerneas {
+  background:
+    linear-gradient(90deg, rgba(4,36,48,.92) 0, rgba(6,48,64,.8) calc(100% - 420px), rgba(8,60,80,.3) calc(100% - 330px), rgba(8,60,80,0) calc(100% - 260px)),
+    url(../assets/temas/xy-box-x.webp) right -10px top 22%/310px auto no-repeat,
+    linear-gradient(160deg, #0c5a6e, #04222e 65%);
+  box-shadow: 0 0 0 2px #d8fbff, 0 0 0 4.5px #1f78c8, 0 6px 18px rgba(0,20,30,.55), 0 0 22px rgba(90,220,230,.55); }
+.chat .msg.msg.bolha-xerneas::before { background: repeating-linear-gradient(-18deg, transparent 0 22px, rgba(170,250,255,.55) 23px 24px, transparent 25px 47px, rgba(255,200,240,.45) 48px 49px, transparent 50px 70px) 0 0/220px 220px; }
+.chat .msg.msg.bolha-xerneas::after {
+  background:
+    linear-gradient(115deg, transparent 32%, rgba(200,255,250,.22) 46%, transparent 58%) 0 0/100% 100%,
+    radial-gradient(circle, #fff 0 1px, transparent 2.2px) 8px 6px/32px 24px,
+    radial-gradient(circle, #a8ffd8 0 1.2px, transparent 2.6px) 20px 14px/46px 34px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cpath d='M30 12l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z' fill='%23ffd6f2'/%3E%3Cpath d='M92 54l1.2 3.4 3.4 1.2-3.4 1.2-1.2 3.4-1.2-3.4-3.4-1.2 3.4-1.2z' fill='%23fff6a8'/%3E%3C/svg%3E") 0 0/120px 80px;
+  filter: drop-shadow(0 0 3px rgba(150,250,240,.95)); }
+.chat .msg.msg.bolha-xerneas .av { box-shadow: inset 0 0 0 2.5px #f0ffff, 0 0 0 4px #7ae8ff, 0 0 0 6px #1f4fb0, 0 0 16px rgba(110,230,240,.85); }
+.chat .msg.msg.bolha-xerneas .nome { color: #9ff6ff; text-shadow: 0 0 1px #000, 0 2px 0 #022030, 0 0 8px rgba(60,200,230,.95); }
+.chat .msg.msg.bolha-xerneas .texto { text-shadow: 0 1px 2px rgba(0,16,22,.95), 0 0 6px rgba(0,16,22,.7); }
+/* Yveltal: o azul-marinho escuro e o vermelho da caixa do Pokémon Y */
+.chat .msg.msg.bolha-yveltal {
+  background:
+    linear-gradient(90deg, rgba(10,10,24,.94) 0, rgba(14,14,32,.82) calc(100% - 420px), rgba(20,18,40,.3) calc(100% - 330px), rgba(20,18,40,0) calc(100% - 260px)),
+    url(../assets/temas/xy-box-y.webp) right -10px top 30%/310px auto no-repeat,
+    linear-gradient(160deg, #3a0c16, #0a0a18 65%);
+  box-shadow: 0 0 0 2px #ffb0b0, 0 0 0 4.5px #c81428, 0 6px 18px rgba(14,0,4,.6), 0 0 22px rgba(255,50,70,.55); }
+.chat .msg.msg.bolha-yveltal::before { background: repeating-linear-gradient(18deg, transparent 0 22px, rgba(255,70,80,.55) 23px 24px, transparent 25px 47px, rgba(255,190,190,.4) 48px 49px, transparent 50px 70px) 0 0/220px 220px; }
+.chat .msg.msg.bolha-yveltal::after {
+  background:
+    linear-gradient(115deg, transparent 32%, rgba(255,160,160,.2) 46%, transparent 58%) 0 0/100% 100%,
+    radial-gradient(circle, #ffd0d0 0 1px, transparent 2.2px) 8px 6px/34px 26px,
+    radial-gradient(circle, #ff4a5a 0 1.2px, transparent 2.6px) 20px 14px/44px 32px,
+    radial-gradient(circle, transparent 0, transparent 1px) 0 0/10px 10px;
+  filter: drop-shadow(0 0 3px rgba(255,60,80,.95)); }
+.chat .msg.msg.bolha-yveltal .av { box-shadow: inset 0 0 0 2.5px #ffe8e8, 0 0 0 4px #ff3a4a, 0 0 0 6px #12121e, 0 0 16px rgba(255,50,70,.85); }
+.chat .msg.msg.bolha-yveltal .nome { color: #ff8a92; text-shadow: 0 0 1px #000, 0 2px 0 #1a0206, 0 0 8px rgba(255,40,60,.9); }
+.chat .msg.msg.bolha-yveltal .texto { text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.7); }
+
+/* borda X e Y (vem com as bolhas Xerneas e Yveltal): a Mega Stone no canto, anel com as cores dela (rosa, violeta, ciano, verde e amarelo) girando
+   e uma folha (Xerneas), uma pena (Yveltal) e um brilho em órbita */
+.msg .av-caixa.borda-xy::before { padding: 4.5px; background: var(--reflexo) 0 0/300% 100%,
+  conic-gradient(from var(--ang, 0deg), #ff4af0, #8a6af0 14%, #3cf6ff 30%, #52ff3c 48%, #e8ff3c 64%, #ffff10 74%, #52ff3c 84%, #3cf6ff 92%, #ff4af0);
+  animation: girar 4s linear infinite; }
+.msg .av-caixa.borda-xy::after { box-shadow: 0 0 0 1.5px rgba(20,20,26,.9), 0 0 12px rgba(80,255,120,.6), 0 0 22px rgba(255,80,240,.45); animation: xy-aura 3.2s ease-in-out infinite; }
+@keyframes xy-aura { 0%, 100% { box-shadow: 0 0 0 1.5px rgba(20,20,26,.9), 0 0 12px rgba(80,255,120,.6), 0 0 22px rgba(255,80,240,.45); }
+  50% { box-shadow: 0 0 0 1.5px rgba(20,20,26,.9), 0 0 16px rgba(60,240,255,.8), 0 0 28px rgba(230,255,60,.5); } }
+/* símbolo da Mega Evolução holográfico: o brilho de arco-íris corre por dentro do símbolo, com contorno escuro e brilho branco */
+.msg .av-caixa.borda-xy .xy-selo { position: absolute; left: -7px; top: -6px; width: 23px; height: 30px; z-index: 7; pointer-events: none;
+  filter: drop-shadow(1.2px 0 0 #141420) drop-shadow(-1.2px 0 0 #141420) drop-shadow(0 1.2px 0 #141420) drop-shadow(0 -1.2px 0 #141420) drop-shadow(0 0 5px rgba(255,255,255,.75)); }
+.msg .av-caixa.borda-xy .xy-selo::before { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.95) 45%, transparent 58%) 0 0/300% 100% no-repeat,
+    linear-gradient(160deg, #ff4af0, #8a6af0, #3cf6ff, #52ff3c, #e8ff3c, #ffff10, #52ff3c, #3cf6ff, #ff4af0) 0 0/100% 300%;
+  -webkit-mask: url(../assets/temas/mega-simbolo.png) center/contain no-repeat; mask: url(../assets/temas/mega-simbolo.png) center/contain no-repeat; }
+.msg:nth-last-child(-n+3) .av-caixa.borda-xy .xy-selo::before { animation: xy-holo 3s linear infinite; }
+@keyframes xy-holo { 0% { background-position: 100% 0, 0 0; } 60%, 100% { background-position: -50% 0, 0 100%; } }
+.msg .av-caixa.borda-xy .xy-orbita { position: absolute; left: 50%; top: 50%; width: calc(var(--av-lado, 84px) + 22px); height: calc(var(--av-lado, 84px) + 22px);
+  margin: calc((var(--av-lado, 84px) + 22px) / -2) 0 0 calc((var(--av-lado, 84px) + 22px) / -2); z-index: 5; pointer-events: none; will-change: transform; animation: mv-gira 9s linear infinite; }
+.msg:not(:nth-last-child(-n+3)) .av-caixa.borda-xy .xy-orbita { animation: none; }
+.msg .av-caixa.borda-xy .xy-orbita i { position: absolute; width: 11px; height: 11px; }
+.msg .av-caixa.borda-xy .xy-orbita i:nth-child(1) { left: 50%; top: -4px; border-radius: 0 100% 0 100%; background: linear-gradient(135deg, #b8ffd0, #2ec27a); box-shadow: 0 0 6px #7affc0; }
+.msg .av-caixa.borda-xy .xy-orbita i:nth-child(2) { left: 50%; bottom: -4px; width: 7px; height: 13px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: linear-gradient(180deg, #ff6a74, #8a0a18); box-shadow: 0 0 6px #ff3a4a; }
+.msg .av-caixa.borda-xy .xy-orbita i:nth-child(3) { left: -3px; top: 46%; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #3cf6ff, 0 0 10px #ff4af0; }
