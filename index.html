@@ -1842,7 +1842,7 @@
   // Bolhas e Bordas: como ganhar cada uma (a lista vem do rancho.js do overlay, então bolha nova aparece aqui sozinha ao publicar)
   function paginaBolhas() {
     const B = (window.USUM && USUM.rancho && USUM.rancho.BOLHAS) || {};
-    const COM_BORDA = new Set(["blade", "elektra", "xmen", "spider", "ghost", "avengers", "capamerica", "capmarvel", "thanos", "thor", "hulk", "ironman", "quarteto", "wolverine", "punisher", "venom", "simbionte", "morbius", "deadpool", "eternals", "guardioes", "phoenix", "antman", "pantera", "thunderbolts", "strange", "pride", "britney", "japao", "brasil", "natal", "night", "love", "manha", "tarde", "ultranecrozma", "solgaleo", "lunala", "xerneas", "yveltal"]);
+    const COM_BORDA = new Set(["blade", "elektra", "xmen", "spider", "ghost", "avengers", "capamerica", "capmarvel", "thanos", "thor", "hulk", "ironman", "quarteto", "wolverine", "punisher", "venom", "simbionte", "morbius", "deadpool", "eternals", "guardioes", "phoenix", "antman", "pantera", "thunderbolts", "strange", "pride", "britney", "japao", "brasil", "natal", "night", "love", "manha", "tarde", "necrozma", "ultranecrozma", "solgaleo", "lunala", "xerneas", "yveltal"]);
     const ids = Object.keys(B);
     const cartao = (id, cmd, txt) => `<div class="bb-item"><span class="bb-ic">${B[id].ic}</span><div><b>${esc(B[id].n)}</b>${COM_BORDA.has(id) || id.startsWith("tp-") ? ' <span class="bb-tag">+ borda</span>' : ""}<small>${cmd ? `<code>${esc(cmd)}</code> ` : ""}${txt ? esc(txt) : ""}</small></div></div>`;
     const livres = ids.filter((id) => !id.startsWith("tp-") && /^digite !/.test(B[id].como));
@@ -1885,7 +1885,7 @@
 
       <h3 style="margin-top:22px">🌟 Bolhas lendárias (o Camaleão ou o Quarty liberam)</h3>
       <div class="bb-aviso">Quando o Camaleão ou o Quarty mandam o comando na live, <b>todo mundo que conversou no chat na última hora</b> ganha a bolha, e quem falar nas 3 horas seguintes também.
-        <b>Ultra Necrozma</b>, <b>Solgaleo</b> e <b>Lunala</b> vêm com a borda <b>Necrozma</b> (<code>!borda necrozma</code>); <b>Xerneas</b> e <b>Yveltal</b> vêm com a borda <b>X e Y</b>, com o símbolo da Mega (<code>!borda xy</code>).</div>
+        <b>Necrozma</b>, <b>Ultra Necrozma</b>, <b>Solgaleo</b> e <b>Lunala</b> vêm com a borda <b>Necrozma</b> (<code>!borda necrozma</code> ou <code>!borda usum</code>); <b>Xerneas</b> e <b>Yveltal</b> vêm com a borda <b>X e Y</b>, com o símbolo da Mega (<code>!borda xy</code>).</div>
       <h3 style="margin-top:22px">🏆 Bolhas de conquista</h3>
       <p class="sub">Essas você ganha jogando na live. Quando ganhar, aparece um aviso no chat e a bolha já entra em uso.</p>
       <div class="bb-grade">${conquistas.filter((id) => id !== "natal").map((id) => cartao(id, "", B[id].como.charAt(0).toUpperCase() + B[id].como.slice(1))).join("")}</div>
