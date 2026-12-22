@@ -790,6 +790,7 @@
     love: { n: "Love", ic: "💘", como: "digite !love no chat", ganhou: "digitou !love" },
     manha: { n: "Manhã", ic: "🌅", como: "digite !manha no chat", ganhou: "digitou !manha" },
     tarde: { n: "Tarde", ic: "🌇", como: "digite !tarde no chat", ganhou: "digitou !tarde" },
+    necrozma: { n: "Necrozma", ic: "💎", como: "esteja no chat quando o Camaleão ou o Quarty liberar com !necrozma", ganhou: "estava no chat quando liberaram" },
     ultranecrozma: { n: "Ultra Necrozma", ic: "🌟", como: "esteja no chat quando o Camaleão ou o Quarty liberar com !ultranecrozma", ganhou: "estava no chat quando liberaram" },
     solgaleo: { n: "Solgaleo", ic: "☀️", como: "esteja no chat quando o Camaleão ou o Quarty liberar com !solgaleo", ganhou: "estava no chat quando liberaram" },
     lunala: { n: "Lunala", ic: "🌙", como: "esteja no chat quando o Camaleão ou o Quarty liberar com !lunala", ganhou: "estava no chat quando liberaram" },
