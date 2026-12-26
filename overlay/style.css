@@ -2191,3 +2191,41 @@ img.ovo { image-rendering: pixelated; object-fit: contain; transform-origin: 50%
 .msg .av-caixa.borda-xy .xy-orbita i:nth-child(1) { left: 50%; top: -4px; border-radius: 0 100% 0 100%; background: linear-gradient(135deg, #b8ffd0, #2ec27a); box-shadow: 0 0 6px #7affc0; }
 .msg .av-caixa.borda-xy .xy-orbita i:nth-child(2) { left: 50%; bottom: -4px; width: 7px; height: 13px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: linear-gradient(180deg, #ff6a74, #8a0a18); box-shadow: 0 0 6px #ff3a4a; }
 .msg .av-caixa.borda-xy .xy-orbita i:nth-child(3) { left: -3px; top: 46%; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #3cf6ff, 0 0 10px #ff4af0; }
+
+/* ---------- Cineminha · Beautiful Thing (!cineminha beautiful) — SÓ no Cineminha (fora dele a pessoa aparece com a bolha normal).
+   Cartão preto em jeito de ingresso (picote do lado e etiqueta do filme), contorno dourado com brilho passando (padrão das bolhas de filme)
+   e o pôster (o abraço do Ste e do Jamie) encaixado no canto direito, sumindo no preto ---------- */
+.chat.cinema .msg.msg.bolha-beautiful { position: relative; border-color: transparent;
+  background: url(../assets/temas/bt-abraco.webp) right center/auto max(100%, 128px) no-repeat, url(../assets/temas/bt-ceu.webp) right center/90px 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 84'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='12' r='.8' opacity='.6'/%3E%3Ccircle cx='34' cy='48' r='1' opacity='.45'/%3E%3Ccircle cx='58' cy='16' r='.7' opacity='.55'/%3E%3Ccircle cx='88' cy='60' r='.9' opacity='.5'/%3E%3Ccircle cx='110' cy='26' r='.7' opacity='.45'/%3E%3Ccircle cx='20' cy='74' r='.7' opacity='.5'/%3E%3Ccircle cx='70' cy='78' r='.8' opacity='.4'/%3E%3Ccircle cx='46' cy='32' r='.6' opacity='.55'/%3E%3Ccircle cx='100' cy='6' r='.6' opacity='.5'/%3E%3Ccircle cx='76' cy='40' r='.5' opacity='.6'/%3E%3C/g%3E%3Ccircle cx='26' cy='28' r='.9' fill='%23ffc6e2' opacity='.6'/%3E%3Ccircle cx='96' cy='44' r='.9' fill='%23c6f0dc' opacity='.55'/%3E%3C/svg%3E") 0 0/120px 84px,
+    #0b0b0e;
+  box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 16px rgba(242,160,198,.22); }
+.chat.cinema .msg.msg.bolha-beautiful .marca { display: none; }
+.chat.cinema .msg.msg.bolha-beautiful.com-fita { background-position: right 46px center, right center, 0 0, 0 0; }
+/* etiqueta do filme */
+.chat.cinema .msg.msg.bolha-beautiful .bt-tag { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 5px; padding: 3px 10px 3px 6px; border-radius: 6px; position: relative; z-index: 3;
+  font-size: 12px; font-weight: 800; letter-spacing: .3px; color: #2a1220;
+  background: linear-gradient(90deg, #f2a0c6, #fbe3ee, #86d3ad, #f2a0c6) 0 0/250% 100%; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.chat.cinema .msg.msg.bolha-beautiful:nth-last-child(-n+3) .bt-tag { animation: brilho-tag 4s linear infinite; }
+.chat.cinema .msg.msg.bolha-beautiful .corpo { position: relative; z-index: 3; padding-right: 130px; }
+.chat.cinema .msg.msg.bolha-beautiful.com-fita .corpo { padding-right: 190px; }
+.chat.cinema .msg.msg.bolha-beautiful .av-caixa { position: relative; z-index: 3; }
+/* estrelinhas piscando no preto, bem de leve */
+.chat.cinema .msg.msg.bolha-beautiful::before { content: ""; display: block; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .3; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 84'%3E%3Cg fill='%23fff'%3E%3Cpath d='M16 12l1.3 3.6 3.6 1.3-3.6 1.3-1.3 3.6-1.3-3.6-3.6-1.3 3.6-1.3z'/%3E%3Cpath d='M84 52l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z'/%3E%3Cpath d='M50 66l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z'/%3E%3Cpath d='M108 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z'/%3E%3Ccircle cx='54' cy='26' r='1.2'/%3E%3Ccircle cx='28' cy='60' r='1'/%3E%3Ccircle cx='98' cy='76' r='1'/%3E%3C/g%3E%3Cpath d='M70 18l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z' fill='%23ffc6e2'/%3E%3Cpath d='M36 36l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z' fill='%23c6f0dc'/%3E%3C/svg%3E") 0 0/120px 84px repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 100'%3E%3Cg fill='%23fff'%3E%3Cpath d='M40 40l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z'/%3E%3Ccircle cx='120' cy='70' r='1.1'/%3E%3Ccircle cx='10' cy='90' r='.9'/%3E%3C/g%3E%3C/svg%3E") 37px 23px/150px 100px repeat;
+  -webkit-mask: linear-gradient(90deg, #000 55%, transparent 76%); mask: linear-gradient(90deg, #000 55%, transparent 76%); }
+.chat.cinema .msg.msg.bolha-beautiful:nth-last-child(-n+3)::before { animation: bt-estrelas 4s ease-in-out infinite; }
+@keyframes bt-estrelas { 0%, 100% { opacity: .3; } 50% { opacity: .85; } }
+/* contorno dourado com o brilho passando (o mesmo das outras bolhas de filme) */
+.chat.cinema .msg.msg.bolha-beautiful::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 4;
+  background: linear-gradient(100deg, transparent 30%, rgba(255,240,180,.95) 45%, transparent 60%) -200% 0/300% 100% no-repeat,
+    linear-gradient(#ffd257, #ff9f3d);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.chat.cinema .msg.msg.bolha-beautiful:nth-last-child(-n+3)::after { animation: heroi-borda 3.2s linear infinite; }
+.chat.cinema .msg.msg.bolha-beautiful .av { box-shadow: inset 0 0 0 2.5px #f2a0c6, 0 0 14px rgba(242,160,198,.45); }
+.chat.cinema .msg.msg.bolha-beautiful .nome { color: #fbe3ee; text-shadow: 0 2px 0 #000, 0 0 10px rgba(242,160,198,.45); }
+.chat.cinema .msg.msg.bolha-beautiful .texto { color: #fff; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0,0,0,.8); }
+
+/* borda Beautiful Thing: a mesma borda do Cineminha (dos filmes da Marvel), sem o selo do canto */
+.msg .av-caixa.borda-marvel.borda-bt .mv-selo { display: none; }
