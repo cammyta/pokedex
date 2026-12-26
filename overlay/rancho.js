@@ -776,6 +776,7 @@
     thunderbolts: { n: "Thunderbolts", ic: "⚡", como: "esteja no chat quando rolar o !marvel thunderbolts na maratona", ganhou: "estava no chat na maratona" },
     strange: { n: "Doutor Estranho", ic: "🌀", como: "esteja no chat quando rolar o !marvel strange na maratona", ganhou: "estava no chat na maratona" },
     lobisomem: { n: "Lobisomem", ic: "🐺", como: "esteja no chat quando rolar o !marvel lobisomem na maratona", ganhou: "estava no chat na maratona" },
+    beautiful: { n: "Beautiful Thing", ic: "🏳️‍🌈", como: "esteja no chat quando rolar o !cineminha beautifulthing no Cineminha", ganhou: "assistiu Beautiful Thing no Cineminha" },
     kraven: { n: "Kraven", ic: "🦁", como: "esteja no chat quando rolar o !marvel kraven na maratona", ganhou: "estava no chat na maratona" },
     shangchi: { n: "Shang-Chi", ic: "🐉", como: "esteja no chat quando rolar o !marvel shangchi na maratona", ganhou: "estava no chat na maratona" },
     irmandade: { n: "Irmandade de Mutantes", ic: "🧲", como: "esteja no chat quando rolar o !marvel irmandade na maratona", ganhou: "estava no chat na maratona" },
@@ -1187,7 +1188,7 @@
           const pc = ler("usum_parceiros", {})[L];
           if (pc && pc.num) { const pf = ler("usum_perfil", {}), e = pf[L] = pf[L] || {}; e.bordas = e.bordas || {}; e.bordas[pc.num] = TP; gravar("usum_perfil", pf); }
           return publicar("ic:casa", `${BOLHAS[TP].ic} <b>${esc(N)}</b> agora usa a bolha e a borda <b>${BOLHAS[TP].n}</b>!`, L); } }
-      const id = /^(equipe|time|sol|lua|nenhuma|padrao)$/.test(a) ? "" : Object.keys(BOLHAS).find((k) => a.startsWith(k.slice(0, 4)) || limpa(BOLHAS[k].n).startsWith(a));
+      const id = /^(equipe|time|sol|lua|nenhuma|padrao)$/.test(a) ? "" : Object.keys(BOLHAS).find((k) => k === "beautiful" ? a.replace(/ /g, "") === "beautifulthing" : (a.startsWith(k.slice(0, 4)) || limpa(BOLHAS[k].n).startsWith(a)));   // filme do Cineminha: só com o nome inteiro
       if (id === undefined) return publicar("ic:casa", `<b>${esc(N)}</b>, não conheço essa bolha. Use <b>!bolha ${Object.keys(BOLHAS).join("</b>, <b>!bolha ")}</b> ou <b>!bolha equipe</b>`, L);
       if (id && !tem.includes(id)) return publicar("ic:casa", `<b>${esc(N)}</b>, você ainda não tem a bolha ${BOLHAS[id].n}: ${BOLHAS[id].como}`, L);
       const todos = ler("usum_bolhas", {}); todos[L] = Object.assign({ tem: [] }, todos[L], { usa: id }); gravar("usum_bolhas", todos);
