@@ -156,7 +156,7 @@
     412: ["", "sandy", "trash"], 413: ["", "sandy", "trash"], 422: ["", "east"], 423: ["", "east"],
     585: ["", "summer", "autumn", "winter"], 586: ["", "summer", "autumn", "winter"], 386: ["", "attack", "defense", "speed"],
     550: ["", "bluestriped"], 641: ["", "therian"], 642: ["", "therian"], 645: ["", "therian"], 646: ["", "white", "black"],
-    648: ["", "pirouette"], 720: ["", "unbound"], 746: ["", "school"], 800: ["", "duskmane", "dawnwings", "ultra"]
+    648: ["", "pirouette"], 720: ["", "unbound"], 746: ["", "school"], 800: ["", "duskmane", "dawnwings", "ultra"], 801: ["", "original"]
   };
   USUM.FORMA_SD = FORMA_SD;
   const idSD = (num) => String(USUM.nomeDe(num) || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -173,7 +173,7 @@
     return "https://play.pokemonshowdown.com/sprites/home" + (shiny ? "-shiny" : "") + "/" + idSD(num) + "-" + nomes[i] + ".png";
   };
   // nome da forma para mostrar (Oricorio Pom-Pom...)
-  const NOME_FORMA = { pompom: "Pom-Pom", pau: "Pa'u", sensu: "Sensu", sky: "Céu", origin: "Origem", midnight: "Meia-noite", dusk: "Crepúsculo" };
+  const NOME_FORMA = { pompom: "Pom-Pom", pau: "Pa'u", sensu: "Sensu", sky: "Céu", origin: "Origem", midnight: "Meia-noite", dusk: "Crepúsculo", original: "Cor Original" };
   USUM.nomeForma = (num, forma) => { if (forma && FORMA_PROPRIA[num] && FORMA_PROPRIA[num][forma]) return FORMA_PROPRIA[num][forma].nome; const i = parseInt(forma, 10), n = (FORMA_SD[num] || [])[i]; return n ? NOME_FORMA[n] || n.charAt(0).toUpperCase() + n.slice(1) : ""; };
 
   /* Lista de endereços em ordem de preferência */
