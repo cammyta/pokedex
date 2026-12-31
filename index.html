@@ -1842,7 +1842,7 @@
   // Bolhas e Bordas: como ganhar cada uma (a lista vem do rancho.js do overlay, então bolha nova aparece aqui sozinha ao publicar)
   function paginaBolhas() {
     const B = (window.USUM && USUM.rancho && USUM.rancho.BOLHAS) || {};
-    const COM_BORDA = new Set(["blade", "elektra", "xmen", "spider", "ghost", "avengers", "capamerica", "capmarvel", "thanos", "thor", "hulk", "ironman", "quarteto", "wolverine", "punisher", "venom", "simbionte", "morbius", "deadpool", "eternals", "guardioes", "phoenix", "antman", "pantera", "thunderbolts", "strange", "pride", "britney", "japao", "brasil", "natal", "night", "love", "manha", "tarde", "necrozma", "ultranecrozma", "solgaleo", "lunala", "xerneas", "yveltal", "beautiful"]);
+    const COM_BORDA = new Set(["blade", "elektra", "xmen", "spider", "ghost", "avengers", "capamerica", "capmarvel", "thanos", "thor", "hulk", "ironman", "quarteto", "wolverine", "punisher", "venom", "simbionte", "morbius", "deadpool", "eternals", "guardioes", "phoenix", "antman", "pantera", "thunderbolts", "strange", "pride", "britney", "japao", "brasil", "natal", "night", "love", "manha", "tarde", "necrozma", "ultranecrozma", "solgaleo", "lunala", "xerneas", "yveltal", "beautiful", "joyride"]);
     const ids = Object.keys(B);
     const cartao = (id, cmd, txt) => `<div class="bb-item"><span class="bb-ic">${B[id].ic}</span><div><b>${esc(B[id].n)}</b>${COM_BORDA.has(id) || id.startsWith("tp-") ? ' <span class="bb-tag">+ borda</span>' : ""}<small>${cmd ? `<code>${esc(cmd)}</code> ` : ""}${txt ? esc(txt) : ""}</small></div></div>`;
     const livres = ids.filter((id) => !id.startsWith("tp-") && /^digite !/.test(B[id].como));
@@ -1899,7 +1899,7 @@
 
       <h3>🍿 Cineminha (filmes que a gente assiste junto)</h3>
       <div class="bb-aviso">Quando passa um filme no Cineminha, o Camaleão (ou um mod) manda <code>!cineminha</code> com o nome inteiro do filme (ex: <code>!cineminha beautiful thing</code>) e <b>todo mundo que conversou no chat na última hora</b> ganha a bolha e a borda do filme. Quem falar nas 3 horas seguintes também ganha.
-        <b>Beautiful Thing</b> 🏳️‍🌈: cartão preto de ingresso com o pôster (o abraço do Ste e do Jamie) no canto e a borda do Cineminha. Essa bolha só aparece no Cineminha. Para usar: <code>!bolha beautiful thing</code> e <code>!borda beautiful thing</code> (sempre com o nome inteiro do filme).</div>
+        <b>Beautiful Thing</b> 🏳️‍🌈: cartão preto de ingresso com o pôster (o abraço do Ste e do Jamie) no canto e a borda do Cineminha. Essa bolha só aparece no Cineminha. Para usar: <code>!bolha beautiful thing</code> e <code>!borda beautiful thing</code> (sempre com o nome inteiro do filme).<br><b>Joy Ride</b> 🚛: cartão preto com o carro e o caminhão na neblina no canto, poeira de farol e a borda do Cineminha. Só aparece no Cineminha. Para usar: <code>!bolha joy ride</code> e <code>!borda joy ride</code>.</div>
       <div class="bb-grade">${cine.map((id) => cartao(id, "!cineminha " + (/!cineminha (\S+)/.exec(B[id].como) || [, id])[1], "")).join("")}</div>
 
       <h3>🖼️ Bordas do parceiro (ganhas com cada Pokémon)</h3>
