@@ -776,6 +776,7 @@
     thunderbolts: { n: "Thunderbolts", ic: "⚡", como: "esteja no chat quando rolar o !marvel thunderbolts na maratona", ganhou: "estava no chat na maratona" },
     strange: { n: "Doutor Estranho", ic: "🌀", como: "esteja no chat quando rolar o !marvel strange na maratona", ganhou: "estava no chat na maratona" },
     lobisomem: { n: "Lobisomem", ic: "🐺", como: "esteja no chat quando rolar o !marvel lobisomem na maratona", ganhou: "estava no chat na maratona" },
+    joyride: { n: "Joy Ride", ic: "🚛", como: "esteja no chat quando rolar o !cineminha joy ride no Cineminha", ganhou: "assistiu Joy Ride no Cineminha" },
     beautiful: { n: "Beautiful Thing", ic: "🏳️‍🌈", como: "esteja no chat quando rolar o !cineminha beautifulthing no Cineminha", ganhou: "assistiu Beautiful Thing no Cineminha" },
     kraven: { n: "Kraven", ic: "🦁", como: "esteja no chat quando rolar o !marvel kraven na maratona", ganhou: "estava no chat na maratona" },
     shangchi: { n: "Shang-Chi", ic: "🐉", como: "esteja no chat quando rolar o !marvel shangchi na maratona", ganhou: "estava no chat na maratona" },
@@ -818,6 +819,7 @@
     "tp-sombrio": { n: "Tipo Sombrio", ic: "🌙", como: "digite !bolha sombrio no chat", ganhou: "digitou !bolha sombrio" },
     "tp-fada": { n: "Tipo Fada", ic: "✨", como: "digite !bolha fada no chat", ganhou: "digitou !bolha fada" },
     pride: { n: "Pride", ic: "🏳️‍🌈", como: "digite !pride no chat", ganhou: "digitou !pride: orgulho LGBTQIA+" },
+    anonovo: { n: "Ano Novo", ic: "🎆", como: "converse no chat na virada do ano (de 31 de dezembro até 2 de janeiro)", ganhou: "virou o ano com a gente" },
     natal: { n: "Natal", ic: "🎄", como: "converse no chat na época de Natal (até 6 de janeiro)", ganhou: "passou o Natal com a gente" } };
   // total de bits que a pessoa já mandou (as fitas guardam em pk_treinadores)
   const bitsDe = (login) => { try { return ((JSON.parse(localStorage.getItem("pk_treinadores") || "{}")[login]) || {}).bits || 0; } catch (e) { return 0; } };
@@ -950,7 +952,8 @@
   const CMD = /^!(evostatus|evolucao|evolução|comoevoluir|itens|item|usar|forja|forjar|horta|plantar|colher|pescar|pesca|fazer|rancho|casa|receitas|daycare|creche|chocar|bolha|bolhas|pedreira|minerar|mel|hipermel|apiario|apiário|tm|slot|dojo|treinar|segurar|equipar)\b/;
   let lider = false;
   const site = /github\.io$/.test(location.hostname);
-  if (USUM.aoMensagem && !site && navigator.locks && navigator.locks.request) navigator.locks.request("usum_rancho", () => { lider = true; return new Promise(() => {}); }).catch(() => {});
+  const SO_BOLHA = !!window.USUM_SO_BOLHA;   // tela do Cineminha: o rancho só cuida do !bolha (nada de rodadas, ovos ou outros comandos)
+  if (USUM.aoMensagem && !site && !SO_BOLHA && navigator.locks && navigator.locks.request) navigator.locks.request("usum_rancho", () => { lider = true; return new Promise(() => {}); }).catch(() => {});
   else if (!(navigator.locks && navigator.locks.request)) lider = true;
   function comando(m) {
     const txt = String(m.texto || "").trim(), low = txt.toLowerCase(), mt = low.match(CMD);
@@ -1188,7 +1191,7 @@
           const pc = ler("usum_parceiros", {})[L];
           if (pc && pc.num) { const pf = ler("usum_perfil", {}), e = pf[L] = pf[L] || {}; e.bordas = e.bordas || {}; e.bordas[pc.num] = TP; gravar("usum_perfil", pf); }
           return publicar("ic:casa", `${BOLHAS[TP].ic} <b>${esc(N)}</b> agora usa a bolha e a borda <b>${BOLHAS[TP].n}</b>!`, L); } }
-      const id = /^(equipe|time|sol|lua|nenhuma|padrao)$/.test(a) ? "" : Object.keys(BOLHAS).find((k) => k === "beautiful" ? a.replace(/ /g, "") === "beautifulthing" : (a.startsWith(k.slice(0, 4)) || limpa(BOLHAS[k].n).startsWith(a)));   // filme do Cineminha: só com o nome inteiro
+      const id = /^(equipe|time|sol|lua|nenhuma|padrao)$/.test(a) ? "" : Object.keys(BOLHAS).find((k) => k === "beautiful" ? a.replace(/ /g, "") === "beautifulthing" : k === "joyride" ? a.replace(/ /g, "") === "joyride" : k === "anonovo" ? /^(ano ?novo|reveillon|réveillon|virada|fogos|2027)$/.test(a) : (a.startsWith(k.slice(0, 4)) || limpa(BOLHAS[k].n).startsWith(a)));   // filme do Cineminha: só com o nome inteiro
       if (id === undefined) return publicar("ic:casa", `<b>${esc(N)}</b>, não conheço essa bolha. Use <b>!bolha ${Object.keys(BOLHAS).join("</b>, <b>!bolha ")}</b> ou <b>!bolha equipe</b>`, L);
       if (id && !tem.includes(id)) return publicar("ic:casa", `<b>${esc(N)}</b>, você ainda não tem a bolha ${BOLHAS[id].n}: ${BOLHAS[id].como}`, L);
       const todos = ler("usum_bolhas", {}); todos[L] = Object.assign({ tem: [] }, todos[L], { usa: id }); gravar("usum_bolhas", todos);
@@ -1229,8 +1232,8 @@
       return publicar("rancho:movel-" + k, `🛠️ <b>${esc(N)}</b> fez <b>${esc(MOVEIS[k].n)}</b> na bancada e colocou na casinha! (${r.total}/${Object.keys(MOVEIS).length} móveis)`, L);
     }
   }
-  if (USUM.aoMensagem && !site && S() && S().carregarGolpes) S().carregarGolpes();   // lista de golpes que cada Pokémon aprende
-  if (USUM.aoMensagem && !site) setInterval(() => { if (!lider) return; try { treinadores().forEach((l) => { if (!RANCHO_NO_JOGO) fixarTrabalhadores(l); checarBolhas(l); try { S().consertarTimes(l); } catch (e) {} }); if (!RANCHO_NO_JOGO) { rodadaOvos(); rodadaAmizade(); rodadaPedreira(); rodadaHorta(); rodadaApiario(); rodadaDojo(); } if (S().garantirGolpes) treinadores().forEach((l) => S().garantirGolpes(l)); } catch (e) { console.error("[rancho]", e); } }, 60e3);
+  if (USUM.aoMensagem && !site && !SO_BOLHA && S() && S().carregarGolpes) S().carregarGolpes();   // lista de golpes que cada Pokémon aprende
+  if (USUM.aoMensagem && !site && !SO_BOLHA) setInterval(() => { if (!lider) return; try { treinadores().forEach((l) => { if (!RANCHO_NO_JOGO) fixarTrabalhadores(l); checarBolhas(l); try { S().consertarTimes(l); } catch (e) {} }); if (!RANCHO_NO_JOGO) { rodadaOvos(); rodadaAmizade(); rodadaPedreira(); rodadaHorta(); rodadaApiario(); rodadaDojo(); } if (S().garantirGolpes) treinadores().forEach((l) => S().garantirGolpes(l)); } catch (e) { console.error("[rancho]", e); } }, 60e3);
   // roda numa tela só: a líder na hora; se a líder estiver com o chat caído, outra tela assume depois de ~1,5 s
   function umaVezR(m, fn) {
     const k = (m.id || m.login + ":" + m.texto) + "", ler_ = () => ler("usum_rancho_feitos", []);
@@ -1240,6 +1243,7 @@
   }
   if (USUM.aoMensagem && !site) USUM.aoMensagem((m) => {
     if (m.tipo) return;
+    if (SO_BOLHA) { if (/^!bolhas?\b/.test(String(m.texto || "").trim().toLowerCase())) umaVezR(m, () => trata(m)); return; }
     if (!lider) { const lw = String(m.texto || "").trim().toLowerCase(); if (CMD.test(lw) || /^!(evento|hiper|hyper|honey)/.test(lw)) umaVezR(m, () => trata(m)); return; }
     umaVezR(m, () => trata(m));
   });
