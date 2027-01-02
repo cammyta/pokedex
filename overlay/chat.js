@@ -286,7 +286,10 @@ function imgPikachuPichado(p, emo) {
     // votos do cineminha: 1 voto por pessoa, que pode mudar de lado durante o filme ("sol" = gostei, "lua" = não gostei)
     const votos = () => { const c = ler("usum_cinema", {}), p = { sol: 0, lua: 0 };
       Object.values(c.votos || {}).forEach((x) => { if (x === "g") p.sol++; else if (x === "n") p.lua++; }); return p; };
-    const corDe = (login) => cine ? ({ g: "sol", n: "lua" }[((ler("usum_cinema", {}).votos) || {})[login]] || "") : (times()[login] || "");
+    // temporada Black & White: o cartão é da equipe Black ou White (!black / !white). Sol e Lua ficam só para quem já era da
+    // equipe no Sun & Moon (ninguém novo entra) e só aparecem se a pessoa ainda não escolheu Black ou White
+    const eqBW = (login) => { const SVx = USUM.selvagens; if (!(SVx && SVx.temporada && SVx.temporada())) return ""; const e = ((ler("bw_equipes", {})[login] || {}).e) || ""; return e === "black" || e === "white" ? "bw-" + e : ""; };
+    const corDe = (login) => cine ? ({ g: "sol", n: "lua" }[((ler("usum_cinema", {}).votos) || {})[login]] || "") : (eqBW(login) || times()[login] || "");
     function atualizarPlacar() {
       const p = cine ? votos() : placar(), tot = p.sol + p.lua;
       const pct = tot ? Math.min(90, Math.max(10, (p.sol / tot) * 100)) : 50;
@@ -568,10 +571,10 @@ function imgPikachuPichado(p, emo) {
           return; } }
       // Bolhas lendárias (Ultra Necrozma, Solgaleo, Lunala, Xerneas, Yveltal): SÓ o Camaleão e o Quarty dão.
       // !solgaleo → todo mundo que falou no chat na última hora ganha (e quem falar nas próximas 3 horas também) · !solgaleo nome → só essa pessoa
-      { const ID = { "!ultranecrozma": "ultranecrozma", "!necrozma": "necrozma", "!solgaleo": "solgaleo", "!duskmane": "solgaleo", "!lunala": "lunala", "!dawnwings": "lunala", "!xerneas": "xerneas", "!pokemonx": "xerneas", "!yveltal": "yveltal", "!pokemony": "yveltal", "!anonovo": "anonovo", "!virada": "anonovo" }[cmd];
-        if (ID) { if (!(m.dono || m.ajudante)) return;
+      { const ID = { "!ultranecrozma": "ultranecrozma", "!necrozma": "necrozma", "!solgaleo": "solgaleo", "!duskmane": "solgaleo", "!lunala": "lunala", "!dawnwings": "lunala", "!xerneas": "xerneas", "!pokemonx": "xerneas", "!yveltal": "yveltal", "!pokemony": "yveltal", "!reshiram": "reshiram", "!pokemonblack": "reshiram", "!black2": "reshiram", "!zekrom": "zekrom", "!pokemonwhite": "zekrom", "!white2": "zekrom", "!anonovo": "anonovo", "!virada": "anonovo" }[cmd];
+        if (ID) { if (!(m.dono || m.ajudante || ((ID === "reshiram" || ID === "zekrom") && m.login === "purplerain89z"))) return;   // Reshiram e Zekrom: também a Purple
           const R = USUM.rancho; if (!R || !R.darBolha) return;
-          const NM = R.BOLHAS[ID].ic + " " + R.BOLHAS[ID].n, BORDA = ID === "anonovo" ? "Ano Novo" : ["xerneas", "yveltal"].includes(ID) ? "X e Y" : "Necrozma";
+          const NM = R.BOLHAS[ID].ic + " " + R.BOLHAS[ID].n, BORDA = ID === "anonovo" ? "Ano Novo" : ["xerneas", "yveltal"].includes(ID) ? "X e Y" : ["reshiram", "zekrom"].includes(ID) ? "Black e White" : "Necrozma";
           const alvo = (txt.split(/\s+/)[1] || "").replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
           if (alvo) { umaVez(m, () => { const v = vistosChat[alvo]; if (!R.darBolha(alvo, v ? v.nome : (txt.split(/\s+/)[1] || alvo).replace(/^@/, ""), ID)) aviso("", `<b>${esc(alvo)}</b> já tem a bolha ${NM}`); }); return; }
           umaVez(m, () => {
@@ -582,13 +585,13 @@ function imgPikachuPichado(p, emo) {
             aviso("", `${NM.split(" ")[0]} <b>${esc(m.nome)}</b> liberou a bolha <b>${NM.slice(NM.indexOf(" ") + 1)}</b> (com a borda ${BORDA}) para todo mundo do chat! Quem falar nas próximas 3 horas também ganha`);
           });
           return; } }
-      // !goh e !koharu (qualquer pessoa): bolhas de Jornadas
-      { const ID = (cmd === "!goh" || cmd === "!gou") ? "goh" : (cmd === "!koharu" || cmd === "!chloe") ? "koharu" : "";
+      // !goh e !koharu (qualquer pessoa): bolhas de Jornadas · !bestwishes: bolha do anime de Black & White
+      { const ID = (cmd === "!goh" || cmd === "!gou") ? "goh" : (cmd === "!koharu" || cmd === "!chloe") ? "koharu" : (cmd === "!bestwishes" || cmd === "!bwanime" || cmd === "!animebw") ? "bestwishes" : "";
         if (ID) { const R = USUM.rancho; if (!R || !R.darBolha) return;
           umaVez(m, () => {
             if (R.darBolha(m.login, m.nome, ID)) return;
             const tb = ler("usum_bolhas", {}), b = tb[m.login]; if (b && b.usa !== ID) { b.usa = ID; gravar("usum_bolhas", tb); }
-            aviso(times()[m.login] || "", ID === "goh" ? `🌀 <b>${esc(m.nome)}</b> está usando a bolha Goh!` : `🌸 <b>${esc(m.nome)}</b> está usando a bolha Koharu!`);
+            aviso(times()[m.login] || "", ID === "goh" ? `🌀 <b>${esc(m.nome)}</b> está usando a bolha Goh!` : ID === "bestwishes" ? `🧢 <b>${esc(m.nome)}</b> está usando a bolha Best Wishes!` : `🌸 <b>${esc(m.nome)}</b> está usando a bolha Koharu!`);
           });
           return; } }
       // !anipoke (qualquer pessoa): libera a bolha Anipoke ⚡ (o Ash saindo do cartão) e já passa a usar
@@ -636,6 +639,9 @@ function imgPikachuPichado(p, emo) {
         if (cine) { setTimeout(atualizarPlacar, 400); aviso("", `🎬 Votação zerada: novo filme, votem de novo com <b>!gostei</b> ou <b>!naogostei</b>!`); }
         return;
       }
+      if ((cmd === "!sol" || cmd === "!lua") && USUM.selvagens && USUM.selvagens.temporada && USUM.selvagens.temporada()) {
+        aviso("", `<b>${esc(m.nome)}</b>, as equipes Sol e Lua acabaram com o Sun & Moon. Agora é <b>!black</b> ou <b>!white</b> ⚡🔥`); return;
+      }
       if (cmd === "!sol" || cmd === "!lua") {
         const time = cmd.slice(1), t = times();
         // escolheu a equipe nesta live? só pode trocar na próxima
@@ -676,7 +682,10 @@ function imgPikachuPichado(p, emo) {
           const SV = USUM.selvagens, livre = m.dono || USUM.modoDemo || !SV;
           // só iniciais de Alola, Pikachu, Eevee, Clefairy ou Pokémon que a pessoa capturou; shiny só se capturou shiny
           if (!livre && !SV.pode(m.login, p.num, false)) {
-            aviso(times()[m.login], `<b>${esc(m.nome)}</b>, você ainda não capturou ${esc(p.nome)}! Capture quando aparecer na grama 🌿`, Object.assign({}, p, { shiny: false }));
+            const tmp = SV.temporada && SV.temporada();
+            aviso(times()[m.login], tmp
+              ? `<b>${esc(m.nome)}</b>, na temporada Black & White só valem os iniciais (<b>Snivy, Tepig, Oshawott, Pikachu ou Eevee</b>) e o que você pegar agora na grama, nas raids e na Horda. ${esc(p.nome)} ainda não 🌿`
+              : `<b>${esc(m.nome)}</b>, você ainda não capturou ${esc(p.nome)}! Capture quando aparecer na grama 🌿`, Object.assign({}, p, { shiny: false }));
             return;
           }
           // iniciais (Rowlet, Litten, Popplio, Pikachu, Eevee, Clefairy): 10% de vir shiny. O sorteio é fixo por pessoa e por
@@ -696,12 +705,16 @@ function imgPikachuPichado(p, emo) {
           mudar(m, "usum_parceiros", (x) => (x[m.login] = novo));
           // o inicial escolhido vai para a Pokédex da pessoa (com status sorteados), uma vez só por espécie
           let ganhou = false;
-          if (SV && SV.iniciais.has(p.num) && !SV.individuos(m.login, p.num).length && !((ler("usum_iniciais_ganhos", {})[m.login] || []).includes(p.num))) {
+          // temporada (config.js → temporada): iniciais da temporada, e todo mundo pode ganhar de novo (lista de ganhos separada)
+          const tempIni = SV && SV.temporada ? SV.temporada() : "", chaveIni = tempIni ? "usum_iniciais_ganhos_" + tempIni : "usum_iniciais_ganhos";
+          const jaTem = () => SV.individuos(m.login, p.num).filter((x) => !SV.daTemporada || SV.daTemporada(x)).length > 0;
+          if (SV && SV.iniciais.has(p.num) && !jaTem() && !((ler(chaveIni, {})[m.login] || []).includes(p.num))) {
             ganhou = true;
-            umaVez(m, () => {
-              const g = ler("usum_iniciais_ganhos", {}); g[m.login] = g[m.login] || [];
-              if (g[m.login].includes(p.num) || SV.individuos(m.login, p.num).length) return;
-              g[m.login].push(p.num); gravar("usum_iniciais_ganhos", g);
+            // chave própria: a troca de parceiro (mudar) já usou a chave desta mensagem, e com a mesma chave o inicial nunca era dado
+            umaVez({ id: (m.id || m.login + ":" + m.texto) + ":inicial" }, () => {
+              const g = ler(chaveIni, {}); g[m.login] = g[m.login] || [];
+              if (g[m.login].includes(p.num) || jaTem()) return;
+              g[m.login].push(p.num); gravar(chaveIni, g);
               SV.guardar(m.login, m.nome, p.num, p.shiny);
             });
           }
@@ -791,8 +804,8 @@ function imgPikachuPichado(p, emo) {
           umaVez(m, () => {
             const a1 = SV.tirarUm(pd.de, pd.dou.num, pd.dou.shiny, pd.dou.qual), a2 = SV.tirarUm(m.login, quero.num, quero.shiny, quero.qual);
             if (!a1 || !a2) return;
-            SV.guardar(m.login, m.nome, recebeEu, !!a1.ind.s, a1.ind.iv, a1.ind.a, a1.ind.n, a1.ind.f || "");   // chega com os mesmos status, apelido, natureza e forma (ex: Kecleon roxo)
-            SV.guardar(pd.de, nomeEle, recebeEle, !!a2.ind.s, a2.ind.iv, a2.ind.a, a2.ind.n, a2.ind.f || "");
+            SV.guardar(m.login, m.nome, recebeEu, !!a1.ind.s, a1.ind.iv, a1.ind.a, a1.ind.n, a1.ind.f || "", { tp: a1.ind.tp });   // chega com os mesmos status, apelido, natureza e forma (ex: Kecleon roxo)
+            SV.guardar(pd.de, nomeEle, recebeEle, !!a2.ind.s, a2.ind.iv, a2.ind.a, a2.ind.n, a2.ind.f || "", { tp: a2.ind.tp });
             const pa = ler("usum_parceiros", {});   // se deu o último da espécie que era o parceiro, vira ovo
             if (a1.acabou && pa[pd.de] && pa[pd.de].num === pd.dou.num) delete pa[pd.de];
             if (a2.acabou && pa[m.login] && pa[m.login].num === quero.num) delete pa[m.login];
@@ -853,7 +866,7 @@ function imgPikachuPichado(p, emo) {
         const NOMES = { bronze: "bronze", prata: "prata", silver: "prata", ouro: "ouro", gold: "ouro", esmeralda: "esmeralda", emerald: "esmeralda",
           arcoiris: "arcoiris", rainbow: "arcoiris", shiny: "shiny", brilhante: "shiny", neon: "arcoiris", arcoirisneon: "arcoiris", nenhuma: "nenhuma", nenhum: "nenhuma", sem: "nenhuma", off: "nenhuma", tirar: "nenhuma",
           auto: "auto", automatica: "auto", melhor: "auto", raid: "raid", rancho: "rancho", dojo: "dojo", bits: "bits", moeda: "bits", torre: "torre", torredealola: "torre", alola: "torre",
-          pedras: "pedras", joias: "pedras", joia: "pedras", infinito: "pedras", joiasdoinfinito: "pedras", pedrasdoinfinito: "pedras", manopla: "pedras", gems: "pedras", flame: "flame", flames: "flame", chamas: "flame", chama: "flame", blade: "blade", elektra: "elektra", xmen: "xmen", spider: "spider", spiderman: "spider", ghost: "ghost", ghostrider: "ghost", avengers: "avengers", vingadores: "avengers", "capmarvel": "capmarvel", "capita": "capmarvel", "capitamarvel": "capmarvel", "captainmarvel": "capmarvel", "carol": "capmarvel", "capamerica": "capamerica", "capitao": "capamerica", "capitaoamerica": "capamerica", "cap": "capamerica", "captain": "capamerica", "captainamerica": "capamerica", "america": "capamerica", thanos: "thanos", tanos: "thanos", thor: "thor", mjolnir: "thor", hulk: "hulk", hulkesmaga: "hulk", ironman: "ironman", iron: "ironman", homemdeferro: "ironman", natal: "natal", anonovo: "anonovo", ano: "anonovo", reveillon: "anonovo", virada: "anonovo", fogos: "anonovo", natalina: "natal", christmas: "natal", xmas: "natal", noel: "natal", pride: "pride", orgulho: "pride", britney: "britney", brit: "britney", beautifulthing: "beautiful", joyride: "joyride", necrozma: "necrozma", ultranecrozma: "necrozma", usum: "necrozma", prisma: "necrozma", xy: "xy", kalos: "xy", xerneas: "xy", yveltal: "xy", anipoke: "anipoke", ash: "anipoke", anime: "anipoke", goh: "goh", gou: "goh", koharu: "koharu", chloe: "koharu", japao: "japao", japones: "japao", nihon: "japao", sakura: "japao", brasil: "brasil", brazil: "brasil", lgbt: "pride", lgbtqia: "pride", quarteto: "quarteto", quartetofantastico: "quarteto", fantastic: "quarteto", f4: "quarteto", wolverine: "wolverine", logan: "wolverine", carcaju: "wolverine", punisher: "punisher", justiceiro: "punisher", venom: "venom", simbionte: "simbionte", gosma: "simbionte", venomgosma: "simbionte", morbius: "morbius", morbio: "morbius", vampiro: "morbius", deadpool: "deadpool", wade: "deadpool", eternals: "eternals", eternos: "eternals", guardioes: "guardioes", guardioesdagalaxia: "guardioes", guardians: "guardioes", gotg: "guardioes", starlord: "guardioes", phoenix: "phoenix", fenix: "phoenix", jeangrey: "phoenix", jean: "phoenix", antman: "antman", homemformiga: "antman", formiga: "antman", scottlang: "antman", pantera: "pantera", panteranegra: "pantera", blackpanther: "pantera", wakanda: "pantera", tchalla: "pantera", thunderbolts: "thunderbolts", thunderbolt: "thunderbolts", raio: "thunderbolts", strange: "strange", doutorestranho: "strange", irmandade: "irmandade", shangchi: "shangchi", kraven: "kraven", cacador: "kraven", lobisomem: "lobisomem", werewolf: "lobisomem", lobo: "lobisomem", shang: "shangchi", dezaneis: "shangchi", irmandademutante: "irmandade", brotherhood: "irmandade", magneto: "irmandade", night: "night", noite: "night", manha: "manha", morning: "manha", dia: "manha", tarde: "tarde", sunset: "tarde", pordosol: "tarde", love: "love", amor: "love", romance: "love", doctorstrange: "strange", drstrange: "strange", estranho: "strange", normal: "tp-normal", lutador: "tp-lutador", lutadora: "tp-lutador", luta: "tp-lutador", fighting: "tp-lutador", voador: "tp-voador", voadora: "tp-voador", voo: "tp-voador", flying: "tp-voador", veneno: "tp-veneno", venenoso: "tp-veneno", poison: "tp-veneno", terra: "tp-terra", chao: "tp-terra", ground: "tp-terra", pedra: "tp-pedra", rocha: "tp-pedra", rock: "tp-pedra", inseto: "tp-inseto", bug: "tp-inseto", fantasma: "tp-fantasma", assombracao: "tp-fantasma", metal: "tp-metal", aco: "tp-metal", steel: "tp-metal", fogo: "tp-fogo", fire: "tp-fogo", agua: "tp-agua", water: "tp-agua", planta: "tp-planta", grama: "tp-planta", grass: "tp-planta", eletrico: "tp-eletrico", eletrica: "tp-eletrico", electric: "tp-eletrico", eletric: "tp-eletrico", psiquico: "tp-psiquico", psiquica: "tp-psiquico", psychic: "tp-psiquico", gelo: "tp-gelo", ice: "tp-gelo", dragao: "tp-dragao", dragon: "tp-dragao", sombrio: "tp-sombrio", sombria: "tp-sombrio", noturno: "tp-sombrio", dark: "tp-sombrio", fada: "tp-fada", fairy: "tp-fada" };
+          pedras: "pedras", joias: "pedras", joia: "pedras", infinito: "pedras", joiasdoinfinito: "pedras", pedrasdoinfinito: "pedras", manopla: "pedras", gems: "pedras", flame: "flame", flames: "flame", chamas: "flame", chama: "flame", blade: "blade", elektra: "elektra", xmen: "xmen", spider: "spider", spiderman: "spider", ghost: "ghost", ghostrider: "ghost", avengers: "avengers", vingadores: "avengers", "capmarvel": "capmarvel", "capita": "capmarvel", "capitamarvel": "capmarvel", "captainmarvel": "capmarvel", "carol": "capmarvel", "capamerica": "capamerica", "capitao": "capamerica", "capitaoamerica": "capamerica", "cap": "capamerica", "captain": "capamerica", "captainamerica": "capamerica", "america": "capamerica", thanos: "thanos", tanos: "thanos", thor: "thor", mjolnir: "thor", hulk: "hulk", hulkesmaga: "hulk", ironman: "ironman", iron: "ironman", homemdeferro: "ironman", natal: "natal", anonovo: "anonovo", ano: "anonovo", reveillon: "anonovo", virada: "anonovo", fogos: "anonovo", natalina: "natal", christmas: "natal", xmas: "natal", noel: "natal", pride: "pride", orgulho: "pride", britney: "britney", brit: "britney", beautifulthing: "beautiful", joyride: "joyride", necrozma: "necrozma", ultranecrozma: "necrozma", usum: "necrozma", prisma: "necrozma", xy: "xy", kalos: "xy", xerneas: "xy", bw: "bw", blackwhite: "bw", blackewhite: "bw", unova: "bw", reshiram: "bw", zekrom: "bw", yveltal: "xy", anipoke: "anipoke", ash: "anipoke", anime: "anipoke", goh: "goh", gou: "goh", koharu: "koharu", chloe: "koharu", japao: "japao", japones: "japao", nihon: "japao", sakura: "japao", brasil: "brasil", brazil: "brasil", lgbt: "pride", lgbtqia: "pride", quarteto: "quarteto", quartetofantastico: "quarteto", fantastic: "quarteto", f4: "quarteto", wolverine: "wolverine", logan: "wolverine", carcaju: "wolverine", punisher: "punisher", justiceiro: "punisher", venom: "venom", simbionte: "simbionte", gosma: "simbionte", venomgosma: "simbionte", morbius: "morbius", morbio: "morbius", vampiro: "morbius", deadpool: "deadpool", wade: "deadpool", eternals: "eternals", eternos: "eternals", guardioes: "guardioes", guardioesdagalaxia: "guardioes", guardians: "guardioes", gotg: "guardioes", starlord: "guardioes", phoenix: "phoenix", fenix: "phoenix", jeangrey: "phoenix", jean: "phoenix", antman: "antman", homemformiga: "antman", formiga: "antman", scottlang: "antman", pantera: "pantera", panteranegra: "pantera", blackpanther: "pantera", wakanda: "pantera", tchalla: "pantera", thunderbolts: "thunderbolts", thunderbolt: "thunderbolts", raio: "thunderbolts", strange: "strange", doutorestranho: "strange", irmandade: "irmandade", shangchi: "shangchi", kraven: "kraven", cacador: "kraven", lobisomem: "lobisomem", werewolf: "lobisomem", lobo: "lobisomem", shang: "shangchi", dezaneis: "shangchi", irmandademutante: "irmandade", brotherhood: "irmandade", magneto: "irmandade", night: "night", noite: "night", manha: "manha", morning: "manha", dia: "manha", tarde: "tarde", sunset: "tarde", pordosol: "tarde", love: "love", amor: "love", romance: "love", doctorstrange: "strange", drstrange: "strange", estranho: "strange", normal: "tp-normal", lutador: "tp-lutador", lutadora: "tp-lutador", luta: "tp-lutador", fighting: "tp-lutador", voador: "tp-voador", voadora: "tp-voador", voo: "tp-voador", flying: "tp-voador", veneno: "tp-veneno", venenoso: "tp-veneno", poison: "tp-veneno", terra: "tp-terra", chao: "tp-terra", ground: "tp-terra", pedra: "tp-pedra", rocha: "tp-pedra", rock: "tp-pedra", inseto: "tp-inseto", bug: "tp-inseto", fantasma: "tp-fantasma", assombracao: "tp-fantasma", metal: "tp-metal", aco: "tp-metal", steel: "tp-metal", fogo: "tp-fogo", fire: "tp-fogo", agua: "tp-agua", water: "tp-agua", planta: "tp-planta", grama: "tp-planta", grass: "tp-planta", eletrico: "tp-eletrico", eletrica: "tp-eletrico", electric: "tp-eletrico", eletric: "tp-eletrico", psiquico: "tp-psiquico", psiquica: "tp-psiquico", psychic: "tp-psiquico", gelo: "tp-gelo", ice: "tp-gelo", dragao: "tp-dragao", dragon: "tp-dragao", sombrio: "tp-sombrio", sombria: "tp-sombrio", noturno: "tp-sombrio", dark: "tp-sombrio", fada: "tp-fada", fairy: "tp-fada" };
         const alvo = NOMES[arg];
         if (!arg || !alvo) {
           aviso(t, lib.length ? `<b>${esc(m.nome)}</b>, bordas de ${esc(pn)}: ${lib.map((b) => "<b>" + b.nome + "</b>").join(", ")} · use <b>!borda prata</b>, <b>!borda nenhuma</b> ou <b>!borda auto</b>`
@@ -1131,7 +1144,9 @@ function imgPikachuPichado(p, emo) {
         // XP: cada mensagem na live dá 3 XP para o parceiro E para o resto do time salvo (!meutime / ⭐ Time), até 6 Pokémon
         // (no máximo 1 vez a cada 15 s por pessoa). Só o parceiro avisa a cada 5 níveis; o resto avisa quando libera evolução ou chega no 100.
         const pcv = ler("usum_parceiros", {})[m.login], SVx = USUM.selvagens;
-        if (SVx && SVx.ganharXP && !(USUM.offline && USUM.offline())) {
+        // na temporada (config.js → temporada) conversar não dá mais XP: quem sobe nível é a Horda (xpConversaNaTemporada: true liga de novo)
+        const semXpConversa = SVx && SVx.temporada && SVx.temporada() && !(window.USUM_CONFIG || {}).xpConversaNaTemporada;
+        if (SVx && SVx.ganharXP && !semXpConversa && !(USUM.offline && USUM.offline())) {
           const ux = ler("usum_xp_ult", {});
           if (Date.now() - (ux[m.login] || 0) >= 15000) {
             ux[m.login] = Date.now(); gravar("usum_xp_ult", ux);
@@ -1164,6 +1179,7 @@ function imgPikachuPichado(p, emo) {
       if (m.vip) badges += '<span class="badge b-vip">VIP</span>';
       if (m.sub && !m.dono) badges += '<span class="badge b-sub">Sub</span>';
       const chip = cine ? (cor === "sol" ? '<span class="chip sol">♥ Gostei</span>' : cor === "lua" ? '<span class="chip lua">✖ Não gostei</span>' : "")
+        : cor === "bw-black" ? '<span class="chip bwb">⚡ Black</span>' : cor === "bw-white" ? '<span class="chip bww">White 🔥</span>'
         : time === "sol" ? '<span class="chip sol">☀ Sol</span>' : time === "lua" ? '<span class="chip lua">☾ Lua</span>' : "";
       d.innerHTML = `<div class="marca"></div>${CFG.mostrarParceiro ? '<div class="av-caixa"><div class="av"></div><div class="encaixe"></div></div>' : ""}
         <div class="corpo"><div class="quem"><span class="nome">${esc(m.nome)}</span>${chip}${badges}</div>${amizadeHtml(m, txt)}<div class="texto">${html}</div></div>`;
@@ -1182,6 +1198,9 @@ function imgPikachuPichado(p, emo) {
       let bolha = USUM.rancho && USUM.rancho.bolhaDe ? USUM.rancho.bolhaDe(m.login) : "";
       if ((bolha === "beautiful" || bolha === "joyride") && !cine) bolha = "";   // Beautiful Thing é só do Cineminha: fora dele a pessoa aparece com a bolha normal
       if (cine && bolha && !FILMES_CINE.includes(bolha)) bolha = "";   // no Cineminha só aparecem bolhas de filme (as outras ficam no cartão normal do cinema)
+      // bolha Yin-Yang: é o cartão da equipe Black ou White (a cor vem do time que a pessoa escolheu)
+      if (bolha === "yinyang") { const e = ((ler("bw_equipes", {})[m.login] || {}).e) || ""; bolha = "";
+        if (e === "black" || e === "white") { d.classList.remove("sol", "lua", "neutro", "bw-black", "bw-white"); d.classList.add("bw-" + e); } }
       if (bolha) d.classList.add("bolha-" + bolha);
       // Cineminha + Beautiful Thing: etiqueta do filme embaixo do nome
       if (bolha === "beautiful") d.querySelector(".quem").insertAdjacentHTML("afterend", '<div class="bt-tag"><span>🏳️‍🌈</span>Beautiful Thing</div>');
@@ -1224,6 +1243,8 @@ function imgPikachuPichado(p, emo) {
         if (b && b.id === "necrozma") d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="nz-prisma"></span><span class="nz-orbita"><i></i><i></i><i></i></span>');
         // borda X e Y (!xerneas, !yveltal): anel azul e vermelho, selo X·Y no canto, folha e pena em órbita
         if (b && b.id === "xy") d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="xy-selo"></span><span class="xy-orbita"><i></i><i></i><i></i></span>');
+        // borda Black e White (!reshiram, !zekrom): anel metade branco e metade preto girando, selo ☯ no canto, Light Stone e Dark Stone em órbita
+        if (b && b.id === "bw") d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="bw-selo"></span><span class="bw-orbita"><i></i><i></i><i></i></span>');
         // bordas de TIPO (!bolha fogo...): o ícone do tipo no canto e faíscas da cor do tipo em órbita
         if (b && b.id && b.id.startsWith("tp-")) d.querySelector(".av-caixa").insertAdjacentHTML("beforeend", '<span class="tp-fx' + (["fogo", "veneno", "dragao", "terra", "inseto", "voador", "fantasma"].includes(b.id.slice(3)) ? " faixa" : "") + '"></span><span class="tp-selo"></span><span class="tp-orbita"><i></i><i></i><i></i></span>');
         // borda Brasil: as cinco estrelas do Cruzeiro do Sul em órbita
