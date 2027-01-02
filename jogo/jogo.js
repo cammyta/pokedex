@@ -1358,7 +1358,8 @@ let _mapaLive = null;
 /* Pokébolas de Horda: só servem na Horda de Unova da live (não capturam aqui no jogo). Bem mais baratas, pagas com ₽ da Horda
    (que vem de derrotar inimigos na Horda e de soltar Pokémon na live). Os mesmos preços do overlay (core/rancho.js). */
 const BOLAS_HORDA = { "poke-ball": { n: "Poké Ball", p: 5, d: "a básica" }, "great-ball": { n: "Great Ball", p: 15, d: "1,5x de chance" }, "ultra-ball": { n: "Ultra Ball", p: 30, d: "2x de chance" },
-  "quick-ball": { n: "Quick Ball", p: 20, d: "2,5x em quem caiu rápido" }, "dusk-ball": { n: "Dusk Ball", p: 20, d: "2,5x em caverna e à noite" }, "net-ball": { n: "Net Ball", p: 20, d: "2,5x em Água e Inseto" } };
+  "quick-ball": { n: "Quick Ball", p: 20, d: "2,5x em quem caiu rápido" }, "dusk-ball": { n: "Dusk Ball", p: 20, d: "2,5x em caverna e à noite" }, "net-ball": { n: "Net Ball", p: 20, d: "2,5x em Água e Inseto" },
+  "dream-ball": { n: "Dream Ball", p: 20, d: "2,5x em Psíquico e Fada" } };
 const ehDaHorda = (k) => k === "₽ da Horda" || / de Horda$/.test(k) || /^Horda equipada: /.test(k);
 function mapaLive() { if (_mapaLive) return _mapaLive; const m = {};
   for (const b of ["Great", "Ultra", "Master", "Quick", "Timer", "Repeat", "Nest", "Net", "Dive", "Dusk", "Dream", "Beast", "Safari", "Sport", "Luxury", "Heal", "Cherish", "Level", "Lure", "Moon", "Friend", "Love", "Heavy", "Fast"]) m[b + " Ball"] = ["mochila", b.toLowerCase()];
@@ -1790,7 +1791,7 @@ const BOLAS = {
   "Net Ball": { img: "net", live: 1, txt: "3,5x em Água ou Inseto.", f: (b) => (POKES[b.sel.k].tipos.some((t) => t === "Água" || t === "Inseto") ? 3.5 : 1) },
   "Dive Ball": { img: "dive", live: 1, txt: "3,5x em Água.", f: (b) => (POKES[b.sel.k].tipos.includes("Água") ? 3.5 : 1) },
   "Dusk Ball": { img: "dusk", live: 1, txt: "3x de noite.", f: () => (periodo() === "noite" ? 3 : 1) },
-  "Dream Ball": { img: "dream", live: 1, m: 1, txt: "Chance normal." },
+  "Dream Ball": { img: "dream", live: 1, txt: "4x em Psíquico ou Fada (na live também).", f: (b) => (POKES[b.sel.k].tipos.some((t) => t === "Psíquico" || t === "Fada") ? 4 : 1) },
   "Beast Ball": { img: "beast", live: 1, m: 0.1, txt: "Feita para Ultra Beasts: nos outros é bem fraca." },
   "Safari Ball": { img: "safari", live: 1, m: 1.5, txt: "1,5x a chance." },
   "Sport Ball": { img: "sport", live: 1, m: 1.5, txt: "1,5x a chance." },
@@ -2377,7 +2378,7 @@ function painelCentro() {
 
 /* ---------- loja ---------- */
 const LOJA = [
-  ["Pokébolas", [["Poké Ball", 200], ["Great Ball", 600], ["Ultra Ball", 1200]]],
+  ["Pokébolas", [["Poké Ball", 200], ["Great Ball", 600], ["Ultra Ball", 1200], ["Dream Ball", 800]]],
   ["Sementes de Apricorn (planta na horta do rancho)", APRICORNS.map((c) => ["Semente " + c, 150])],
   ["Berries (planta na horta: sempre colhe 2 · 20 viram 1 Rare Candy na Forja)", [["Oran Berry", 120]]],
   ["Pesca (a Vara Boa fisga mais rápido e pega Pokémon de nível maior)", [["Vara Boa", 1500]]]
