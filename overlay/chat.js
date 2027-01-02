@@ -400,7 +400,7 @@ function imgPikachuPichado(p, emo) {
       } else if (ev.tipo === "evoluiu") {
         d.className = "aviso captura" + (ev.shiny ? " shiny" : "");
         const im = USUM.imgPokemon({ num: ev.num, forma: USUM.formaRegional(ev.num), shiny: ev.shiny }, "Joyous"); im.className = "ret"; d.appendChild(im);
-        d.insertAdjacentHTML("beforeend", `<span class="t">O ${esc(ev.de)} de <b>${esc(ev.nome)}</b> evoluiu para <b>${esc(ev.para)}</b>!${ev.item ? " (usou " + esc(ev.item) + ")" : ""}</span>`);
+        d.insertAdjacentHTML("beforeend", `<span class="t">O ${esc(ev.de)} de <b>${esc(ev.nome)}</b> evoluiu para <b>${esc(ev.para)}</b>!${ev.item ? " (usou " + esc(ev.item) + ")" : ""}${ev.golpe ? " Aprendeu <b>" + esc(ev.golpe) + "</b>!" : ""}</span>`);
       } else if (ev.tipo === "checkin") {
         // cartão de check-in: primeira mensagem da live
         d.className = "aviso checkin " + (times()[ev.login] || "");
@@ -414,8 +414,8 @@ function imgPikachuPichado(p, emo) {
         d.insertAdjacentHTML("beforeend", `<span class="t">${ev.html}</span>`);
       } else if (ev.tipo === "naoevolui" && ev.motivo === "requisitos") {
         d.className = "aviso";
-        const pt = [ev.precisaNv ? `chegar no <b>nível ${ev.precisaNv}</b> (ele está no nível ${ev.nivel}: converse no chat para ele ganhar XP, veja com <b>!nivel</b>)` : "", ev.item ? `ter uma <b>${esc(ev.item)}</b> na mochila` : ""].filter(Boolean);
-        d.innerHTML = `<span class="t"><b>${esc(ev.nome)}</b>, para ${esc(ev.de || "")} evoluir para ${esc(ev.pnome || "")} ele precisa ${pt.join(" e ")} (o streamer pode devolver os pontos)</span>`;
+        const pt = [ev.precisaNv ? `chegar no <b>nível ${ev.precisaNv}</b> (ele está no nível ${ev.nivel}: ${ev.temporada ? "lute na Horda de Unova para ele ganhar XP" : "converse no chat para ele ganhar XP, veja com <b>!nivel</b>"})` : "", ev.item ? `ter uma <b>${esc(ev.item)}</b> na mochila` : ""].filter(Boolean);
+        d.innerHTML = `<span class="t"><b>${esc(ev.nome)}</b>, para ${esc(ev.de || "")} evoluir para ${esc(ev.pnome || "")} ele precisa ${pt.join(" e ")}${ev.temporada ? "" : " (o streamer pode devolver os pontos)"}</span>`;
       } else if (ev.tipo === "naoevolui") {
         d.className = "aviso";
         d.innerHTML = ev.motivo === "convivio"
@@ -954,8 +954,11 @@ function imgPikachuPichado(p, emo) {
           // essência do rancho: quantos (e quais) vão ser soltos
           const lis = SV.individuos(m.login, pd.num), sai = pd.qual === "todos" ? lis : [SV.escolher(lis, pd.qual, false)].filter(Boolean);
           const ess = R ? R.essenciaPorSoltar(sai) : 0;
+          // temporada (Black e White): soltar dá ₽ da Horda (10 cada, shiny 100) para comprar Pokébolas de Horda
+          const temp = SV.temporada && SV.temporada(), dinH = temp && R && R.hordaGanhar ? sai.reduce((a, x) => a + (x && x.s ? 100 : 10), 0) : 0;
           umaVez(m, () => {
             if (ess) R.ganharEssencia(m.login, m.nome, ess);
+            if (dinH) R.hordaGanhar(m.login, dinH);
             const r0 = SV.soltar(m.login, pd.num, pd.qual);
             if (r0 && r0.acabou) {   // não sobrou nenhum: perde a fotinha (volta a ser ovo) e sai do time da live
               const pa = ler("usum_parceiros", {});
@@ -965,7 +968,7 @@ function imgPikachuPichado(p, emo) {
             }
             const r = ler("usum_release", {}); delete r[m.login]; gravar("usum_release", r);
           });
-          aviso(t, `<b>${esc(m.nome)}</b> soltou ${pd.qual === "todos" ? "todos os " : ""}${esc(nomeP)}${pd.forca != null ? ` (força ${pd.forca}%)` : ""}. Tchau! 👋${ess ? ` <small>+${ess} essência ✨</small>` : ""}`, { num: pd.num, forma: USUM.formaRegional(pd.num), shiny: false });
+          aviso(t, `<b>${esc(m.nome)}</b> soltou ${pd.qual === "todos" ? "todos os " : ""}${esc(nomeP)}${pd.forca != null ? ` (força ${pd.forca}%)` : ""}. Tchau! 👋${ess ? ` <small>+${ess} essência ✨</small>` : ""}${dinH ? ` <small>+${dinH} ₽ da Horda 💰</small>` : ""}`, { num: pd.num, forma: USUM.formaRegional(pd.num), shiny: false });
         };
         if (/^(sim|confirmar|confirmo|s)$/i.test(arg)) {
           const pd = pend[m.login];
@@ -1107,6 +1110,9 @@ function imgPikachuPichado(p, emo) {
           : "só Poké Balls. Compre Great, Ultra, Quick ou Master Ball com pontos do canal") + `</span>`;
         adicionar(d); return;
       }
+      // temporada (Black e White): todo mundo evolui o parceiro com !evoluir, só precisa do nível (sem pedra, item ou troca)
+      { const SVt = USUM.selvagens; if (cmd === "!evoluir" && SVt && SVt.temporada && SVt.temporada() && !/^!evoluir2?\s+[1-6]\b/.test(low)) {
+        umaVez(m, () => { if (USUM.rancho) USUM.rancho.evoluir({ login: m.login, nome: m.nome, texto: txt.slice(cmd.length).trim(), semItem: true }); }); return; } }
       // o streamer evolui o parceiro sem gastar pontos do canal: !evoluir (ou !evoluir raichu). Nível e item continuam valendo.
       // (!evoluir 3 lycanroc, com número, é o do time do jogo: fica com o party.js)
       if (cmd === "!evoluir" && m.dono && !/^!evoluir2?\s+[1-6]\b/.test(low)) {
