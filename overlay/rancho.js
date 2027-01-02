@@ -262,7 +262,7 @@
     gravar("usum_parceiros", todos);
     // o próprio Pokémon evolui: sai da caixa e volta como a evolução, com a mesma força, natureza, apelido, nível e golpe
     if (melhor) SV.tirarUm(opc.login, parc.num, !!parc.shiny, pos + 1);
-    SV.guardar(opc.login, opc.nome, alvo, !!parc.shiny, melhor && melhor.iv, melhor && melhor.a, melhor ? melhor.n : undefined, melhor && melhor.f, { lv: nivel, xp: melhor && melhor.xp, m: melhor && melhor.m, m2: melhor && melhor.m2, m3: melhor && melhor.m3, m4: melhor && melhor.m4, ev: melhor && melhor.ev, hi: melhor && melhor.hi, fv: melhor && melhor.fv, t: melhor && melhor.t });
+    SV.guardar(opc.login, opc.nome, alvo, !!parc.shiny, melhor && melhor.iv, melhor && melhor.a, melhor ? melhor.n : undefined, melhor && melhor.f, { lv: nivel, xp: melhor && melhor.xp, m: melhor && melhor.m, m2: melhor && melhor.m2, m3: melhor && melhor.m3, m4: melhor && melhor.m4, ev: melhor && melhor.ev, hi: melhor && melhor.hi, fv: melhor && melhor.fv, t: melhor && melhor.t, tp: melhor && melhor.tp });
     try { SV.consertarTimes(opc.login); } catch (e) {}   // o time salvo passa a ter a evolução
     publicarEv({ tipo: "evoluiu", login: opc.login, nome: opc.nome, de, para, num: alvo, shiny: !!parc.shiny, item: item ? ITENS[item].n : "", nivel });
     return true;
@@ -798,6 +798,10 @@
     lunala: { n: "Lunala", ic: "🌙", como: "esteja no chat quando o Camaleão ou o Quarty liberar com !lunala", ganhou: "estava no chat quando liberaram" },
     xerneas: { n: "Xerneas", ic: "🦌", como: "esteja no chat quando o Camaleão ou o Quarty liberar com !xerneas", ganhou: "estava no chat quando liberaram" },
     yveltal: { n: "Yveltal", ic: "🦅", como: "esteja no chat quando o Camaleão ou o Quarty liberar com !yveltal", ganhou: "estava no chat quando liberaram" },
+    reshiram: { n: "Reshiram", ic: "🤍", como: "esteja no chat quando o Camaleão, o Quarty ou a Purple liberar com !reshiram", ganhou: "estava no chat quando liberaram" },
+    zekrom: { n: "Zekrom", ic: "🖤", como: "esteja no chat quando o Camaleão, o Quarty ou a Purple liberar com !zekrom", ganhou: "estava no chat quando liberaram" },
+    yinyang: { n: "Yin-Yang", ic: "☯️", como: "entre na Equipe Black (!black) ou White (!white)", ganhou: "entrou numa equipe de Black e White" },
+    bestwishes: { n: "Best Wishes", ic: "🧢", como: "digite !bestwishes no chat", ganhou: "digitou !bestwishes" },
     switch: { n: "Switch", ic: "🎮", como: "registre seu friend code com !fc SW-1234-5678-9012 (ele aparece embaixo das suas mensagens)", ganhou: "registrou o friend code" },
     mario: { n: "Mario", ic: "🍄", como: "registre seu friend code com !fc SW-1234-5678-9012", ganhou: "registrou o friend code" },
     "tp-normal": { n: "Tipo Normal", ic: "⚪", como: "digite !bolha normal no chat", ganhou: "digitou !bolha normal" },
@@ -1191,7 +1195,7 @@
           const pc = ler("usum_parceiros", {})[L];
           if (pc && pc.num) { const pf = ler("usum_perfil", {}), e = pf[L] = pf[L] || {}; e.bordas = e.bordas || {}; e.bordas[pc.num] = TP; gravar("usum_perfil", pf); }
           return publicar("ic:casa", `${BOLHAS[TP].ic} <b>${esc(N)}</b> agora usa a bolha e a borda <b>${BOLHAS[TP].n}</b>!`, L); } }
-      const id = /^(equipe|time|sol|lua|nenhuma|padrao)$/.test(a) ? "" : Object.keys(BOLHAS).find((k) => k === "beautiful" ? a.replace(/ /g, "") === "beautifulthing" : k === "joyride" ? a.replace(/ /g, "") === "joyride" : k === "anonovo" ? /^(ano ?novo|reveillon|réveillon|virada|fogos|2027)$/.test(a) : (a.startsWith(k.slice(0, 4)) || limpa(BOLHAS[k].n).startsWith(a)));   // filme do Cineminha: só com o nome inteiro
+      const id = /^(equipe|time|sol|lua|nenhuma|padrao)$/.test(a) ? "" : Object.keys(BOLHAS).find((k) => k === "yinyang" ? /^(yin|ying|bw|black ?e? ?white)/.test(a) : k === "beautiful" ? a.replace(/ /g, "") === "beautifulthing" : k === "joyride" ? a.replace(/ /g, "") === "joyride" : k === "anonovo" ? /^(ano ?novo|reveillon|réveillon|virada|fogos|2027)$/.test(a) : (a.startsWith(k.slice(0, 4)) || limpa(BOLHAS[k].n).startsWith(a)));   // filme do Cineminha: só com o nome inteiro
       if (id === undefined) return publicar("ic:casa", `<b>${esc(N)}</b>, não conheço essa bolha. Use <b>!bolha ${Object.keys(BOLHAS).join("</b>, <b>!bolha ")}</b> ou <b>!bolha equipe</b>`, L);
       if (id && !tem.includes(id)) return publicar("ic:casa", `<b>${esc(N)}</b>, você ainda não tem a bolha ${BOLHAS[id].n}: ${BOLHAS[id].como}`, L);
       const todos = ler("usum_bolhas", {}); todos[L] = Object.assign({ tem: [] }, todos[L], { usa: id }); gravar("usum_bolhas", todos);
