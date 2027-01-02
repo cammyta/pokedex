@@ -155,6 +155,27 @@
     r.it = r.it || {}; const v = fn(r); gravar("usum_rancho", todos); return v;
   }
   const qtd = (login, id) => ((rancho(login).it || {})[id]) || 0;
+  /* ---------- Horda (Black e White): carteira própria (₽ da Horda) e Pokébolas de Horda, separadas das bolas da grama.
+     Ficam nos itens do rancho (horda-din, horda-b-<bola>, horda-eq-<bola>): o servidor leva para o Camaleão Online, onde a
+     pessoa compra (na loja da cidade, bem mais barato) e escolhe qual bola fica equipada na Horda. */
+  const BOLAS_HORDA = { "poke-ball": { n: "Poké Ball", p: 5, x: 1 }, "great-ball": { n: "Great Ball", p: 15, x: 1.5 }, "ultra-ball": { n: "Ultra Ball", p: 30, x: 2 },
+    "quick-ball": { n: "Quick Ball", p: 20, x: 1, quick: 1 }, "dusk-ball": { n: "Dusk Ball", p: 20, x: 1, dusk: 1 }, "net-ball": { n: "Net Ball", p: 20, x: 1, net: 1 } };
+  function hordaCarteira(login) {
+    const it = rancho(login).it || {}, bolas = {}; let eq = "";
+    for (const id in BOLAS_HORDA) { bolas[id] = it["horda-b-" + id] || 0; if (it["horda-eq-" + id]) eq = id; }
+    return { din: it["horda-din"] || 0, bolas, eq };
+  }
+  const hordaGanhar = (login, n) => { n = Math.round(n); if (n > 0) dar(login, "horda-din", n); };
+  function hordaEquipar(login, id) { if (!BOLAS_HORDA[id]) return false; mudarR(login, (r) => { for (const k in BOLAS_HORDA) delete r.it["horda-eq-" + k]; r.it["horda-eq-" + id] = 1; }); return true; }
+  // a bola que vai ser usada na Horda: a equipada (se ainda tem) ou "" = Poké Ball grátis (chance menor)
+  function hordaBolaDaVez(login) { const c = hordaCarteira(login); return c.eq && c.bolas[c.eq] > 0 ? c.eq : ""; }
+  const hordaGastar = (login, id) => { if (id && qtd(login, "horda-b-" + id) > 0) dar(login, "horda-b-" + id, -1); };
+  function hordaComprar(login, id, q) {
+    const B = BOLAS_HORDA[id]; q = Math.max(1, Math.min(50, q | 0)); if (!B) return { erro: "bola" };
+    const custo = B.p * q; if (qtd(login, "horda-din") < custo) return { erro: "dinheiro", custo, tem: qtd(login, "horda-din") };
+    dar(login, "horda-din", -custo); dar(login, "horda-b-" + id, q); return { ok: 1, custo, q };
+  }
+  const acharBolaHorda = (t) => { const a = limpa(t).replace(/ ?ball$/, "").replace(/ /g, ""); return Object.keys(BOLAS_HORDA).find((k) => k.replace("-ball", "") === a || limpa(BOLAS_HORDA[k].n).replace(/ /g, "").startsWith(a)) || ""; };
   function dar(login, id, n) { return mudarR(login, (r) => { r.it[id] = Math.max(0, (r.it[id] || 0) + n); if (!r.it[id]) delete r.it[id]; return r.it[id] || 0; }); }
   const temTudo = (login, custo) => Object.entries(custo).every(([id, n]) => qtd(login, id) >= n);
   function gastar(login, custo) { mudarR(login, (r) => Object.entries(custo).forEach(([id, n]) => { r.it[id] = (r.it[id] || 0) - n; if (r.it[id] <= 0) delete r.it[id]; })); }
@@ -247,24 +268,35 @@
     // o Pokémon de verdade: o melhor da caixa (shiny ou não, igual ao parceiro). O nível dele decide
     const lista = SV.individuos(opc.login, parc.num), pos = lista.findIndex((x) => !!x.s === !!parc.shiny);
     const melhor = pos >= 0 ? lista[pos] : null, nivel = melhor ? SV.nivelDe(melhor, parc.num) : 1;
-    const pode = (f) => nivel >= SV.nivelParaEvoluir(f) && (!itemParaEvoluir(f) || qtd(opc.login, itemParaEvoluir(f)) > 0);
+    // temporada (Black e White): !evoluir de qualquer um, sem pedra/item/troca; quem só evoluía com item precisa do nível 30
+    const semItem = !!opc.semItem, itemDe = (f) => (semItem ? "" : itemParaEvoluir(f)), nvDe = (f) => { const v = SV.nivelParaEvoluir(f); return semItem && !(v > 0) ? 30 : v; };
+    const pode = (f) => nivel >= nvDe(f) && (!itemDe(f) || qtd(opc.login, itemDe(f)) > 0);
     if (!alvo) { const ok = filhos.filter(pode); alvo = (ok.length ? ok : filhos)[Math.floor(Math.random() * (ok.length || filhos.length))]; }
     const de = USUM.nomeDe(parc.num), para = USUM.nomeDe(alvo);
-    const item = itemParaEvoluir(alvo);
+    const item = itemDe(alvo);
     // confere tudo de uma vez e avisa o que falta: nível, a pedra/item, ou os dois (quem evolui só com item não precisa de nível)
-    const precisaNv = SV.nivelParaEvoluir(alvo);
+    const precisaNv = nvDe(alvo);
     const faltaItem = !!item && qtd(opc.login, item) < 1, faltaNv = precisaNv > 0 && nivel < precisaNv;
-    if (faltaItem || faltaNv) { publicarEv({ tipo: "naoevolui", nome: opc.nome, motivo: "requisitos", de, pnome: para, precisaNv: faltaNv ? precisaNv : 0, nivel, item: faltaItem ? ITENS[item].n : "" }); return false; }
+    if (faltaItem || faltaNv) { publicarEv({ tipo: "naoevolui", nome: opc.nome, motivo: "requisitos", de, pnome: para, precisaNv: faltaNv ? precisaNv : 0, nivel, item: faltaItem ? ITENS[item].n : "", temporada: semItem }); return false; }
     if (SV.cheio(opc.login, alvo)) { publicarEv({ tipo: "naoevolui", nome: opc.nome, motivo: "cheio", pnome: para, limite: SV.C.limitePorEspecie }); return false; }
     if (item) dar(opc.login, item, -1);
     const todos = ler("usum_parceiros", {});
-    todos[opc.login] = { num: alvo, forma: (USUM.formaRegional ? USUM.formaRegional(alvo) : "") || (parc.forma && USUM.urlFormaHome && USUM.urlFormaHome(alvo, parc.forma, false) ? parc.forma : ""), shiny: !!parc.shiny };
+    todos[opc.login] = { num: alvo, forma: semItem ? "" : (USUM.formaRegional ? USUM.formaRegional(alvo) : "") || (parc.forma && USUM.urlFormaHome && USUM.urlFormaHome(alvo, parc.forma, false) ? parc.forma : ""), shiny: !!parc.shiny };
     gravar("usum_parceiros", todos);
     // o próprio Pokémon evolui: sai da caixa e volta como a evolução, com a mesma força, natureza, apelido, nível e golpe
     if (melhor) SV.tirarUm(opc.login, parc.num, !!parc.shiny, pos + 1);
     SV.guardar(opc.login, opc.nome, alvo, !!parc.shiny, melhor && melhor.iv, melhor && melhor.a, melhor ? melhor.n : undefined, melhor && melhor.f, { lv: nivel, xp: melhor && melhor.xp, m: melhor && melhor.m, m2: melhor && melhor.m2, m3: melhor && melhor.m3, m4: melhor && melhor.m4, ev: melhor && melhor.ev, hi: melhor && melhor.hi, fv: melhor && melhor.fv, t: melhor && melhor.t, tp: melhor && melhor.tp });
     try { SV.consertarTimes(opc.login); } catch (e) {}   // o time salvo passa a ter a evolução
-    publicarEv({ tipo: "evoluiu", login: opc.login, nome: opc.nome, de, para, num: alvo, shiny: !!parc.shiny, item: item ? ITENS[item].n : "", nivel });
+    // temporada: quem evolui aprende um golpe um pouco melhor (no lugar do golpe mais fraco)
+    let golpeNovo = "";
+    if (semItem && SV.golpeMelhor) try {
+      const cx = ler("usum_caixa", {}), e = cx[opc.login] && cx[opc.login].p[alvo], G = window.USUM_GOLPES || {};
+      const ind = e && (e.l || []).slice().reverse().find((x) => !melhor || x.t === melhor.t);
+      if (ind) { const K = ["m", "m2", "m3", "m4"], atuais = K.map((k) => ind[k]).filter((g) => g && G[g]), novo = SV.golpeMelhor(alvo, atuais);
+        if (novo) { const fraco = K.filter((k) => ind[k] && G[ind[k]]).sort((a, b) => G[ind[a]][1] - G[ind[b]][1])[0] || K.find((k) => !ind[k]) || "m4";
+          ind[fraco] = novo; golpeNovo = novo; gravar("usum_caixa", cx); } }
+    } catch (e) { console.error("[USUM] golpe da evolução", e); }
+    publicarEv({ tipo: "evoluiu", login: opc.login, nome: opc.nome, de, para, num: alvo, shiny: !!parc.shiny, item: item ? ITENS[item].n : "", nivel, golpe: golpeNovo });
     return true;
   }
 
@@ -953,7 +985,7 @@
   // Rancho Pokéfriends saiu da live: agora é a Vila Rancho do Camaleão Online. Ficam na live só a evolução e as bolhas.
   const RANCHO_NO_JOGO = true, avisoJogo = {};
   const RANCHO_FORA = /^!(itens|item|usar|forja|forjar|horta|plantar|colher|pescar|pesca|fazer|rancho|casa|receitas|daycare|creche|chocar|pedreira|minerar|mel|hipermel|apiario|apiário|tm|slot|dojo|treinar|segurar|equipar)\b/;
-  const CMD = /^!(evostatus|evolucao|evolução|comoevoluir|itens|item|usar|forja|forjar|horta|plantar|colher|pescar|pesca|fazer|rancho|casa|receitas|daycare|creche|chocar|bolha|bolhas|pedreira|minerar|mel|hipermel|apiario|apiário|tm|slot|dojo|treinar|segurar|equipar)\b/;
+  const CMD = /^!(carteira|bolahorda|comprarhorda|evostatus|evolucao|evolução|comoevoluir|itens|item|usar|forja|forjar|horta|plantar|colher|pescar|pesca|fazer|rancho|casa|receitas|daycare|creche|chocar|bolha|bolhas|pedreira|minerar|mel|hipermel|apiario|apiário|tm|slot|dojo|treinar|segurar|equipar)\b/;
   let lider = false;
   const site = /github\.io$/.test(location.hostname);
   const SO_BOLHA = !!window.USUM_SO_BOLHA;   // tela do Cineminha: o rancho só cuida do !bolha (nada de rodadas, ovos ou outros comandos)
@@ -964,6 +996,17 @@
     if (!mt) return;
     const cmd = mt[1], arg = txt.slice(mt[0].length).trim(), L = m.login, N = m.nome;
     const url = USUM.pokedexUrl ? ` · veja em <b>${esc(USUM.pokedexUrl.replace(/^https?:\/\//, "").replace(/\/?$/, "/"))}?u=${esc(L)}</b>` : "";
+    // !carteira: ₽ da Horda e Pokébolas de Horda · !bolahorda great: equipa a bola da Horda · !comprarhorda great 5: compra pelo chat
+    if (cmd === "carteira" || cmd === "bolahorda" || cmd === "comprarhorda") {
+      if (cmd === "bolahorda" && arg) { const id = acharBolaHorda(arg); if (!id) return publicar("bola:poke", `Bolas de Horda: ${Object.values(BOLAS_HORDA).map((b) => b.n).join(", ")}`, L);
+        hordaEquipar(L, id); const c = hordaCarteira(L); return publicar("bola:" + id.replace("-ball", ""), `🎯 <b>${esc(N)}</b> equipou <b>${BOLAS_HORDA[id].n} de Horda</b> (tem ${c.bolas[id]})${c.bolas[id] ? "" : ": compre na loja do Camaleão Online ou com !comprarhorda"}`, L); }
+      if (cmd === "comprarhorda") { const p = arg.split(/\s+/), q = +(p.find((x) => /^\d+$/.test(x)) || 1), id = acharBolaHorda(p.filter((x) => !/^\d+$/.test(x)).join(" ") || "poke");
+        const r = hordaComprar(L, id, q); if (r.erro === "bola") return publicar("bola:poke", `Use <b>!comprarhorda great 5</b> (bolas: poke, great, ultra, quick, dusk, net)`, L);
+        if (r.erro) return publicar("bola:" + id.replace("-ball", ""), `<b>${esc(N)}</b>, faltam <b>${r.custo - r.tem} ₽ da Horda</b> (custa ${r.custo}, você tem ${r.tem})`, L);
+        return publicar("bola:" + id.replace("-ball", ""), `🛒 <b>${esc(N)}</b> comprou ${r.q}× <b>${BOLAS_HORDA[id].n} de Horda</b> por ${r.custo} ₽ da Horda`, L); }
+      const c = hordaCarteira(L), tem = Object.keys(BOLAS_HORDA).filter((k) => c.bolas[k] > 0);
+      return publicar("bola:" + (c.eq || "poke-ball").replace("-ball", ""), `💰 <b>${esc(N)}</b>: <b>${c.din} ₽ da Horda</b> · ${tem.length ? tem.map((k) => `${c.bolas[k]}× ${BOLAS_HORDA[k].n}`).join(", ") : "sem Pokébolas de Horda"} · equipada: <b>${c.eq ? BOLAS_HORDA[c.eq].n : "nenhuma (Poké Ball grátis)"}</b>`, L);
+    }
     if (cmd === "itens" || cmd === "item") {
       const it = rancho(L).it || {}, ks = Object.keys(it).filter((k) => ITENS[k] && it[k] > 0);
       if (!ks.length) return publicar("ic:mochila", `🎒 <b>${esc(N)}</b>, sua mochila do rancho está vazia. Capture Pokémon (com !cap) para achar itens!`, L);
@@ -1285,5 +1328,6 @@
   function essenciaPorSoltar(inds) { return (inds || []).reduce((a, x) => a + (x && x.s ? 5 : 2), 0); }
   function ganharEssencia(login, nome, n) { if (n > 0) mudarR(login, (r) => { if (nome) r.nm = nome; r.it.essencia = (r.it.essencia || 0) + n; }); return qtd(login, "essencia"); }
   USUM.rancho = { EVO_FILHOS, EVO_ITENS, ondeAchar, itemParaEvoluir, darBolha, BOLHAS, bitsDe, itemSegurar, rodadaDojo, dojoDe, EV_ALIAS, bordaRaid, contarRaid, checarBolhas, shinyTotal, fixarTrabalhadores, seguir, maeDe, motivoDaycare, conferirCasal, vistosR, checkin, ABELHAS, abelha, rodadaApiario, usarMel, pedirSelvagem, rodadaHorta, corDoPlantador, PARES, TIPOS_PEDREIRA, mineiro, rodadaPedreira, BOLHAS, bolhasDe, bolhaDe, darBolha, fimDoFilme, anotarCinema, forcaDe, fatorTempo, quemTrabalha, rodadaAmizade, temBordaRancho, minEstagio, porOvos, deixarNoDaycare, chocar, ovosVer, rodadaOvos, raiz, essenciaPorSoltar, ganharEssencia, ITENS, RECEITAS, MOVEIS, JOHTO, PEIXES, ESTAGIOS, CFG, urlItem, itemParaEvoluir, tiposDe, rancho, qtd, dar, aoCapturar, sortearItem,
+    BOLAS_HORDA, hordaCarteira, hordaGanhar, hordaEquipar, hordaBolaDaVez, hordaGastar, hordaComprar,
     evoluir, ajudantes, forjar, plantar, colher, pescar, fazerMovel, estagioDe, acharItem, comando, ehComando: (low) => CMD.test(low) };
 })();
