@@ -159,7 +159,8 @@
      Ficam nos itens do rancho (horda-din, horda-b-<bola>, horda-eq-<bola>): o servidor leva para o Camaleão Online, onde a
      pessoa compra (na loja da cidade, bem mais barato) e escolhe qual bola fica equipada na Horda. */
   const BOLAS_HORDA = { "poke-ball": { n: "Poké Ball", p: 5, x: 1 }, "great-ball": { n: "Great Ball", p: 15, x: 1.5 }, "ultra-ball": { n: "Ultra Ball", p: 30, x: 2 },
-    "quick-ball": { n: "Quick Ball", p: 20, x: 1, quick: 1 }, "dusk-ball": { n: "Dusk Ball", p: 20, x: 1, dusk: 1 }, "net-ball": { n: "Net Ball", p: 20, x: 1, net: 1 } };
+    "quick-ball": { n: "Quick Ball", p: 20, x: 1, quick: 1 }, "dusk-ball": { n: "Dusk Ball", p: 20, x: 1, dusk: 1 }, "net-ball": { n: "Net Ball", p: 20, x: 1, net: 1 },
+    "dream-ball": { n: "Dream Ball", p: 20, x: 1, dream: 1 } };
   function hordaCarteira(login) {
     const it = rancho(login).it || {}, bolas = {}; let eq = "";
     for (const id in BOLAS_HORDA) { bolas[id] = it["horda-b-" + id] || 0; if (it["horda-eq-" + id]) eq = id; }
