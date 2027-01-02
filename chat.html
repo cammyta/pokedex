@@ -377,9 +377,9 @@
       // Time: 6 slots. Toque no Pokémon = vira parceiro. ✏️ (ou slot vazio) = escolher quem fica naquele slot (salva na hora)
       let editando = -1, ultBusca = 0, filtroT = (() => { try { return localStorage.getItem("cdc_filtro_temp") || ""; } catch (e) { return ""; } })();
       // filtro de temporada: "t" = só os da temporada Black e White (Horda), "u" = só os do USUM, "" = todos
-      const daTemp = (e) => (e && e[2] || []).some((i) => i && i[17]), doUsum = (e) => (e && e[2] || []).some((i) => i && !i[17]);
+      const daTemp = (e) => (e && e[2] || []).some((i) => i && i[17]), doUsum = (e) => (e && e[2] || []).some((i) => i && !i[17] && !i[18]);   // 18 = pego no Camaleão Online
       const passaFiltro = (cx, n) => !filtroT || (filtroT === "t" ? daTemp(cx[n]) : doUsum(cx[n]));
-      const chipsTemp = () => `<div class="chips-temp">${[["", "Todos"], ["t", "⚫⚪ Temporada BW"], ["u", "☀️🌙 USUM"]].map(([v, t]) => `<button type="button" class="chip-t ${filtroT === v ? "on" : ""}" data-filtro-t="${v}">${t}</button>`).join("")}</div>`;
+      const chipsTemp = () => `<div class="chips-temp">${[["", "Todos"], ["t", "⚫⚪ Unova"], ["u", "☀️🌙 USUM"]].map(([v, t]) => `<button type="button" class="chip-t ${filtroT === v ? "on" : ""}" data-filtro-t="${v}">${t}</button>`).join("")}</div>`;
       const salvarTime = (time) => {
         mandar("!meutime " + (time.length ? time.map(([n, sh]) => nomeP(n).toLowerCase() + (sh ? " shiny" : "")).join(", ") : "limpar"));
         const u = eu_(); u.tms = Object.assign({}, u.tms || {}, { live: time.map((x) => x.slice()) });
