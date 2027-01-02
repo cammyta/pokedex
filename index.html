@@ -851,7 +851,7 @@
       return x ? `<div class="slot ${x[1] ? "shiny" : ""}"><img src="${home(x[0], x[1])}" alt="" loading="lazy"><b>${esc(x[2] || nome(x[0]))}</b>${x[2] ? `<small class="sub">${esc(nome(x[0]))}</small>` : ""}</div>`
                : `<div class="slot vago"><span></span></div>`; }).join("")}</div>`;
   }
-  let D = null, aba = "dex", bxBusca = "", bxOrdem = "forca", bxForca = 0, bxPeriodo = 0, bxShiny = false, bxFav = false, bxMax = 120, filtro = "cap", busca = "", ordem = "num", forcaMin = 0, periodo = 0, buscaMochila = "", ordemMochila = "nome";
+  let D = null, aba = "dex", bxBusca = "", bxOrdem = "forca", bxForca = 0, bxPeriodo = 0, bxShiny = false, bxFav = false, bxTemp = localStorage.getItem("cdc_filtro_temp") || "", bxMax = 120, filtro = "cap", busca = "", ordem = "num", forcaMin = 0, periodo = 0, buscaMochila = "", ordemMochila = "nome";
 
   async function carregar() {
     D = await baixarGist(GIST);
@@ -2571,6 +2571,7 @@
         <div class="filtros filtros2">
           <label>Ordem <select id="bo">${[["forca", "Mais forte"], ["fav", "Favoritos primeiro"], ["nivel", "Maior nível"], ["recente", "Captura mais recente"], ["antiga", "Captura mais antiga"], ["num", "Número da Pokédex"], ["nome", "Nome (A-Z)"]].map(([v, t]) => `<option value="${v}" ${bxOrdem === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
           <label>Força <select id="bf">${[[0, "qualquer"], [50, "50% ou mais"], [70, "70% ou mais"], [90, "90% ou mais"], [100, "só 100%"]].map(([v, t]) => `<option value="${v}" ${bxForca === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+          <label>Temporada <select id="bt">${[["", "todas"], ["t", "⚫⚪ Black e White (Horda)"], ["u", "☀️🌙 USUM"]].map(([v, t]) => `<option value="${v}" ${bxTemp === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
           <label>Capturado <select id="bp">${[[0, "em qualquer data"], [1, "hoje"], [7, "nos últimos 7 dias"], [30, "nos últimos 30 dias"]].map(([v, t]) => `<option value="${v}" ${bxPeriodo === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
         </div><p class="sub bx-conta" id="bxc"></p><div class="box-grade" id="box"></div>`;
       const re = () => { bxMax = 120; caixaBox(u, login); };
@@ -2580,6 +2581,7 @@
       el.querySelector("#bo").onchange = (e) => { bxOrdem = e.target.value; re(); };
       el.querySelector("#bf").onchange = (e) => { bxForca = +e.target.value; re(); };
       el.querySelector("#bp").onchange = (e) => { bxPeriodo = +e.target.value; re(); };
+      el.querySelector("#bt").onchange = (e) => { bxTemp = e.target.value; try { localStorage.setItem("cdc_filtro_temp", bxTemp); } catch (x) {} re(); };
       caixaBox(u, login);
     } else if (aba === "fitas") {
       const tem = new Set(u.f || []);
@@ -2664,8 +2666,8 @@
   const sexoHTML = (x) => (x.sx ? `<span class="sexo ${x.sx === "♂" ? "m" : "f"}" title="${x.sx === "♂" ? "Macho" : "Fêmea"}">${x.sx}</span>` : "");
   const habHTML = (x) => (x.hb ? `<span class="hab ${x.hbO ? "oculta" : ""}" title="${x.hbO ? "Habilidade oculta (rara)" : "Habilidade"}">${x.hbO ? "✨ " : ""}${esc(x.hb)}</span>` : "");
   function individuos(e) {   // [qtd, shiny, [[ivs, shiny, data]]] → lista em ordem (1 = mais forte), igual ao chat
-    return (e[2] || []).map(([cod, sh, t, a, n, lv, m, xp, m2, ev, hi, sx, hb, fv, fo, m3, m4]) => { const iv = String(cod).split("").map((x) => parseInt(x, 32)); return { iv, s: !!sh, t: t * 1000, f: forcaDe(iv), a: a || "", n: n != null ? NATUREZAS[n] : "", lv: lv || 0, m: m || "", xp: xp || 0, m2: m2 || "", m3: m3 || "", m4: m4 || "", ev: ev || null, hi: hi || "",
-      sx: sx === "m" ? "♂" : sx === "f" ? "♀" : "", hb: hb ? String(hb).replace(/\*$/, "") : "", hbO: /\*$/.test(hb || ""), fv: !!fv, fo: fo || "" }; })
+    return (e[2] || []).map(([cod, sh, t, a, n, lv, m, xp, m2, ev, hi, sx, hb, fv, fo, m3, m4, tp]) => { const iv = String(cod).split("").map((x) => parseInt(x, 32)); return { iv, s: !!sh, t: t * 1000, f: forcaDe(iv), a: a || "", n: n != null ? NATUREZAS[n] : "", lv: lv || 0, m: m || "", xp: xp || 0, m2: m2 || "", m3: m3 || "", m4: m4 || "", ev: ev || null, hi: hi || "",
+      sx: sx === "m" ? "♂" : sx === "f" ? "♀" : "", hb: hb ? String(hb).replace(/\*$/, "") : "", hbO: /\*$/.test(hb || ""), fv: !!fv, fo: fo || "", tp: tp || "" }; })
       .sort((a, b) => b.f - a.f || a.t - b.t);
   }
   const custoNivel = (L) => (L < 63 ? 6 + Math.floor(L / 4) : 40 + (L - 63) * 4);   // igual ao overlay
@@ -2734,6 +2736,7 @@
     if (q) todos = todos.filter(({ n, x }) => nome(n).toLowerCase().includes(q) || (x.a || "").toLowerCase().includes(q) || String(n) === q);
     if (bxShiny) todos = todos.filter(({ x }) => x.s);
     if (bxFav) todos = todos.filter(({ x }) => x.fv);
+    if (bxTemp) todos = todos.filter(({ x }) => (bxTemp === "t") === !!x.tp);   // só da temporada (Horda) ou só do USUM
     if (bxForca) todos = todos.filter(({ x }) => x.f >= bxForca);
     if (bxPeriodo) { const desde = bxPeriodo === 1 ? new Date().setHours(0, 0, 0, 0) : Date.now() - bxPeriodo * 864e5; todos = todos.filter(({ x }) => x.t >= desde); }
     const ord = { fav: (a, b) => (b.x.fv - a.x.fv) || b.x.f - a.x.f, forca: (a, b) => b.x.f - a.x.f || a.n - b.n, nivel: (a, b) => b.x.lv - a.x.lv || b.x.f - a.x.f, recente: (a, b) => b.x.t - a.x.t, antiga: (a, b) => (a.x.t || Infinity) - (b.x.t || Infinity),
