@@ -17,7 +17,7 @@
   const gravar = (k, v) => { if (window.__usumLote) window.__usumLote.delete(k); localStorage.setItem(k, JSON.stringify(v)); };
   const SPR = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/";
   const PASTA = /github\.io$|^file:.*pokedex-site/.test(location.hostname || location.href) ? "assets/rancho/" : "pokedex-site/assets/rancho/";
-  const LOCAIS = { essencia: "brilho.png", mel: "mel.png", "hiper-mel": "hiper-mel.png", tm: "tm.png", "slot-golpe": "slot-golpe.png" };
+  const LOCAIS = { essencia: "brilho.png", mel: "mel.png", "hiper-mel": "hiper-mel.png", tm: "tm.png", "slot-golpe": "slot-golpe.png", "tm-escolha": "tm.png", hm: "tm.png" };
   const urlItem = (id) => LOCAIS[id] ? PASTA + LOCAIS[id] : SPR + id + ".png";
 
   /* ---------- itens ---------- */
@@ -31,6 +31,8 @@
     // TM Aleatória: troca um golpe do Pokémon por outro aleatório que ele aprende. Slot de Golpe: dá um 2º golpe (aleatório). Os dois saem da forja
     "tm": { n: "TM Aleatória", c: "tm", p: 0, t: [] },
     "slot-golpe": { n: "Slot de Golpe", c: "tm", p: 0, t: [] },
+    "tm-escolha": { n: "TM", c: "tm", p: 0, t: [] },     // ensina o golpe que você escolher (!ensinar). Loja do Camaleão Online ou !comprartm
+    "hm": { n: "HM", c: "tm", p: 0, t: [] },             // só golpes de HM (Surf, Fly, Strength, Cut, Waterfall, Dive, Rock Smash...)
     // itens de segurar: o Pokémon que segura dá +20% de dano na Raid com golpes do tipo do item (forja, receita cara)
     "charcoal": { n: "Carvão", c: "held", p: 0, t: [], tp: "fire" },
     "mystic-water": { n: "Água Mística", c: "held", p: 0, t: [], tp: "water" },
@@ -171,6 +173,7 @@
   // a bola que vai ser usada na Horda: a equipada (se ainda tem) ou "" = Poké Ball grátis (chance menor)
   function hordaBolaDaVez(login) { const c = hordaCarteira(login); return c.eq && c.bolas[c.eq] > 0 ? c.eq : ""; }
   const hordaGastar = (login, id) => { if (id && qtd(login, "horda-b-" + id) > 0) dar(login, "horda-b-" + id, -1); };
+  const PRECO_TM = { "tm-escolha": 80, hm: 40 };   // em ₽ da Horda (!comprartm / !comprarhm). Na loja do Camaleão Online: TM 3.000 ₽, HM 1.500 ₽
   function hordaComprar(login, id, q) {
     const B = BOLAS_HORDA[id]; q = Math.max(1, Math.min(50, q | 0)); if (!B) return { erro: "bola" };
     const custo = B.p * q; if (qtd(login, "horda-din") < custo) return { erro: "dinheiro", custo, tem: qtd(login, "horda-din") };
@@ -986,7 +989,7 @@
   // Rancho Pokéfriends saiu da live: agora é a Vila Rancho do Camaleão Online. Ficam na live só a evolução e as bolhas.
   const RANCHO_NO_JOGO = true, avisoJogo = {};
   const RANCHO_FORA = /^!(itens|item|usar|forja|forjar|horta|plantar|colher|pescar|pesca|fazer|rancho|casa|receitas|daycare|creche|chocar|pedreira|minerar|mel|hipermel|apiario|apiário|tm|slot|dojo|treinar|segurar|equipar)\b/;
-  const CMD = /^!(carteira|bolahorda|comprarhorda|evostatus|evolucao|evolução|comoevoluir|itens|item|usar|forja|forjar|horta|plantar|colher|pescar|pesca|fazer|rancho|casa|receitas|daycare|creche|chocar|bolha|bolhas|pedreira|minerar|mel|hipermel|apiario|apiário|tm|slot|dojo|treinar|segurar|equipar)\b/;
+  const CMD = /^!(carteira|bolahorda|comprarhorda|evostatus|evolucao|evolução|comoevoluir|itens|item|usar|forja|forjar|horta|plantar|colher|pescar|pesca|fazer|rancho|casa|receitas|daycare|creche|chocar|bolha|bolhas|pedreira|minerar|mel|hipermel|apiario|apiário|tm|slot|ensinar|comprartm|comprarhm|dojo|treinar|segurar|equipar)\b/;
   let lider = false;
   const site = /github\.io$/.test(location.hostname);
   const SO_BOLHA = !!window.USUM_SO_BOLHA;   // tela do Cineminha: o rancho só cuida do !bolha (nada de rodadas, ovos ou outros comandos)
@@ -1123,6 +1126,41 @@
       return publicar("num:" + r.num + (r.shiny ? ":s" : ""), `🎣 <b>${esc(N)}</b> pescou um <b>${nomeP(r.num)}</b>${r.shiny ? " ✦ SHINY" : ""}! <small class="forca">força ${r.forca}%</small>`, L);
     }
 
+    // TM / HM: ensina o golpe ESCOLHIDO. !ensinar pikachu thunderbolt g3 · o site e o Camaleão Online mandam com #código (IVs) para achar o Pokémon certo
+    if (cmd === "comprartm" || cmd === "comprarhm") {
+      const id = cmd === "comprartm" ? "tm-escolha" : "hm", preco = PRECO_TM[id], q = Math.max(1, Math.min(10, +(arg.match(/\d+/) || [1])[0]));
+      const tem = qtd(L, "horda-din"); if (tem < preco * q) return publicar(id, `💿 <b>${esc(N)}</b>, ${q > 1 ? q + " " : "uma "}${ITENS[id].n} custa${q > 1 ? "m" : ""} <b>${preco * q} ₽ da Horda</b> (você tem ${tem}). Ou compre com ₽ na loja do Camaleão Online`, L);
+      dar(L, "horda-din", -preco * q); dar(L, id, q);
+      return publicar(id, `🛒 <b>${esc(N)}</b> comprou ${q}× <b>${ITENS[id].n}</b> por ${preco * q} ₽ da Horda (tem ${qtd(L, id)}). Use: <b>!ensinar pikachu thunderbolt</b>`, L);
+    }
+    if (cmd === "ensinar") {
+      const SVx = S(), G = window.USUM_GOLPES || {};
+      const ajuda = `💿 <b>${esc(N)}</b>, a <b>TM</b> ensina o golpe que você escolher (a <b>HM</b>, só Surf, Fly, Strength, Cut, Waterfall, Dive, Rock Smash...): <b>!ensinar pikachu thunderbolt</b> (<b>g2</b>, <b>g3</b> ou <b>g4</b> no fim escolhe qual golpe sai). No site e no Camaleão Online tem a lista do que cada um aprende. Você tem ${qtd(L, "tm-escolha")} TM e ${qtd(L, "hm")} HM`;
+      if (!arg) return publicar("tm-escolha", ajuda, L);
+      const mc = /#([0-9a-v]{6})\b/i.exec(arg), cod = mc ? mc[1].toLowerCase() : "";
+      let qual = 0, pos = 0; const tk = [];
+      limpa(arg.replace(/#[0-9a-v]{6}\b/ig, " ")).split(" ").filter(Boolean).forEach((w) => { const mg = /^g(?:olpe)?([1-4])$/.exec(w); if (mg) qual = +mg[1]; else if (/^\d{1,2}$/.test(w) && tk.length === 1) pos = +w; else tk.push(w); });
+      // separa "pokémon" e "golpe": a primeira divisão em que os dois existem
+      let num = 0, golpe = "", nomeDito = "";
+      for (let i = 1; i < tk.length && !golpe; i++) { const g = SVx.golpePorNome(tk.slice(i).join(" ")); if (!g) continue;
+        const p = USUM.lerPokemon(tk.slice(0, i).join(" ")), n = p && (USUM.formaPadraoAlola ? USUM.formaPadraoAlola(p) : p).num; if (n) { num = n; golpe = g; nomeDito = tk.slice(0, i).join(" "); } }
+      if (!num) return publicar("tm-escolha", tk.length < 2 ? ajuda : `💿 <b>${esc(N)}</b>, não entendi o Pokémon ou o golpe (escreva o golpe em inglês, como no jogo: <b>!ensinar pikachu thunderbolt</b>)`, L);
+      const lista = SVx.individuos(L, num);
+      if (!lista.length) return publicar("tm-escolha", `💿 <b>${esc(N)}</b>, você não tem ${nomeP(num)} na caixa`, L);
+      const parc = ler("usum_parceiros", {})[L];
+      const ind = (cod && lista.find((x) => SVx.codIV(x.iv) === cod)) || (pos && lista[pos - 1]) || (parc && parc.num === num ? lista.find((x) => !!x.s === !!parc.shiny) : null) || lista[0];
+      const hm = SVx.ehHM(golpe) && qtd(L, "hm") > 0, item = hm ? "hm" : "tm-escolha";
+      if (qtd(L, item) < 1) return publicar("tm-escolha", `💿 <b>${esc(N)}</b>, você não tem ${SVx.ehHM(golpe) ? "TM nem HM" : "TM"}. Compre na loja do Camaleão Online (TM 3.000 ₽ · HM 1.500 ₽) ou com <b>!comprartm</b> (${PRECO_TM["tm-escolha"]} ₽ da Horda)${SVx.ehHM(golpe) ? ` / <b>!comprarhm</b> (${PRECO_TM.hm})` : ""}`, L);
+      const r = SVx.ensinarGolpe(L, num, ind, golpe, qual);
+      if (r.erro === "carregando") return publicar("tm-escolha", `💿 <b>${esc(N)}</b>, a lista de golpes ainda está carregando. Tente de novo em 1 minuto`, L);
+      if (r.erro === "naoaprende") return publicar("tm-escolha", `💿 ${nomeP(num)} não aprende <b>${esc(golpe)}</b>. Veja o que ele aprende no site (Box → toque no Pokémon → Ensinar golpe)`, L);
+      if (r.erro === "jasabe") return publicar("tm-escolha", `💿 ${nomeP(num)} de <b>${esc(N)}</b> já sabe ${esc(golpe)}`, L);
+      if (r.erro === "qualslot") return publicar("tm-escolha", `💿 ${nomeP(num)} de <b>${esc(N)}</b> já tem 4 golpes: ${r.golpes.map((g, i) => `<b>g${i + 1}</b> ${esc(g)}`).join(", ")}. Diga qual sai: <b>!ensinar ${esc(nomeDito)} ${esc(golpe.toLowerCase())} g4</b>`, L);
+      if (r.erro) return publicar("tm-escolha", `💿 <b>${esc(N)}</b>, não achei esse Pokémon na caixa`, L);
+      dar(L, item, -1);
+      const gi = G[golpe], info = gi ? ` <small>(${gi[0]}, poder ${gi[1]})</small>` : "";
+      return publicar("num:" + num + (ind.s ? ":s" : ""), `💿 ${nomeP(num)} de <b>${esc(N)}</b> ${r.antes ? "esqueceu " + esc(r.antes) + " e " : ""}aprendeu <b>${esc(golpe)}</b>${info} com ${hm ? "a HM" : "a TM"}!`, L);
+    }
     if (cmd === "tm" || cmd === "slot") {
       const item = cmd === "tm" ? "tm" : "slot-golpe";
       if (!arg) return publicar(item, cmd === "tm"
