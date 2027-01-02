@@ -35,7 +35,9 @@
   const regiaoDaForma = (num, forma) => forma ? Object.keys(REGIOES_FORMA).find((r) => REGIOES_FORMA[r].pmd[num] === forma) : null;
   USUM.REGIOES_FORMA = REGIOES_FORMA;
   // estamos em Alola: Pokémon da grama/caixa que têm forma de Alola SÃO a forma de Alola
-  USUM.formaRegional = (num) => REGIOES_FORMA.alola.pmd[num] || "";
+  // temporada de Black e White: Unova não tem forma regional (Raichu, Vulpix, Meowth... aparecem na forma normal, não na de Alola)
+  const emUnova = () => { try { let t = localStorage.getItem("usum_temporada_cmd"); if (t == null) t = (window.USUM_CONFIG || {}).temporada || ""; return String(t).trim().toLowerCase() === "bw"; } catch (e) { return false; } };
+  USUM.formaRegional = (num) => (emUnova() ? "" : REGIOES_FORMA.alola.pmd[num] || "");
   // número da imagem HOME (formas regionais têm número próprio no PokeAPI)
   USUM.homeId = (num, forma) => { const r = regiaoDaForma(num, forma); return r ? REGIOES_FORMA[r].home[num] || num : num; };
   USUM.formaPadraoAlola = (p) => { if (p && !p.forma && !p.kanto && USUM.formaRegional(p.num)) { p.forma = USUM.formaRegional(p.num); p.nome = USUM.nomeDe(p.num) + " de Alola"; } return p; };
