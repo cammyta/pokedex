@@ -285,14 +285,14 @@
     gravar("usum_parceiros", todos);
     // o próprio Pokémon evolui: sai da caixa e volta como a evolução, com a mesma força, natureza, apelido, nível e golpe
     if (melhor) SV.tirarUm(opc.login, parc.num, !!parc.shiny, pos + 1);
-    SV.guardar(opc.login, opc.nome, alvo, !!parc.shiny, melhor && melhor.iv, melhor && melhor.a, melhor ? melhor.n : undefined, melhor && melhor.f, { lv: nivel, xp: melhor && melhor.xp, m: melhor && melhor.m, m2: melhor && melhor.m2, m3: melhor && melhor.m3, m4: melhor && melhor.m4, ev: melhor && melhor.ev, hi: melhor && melhor.hi, fv: melhor && melhor.fv, t: melhor && melhor.t, tp: melhor && melhor.tp });
+    SV.guardar(opc.login, opc.nome, alvo, !!parc.shiny, melhor && melhor.iv, melhor && melhor.a, melhor ? melhor.n : undefined, melhor && melhor.f, { lv: nivel, xp: melhor && melhor.xp, m: melhor && melhor.m, m2: melhor && melhor.m2, m3: melhor && melhor.m3, m4: melhor && melhor.m4, ev: melhor && melhor.ev, hi: melhor && melhor.hi, fv: melhor && melhor.fv, t: melhor && melhor.t, bl: melhor && melhor.bl, tp: melhor && melhor.tp });
     try { SV.consertarTimes(opc.login); } catch (e) {}   // o time salvo passa a ter a evolução
     // temporada: quem evolui aprende um golpe um pouco melhor (no lugar do golpe mais fraco)
     let golpeNovo = "";
     if (semItem && SV.golpeMelhor) try {
       const cx = ler("usum_caixa", {}), e = cx[opc.login] && cx[opc.login].p[alvo], G = window.USUM_GOLPES || {};
       const ind = e && (e.l || []).slice().reverse().find((x) => !melhor || x.t === melhor.t);
-      if (ind) { const K = ["m", "m2", "m3", "m4"], atuais = K.map((k) => ind[k]).filter((g) => g && G[g]), novo = SV.golpeMelhor(alvo, atuais);
+      if (ind) { const K = ["m", "m2", "m3", "m4"], atuais = K.map((k) => ind[k]).filter((g) => g && G[g]), novo = (SV.golpesAteNivel ? SV.golpesAteNivel(alvo, nivel).filter((g) => G[g] && !atuais.includes(g)).sort((a, b) => G[b][1] - G[a][1])[0] : null) || SV.golpeMelhor(alvo, atuais);   // como nos jogos: um golpe que a evolução aprende até o nível dela
         if (novo) { const fraco = K.filter((k) => ind[k] && G[ind[k]]).sort((a, b) => G[ind[a]][1] - G[ind[b]][1])[0] || K.find((k) => !ind[k]) || "m4";
           ind[fraco] = novo; golpeNovo = novo; gravar("usum_caixa", cx); } }
     } catch (e) { console.error("[USUM] golpe da evolução", e); }
