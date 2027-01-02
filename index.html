@@ -1184,10 +1184,62 @@
       </div>
       <p class="sub secao">Seu perfil nesta página aparece depois que você fala no chat. Os dados sobem sozinhos durante a live, <b>a cada 1 ou 2 minutos</b>, então uma captura nova pode demorar um pouquinho para aparecer aqui.</p>
       <div class="atalhos">
-        <a href="#j-selvagens">🌿 Selvagens</a><a href="#j-bolas">⚪ Pokébolas</a><a href="#j-parceiro">🥚 Parceiro</a><a href="#j-rancho">🎒 Itens e evolução</a><a href="#j-bordas">🖼️ Bordas</a>
+        <a href="#j-horda">⚔️ Horda de Unova</a><a href="#j-selvagens">🌿 Selvagens</a><a href="#j-bolas">⚪ Pokébolas</a><a href="#j-parceiro">🥚 Parceiro</a><a href="#j-rancho">🎒 Itens e evolução</a><a href="#j-bordas">🖼️ Bordas</a>
         <a href="#j-status">💪 Força</a><a href="#j-trocas">🔁 Trocas</a><a href="#j-equipes">☀️ Equipes</a><a href="#j-carinhas">😆 Carinhas</a><a href="#j-perfil">🪪 Perfil</a>
         <a href="#j-reputacao">🏅 Reputação</a><a href="#j-live">📺 Na live</a><a href="#j-site">💬 Chat no site</a><a href="#j-faq">❓ Dúvidas</a>
       </div>
+
+      <h2 id="j-horda">⚔️ Horda de Unova (lives de Black e White)</h2>
+      <p class="sub">Um minijogo que roda sozinho no rodapé da live: os Pokémon de quem está no chat andam para a direita e lutam contra hordas que vêm de frente. São <b>220 fases</b> passando por todas as rotas e cidades de Unova, com líderes de ginásio, o Ash, a Elite Four e, no fim, Reshiram, Zekrom e Kyurem. Depois vem o pós-game, tudo mais forte.</p>
+      <div class="passos">
+        <div><b>1</b><b>Fale no chat.</b> Quem falou nos últimos minutos entra na Horda com o parceiro. <b>Ovo não luta</b>: escolha um inicial com <code>!pokemon</code> (Snivy, Tepig, Oshawott, Pikachu ou Eevee).</div>
+        <div><b>2</b><b>Escolha a equipe</b> com <code>!black</code> ou <code>!white</code> (dá para trocar a cada 30 minutos). Entrar numa equipe já libera a bolha <b>Yin-Yang</b> no chat.</div>
+        <div><b>3</b><b>Deixe lutar.</b> Seu Pokémon ataca sozinho com os golpes dele e ganha XP a cada fase vencida. Quem mais ajuda na fase é o <b>MVP</b> e ganha XP extra.</div>
+        <div><b>4</b><b>Capture.</b> Inimigo derrotado pode ser capturado por quem bateu nele, e vai para a sua box (aqui e no Camaleão Online) no <b>nível que tinha na Horda</b>.</div>
+      </div>
+      <h3>Equipes</h3>
+      <table class="tabela"><tr><th>Equipe</th><th>Passiva na Horda</th></tr>
+        <tr><td>⚡ <b>Black</b> (ataque)</td><td><b>Chama da Verdade</b>: a cada 6 golpes, solta a Chama Azul, que acerta mais 2 inimigos</td></tr>
+        <tr><td>🔥 <b>White</b> (suporte)</td><td><b>Ideais</b>: a cada 8 segundos cura o aliado mais machucado (12% da vida dele). Com um White de pé, quem cai levanta em 10 s em vez de 15 s</td></tr>
+        <tr><td>☯️ <b>Equilíbrio</b></td><td>Com as duas equipes lutando juntas, todo mundo ganha <b>+10% de XP</b></td></tr>
+      </table>
+      <h3>Fases, chefes e derrotas</h3>
+      <div class="passos">
+        <div><b>•</b>Cada área tem 10 fases (1-1 até 1-10, 2-1...). No fim da área vem um chefe: <b>líderes de ginásio</b>, o <b>Ash</b> a cada 20 fases (o time dele cresce) e a <b>Elite Four</b>. Vencer chefe dá XP extra para quem lutou.</div>
+        <div><b>•</b>Chefe, lendário e shiny derrotados <b>fogem para a grama</b>: só quem lutou na Horda pode tentar capturar. Derrotar o Ash solta um Pikachu com o boné dele!</div>
+        <div><b>•</b>Pokémon derrotado fica caído (cinza) por 15 s e levanta com metade da vida. Se a equipe inteira cair, a fase <b>recomeça</b>. Só na <b>10ª queda</b> na mesma fase a Horda volta uma fase, e nunca para um chefe já vencido.</div>
+        <div><b>•</b>Quando alguém faz uma <code>!raid</code>, a Horda pausa até a Raid acabar. Bateu a meta de subs? Abre uma <b>Raid shiny</b> (10% de chance de ser um lendário de Unova).</div>
+      </div>
+      <h3>Golpes e status</h3>
+      <p class="sub">Cada Pokémon luta com os <b>golpes que ele tem</b>, e cada golpe tem a sua cor e o seu desenho (raio, corte, mordida, onda de som, investida...). Vale a tabela de tipos dos jogos: fogo é super efetivo em planta, e golpe do mesmo tipo do Pokémon (<b>STAB</b>) dá 1,5x de dano. Golpe de cura cura os aliados. Os chefes são fortes e têm ataques em área.</p>
+      <table class="tabela"><tr><th>Status</th><th>O que faz</th></tr>
+        <tr><td>🔥 Queimado · ☠️ Envenenado</td><td>Perde vida aos poucos</td></tr>
+        <tr><td>⚡ Paralisado</td><td>Fica mais lento e às vezes não consegue agir</td></tr>
+        <tr><td>💤 Dormindo · 🧊 Congelado</td><td>Não age por uns segundos (fogo derrete o gelo)</td></tr>
+        <tr><td>💫 Confuso</td><td>Às vezes bate em si mesmo</td></tr>
+      </table>
+      <p class="sub">A chance vem do golpe, como nos jogos (Scald queima 30% das vezes, Nuzzle sempre paralisa...). Tipo Fogo não queima, Elétrico não paralisa, Gelo não congela e Veneno e Aço não ficam envenenados.</p>
+      <h3>Evoluir</h3>
+      <p class="sub">Chegou no nível? Digite <code>!evoluir</code> e o seu parceiro evolui na hora, brilhando no meio da Horda. Na temporada não precisa de pedra, item, troca nem pontos do canal: quem só evoluía com pedra ou troca evolui no <b>nível 30</b>. Pode escolher a evolução (ex: <code>!evoluir umbreon</code>). Evoluído tem <b>mais vida e mais dano</b> e aprende um golpe um pouco melhor.</p>
+      <h3>₽ da Horda e Pokébolas de Horda</h3>
+      <p class="sub">A Horda tem dinheiro próprio, o <b>₽ da Horda</b>, separado do ₽ do Camaleão Online e das bolas da grama. Você ganha <b>1 a 3 ₽</b> por inimigo derrotado (elite 3 a 5, chefe 10) e <b>10 ₽</b> por Pokémon solto com <code>!release</code> (shiny 100). Com ele, compra as <b>Pokébolas de Horda</b>, bem mais baratas, na Loja do <b>Camaleão Online</b> (aba Horda) ou pelo chat. A bola equipada só é gasta quando captura. Sem bola equipada, vai uma Poké Ball grátis com metade da chance.</p>
+      <table class="tabela"><tr><th>Bola de Horda</th><th>Preço</th><th>Efeito na Horda</th></tr>
+        <tr><td><img loading="lazy" decoding="async" src="assets/bolas/poke-ball.png" alt="">Poké Ball</td><td>5 ₽</td><td>Normal</td></tr>
+        <tr><td><img loading="lazy" decoding="async" src="assets/bolas/great-ball.png" alt="">Great Ball</td><td>15 ₽</td><td>1,5x de chance</td></tr>
+        <tr><td><img loading="lazy" decoding="async" src="assets/bolas/ultra-ball.png" alt="">Ultra Ball</td><td>30 ₽</td><td>2x de chance</td></tr>
+        <tr><td><img loading="lazy" decoding="async" src="assets/bolas/quick-ball.png" alt="">Quick Ball</td><td>20 ₽</td><td>2,5x em quem foi derrotado até 10 s depois de aparecer</td></tr>
+        <tr><td><img loading="lazy" decoding="async" src="assets/bolas/dusk-ball.png" alt="">Dusk Ball</td><td>20 ₽</td><td>2,5x em caverna e à noite</td></tr>
+        <tr><td><img loading="lazy" decoding="async" src="assets/bolas/net-ball.png" alt="">Net Ball</td><td>20 ₽</td><td>2,5x em Pokémon de Água e Inseto</td></tr>
+      </table>
+      <table class="tabela" style="margin-top:12px">
+        ${linha("!black / !white", "Entra na equipe (e ganha a bolha Yin-Yang)")}
+        ${linha("!pokemon nome", "Escolhe o parceiro que luta na Horda (só os pegos nesta temporada)")}
+        ${linha("!evoluir", "Evolui o parceiro se ele já tem o nível")}
+        ${linha("!carteira", "Mostra seu ₽ da Horda, suas bolas de Horda e qual está equipada")}
+        ${linha("!comprarhorda great 5", "Compra bolas de Horda pelo chat (poke, great, ultra, quick, dusk, net)")}
+        ${linha("!bolahorda ultra", "Escolhe qual bola de Horda fica equipada")}
+        ${linha("!release nome", "Solta um Pokémon da temporada e ganha ₽ da Horda")}
+      </table>
 
       <h2 id="j-selvagens">Pokémon selvagens</h2>
       <div class="passos">
