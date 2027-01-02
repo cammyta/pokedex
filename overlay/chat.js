@@ -16,6 +16,9 @@ function imgPikachuPichado(p, emo) {
   const CFG = Object.assign({ maxMensagens: 14, sumirDepoisDeSegundos: 0, mostrarParceiro: true, esconderComandos: false, ignorar: [] },
     (window.USUM_CONFIG || {}).chat);
   const ignorar = CFG.ignorar.map((s) => s.toLowerCase());
+  // bots que aparecem no chat com um Pokémon fixo (não entram na Horda, não ganham XP, não usam comandos)
+  const BOTS = Object.assign({ nightbot: { num: 479, forma: "", nv: 1, nome: "Rotom" } }, CFG.bots || {});
+  USUM.ehBot = (login) => !!BOTS[String(login || "").toLowerCase()] || ignorar.includes(String(login || "").toLowerCase());
 
   const ler = (k, pad) => { try { return JSON.parse(localStorage.getItem(k)) || pad; } catch (e) { return pad; } };
   const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -64,6 +67,7 @@ function imgPikachuPichado(p, emo) {
   function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return Math.abs(h); }
   // Pokémon de cada pessoa: escolhido com !pokemon, ou um de Alola sorteado pelo nome
   function parceiroDe(login) {
+    if (BOTS[login]) return { num: BOTS[login].num, forma: BOTS[login].forma || "", shiny: false, nv: BOTS[login].nv || 1 };
     const p = ler("usum_parceiros", {})[login];
     // parceiros escolhidos antes sem região: em Alola, quem tem forma de Alola é a de Alola
     if (p && p.num) return !p.forma && !p.kanto && USUM.formaRegional && USUM.formaRegional(p.num) ? Object.assign({}, p, { forma: USUM.formaRegional(p.num) }) : p;
@@ -315,7 +319,7 @@ function imgPikachuPichado(p, emo) {
     // avisos de fitas e amizade (vindos de fitas.js)
     // avisos no chat: só Pokémon selvagem aparecendo ou fugindo, a Raid e as confirmações do streamer
     // (para voltar a mostrar tudo: avisosNoChat: "todos" no core/config.js)
-    const SO_AVISOS = new Set(["selvagem", "fugiu", "registrando", "recompensaok", "zerarpedido", "zerarexpirou", "zerado"]);
+    const SO_AVISOS = new Set(["registrando", "recompensaok", "zerarpedido", "zerarexpirou", "zerado"]);
     const avisoLiberado = (ev) => CFG.avisosNoChat === "todos" || SO_AVISOS.has(ev.tipo) || ev.raid || ev.admin;
     if (USUM.aoFitaEvento) USUM.aoFitaEvento((ev) => {
       if (!avisoLiberado(ev)) return;
@@ -344,7 +348,9 @@ function imgPikachuPichado(p, emo) {
         d.className = "painel-fitas";
         const tem = new Set(ev.fitas);
         d.innerHTML = `<div class="pf-cab"><b>${esc(ev.nome)}</b><span>${ev.fitas.length}/${ev.total} fitas</span></div><div class="pf-grade">` +
-          (USUM.FITAS || []).map((x) => `<img class="${tem.has(x.id) ? "" : "falta"}" src="${USUM.urlFita(x.id)}" alt="">`).join("") + "</div>";
+          (USUM.FITAS || []).map((x) => `<img class="${tem.has(x.id) ? "" : "falta"}" src="${USUM.urlFita(x.id)}" alt="">`).join("") + "</div>"
+        const site = (USUM.pokedexUrl || "https://cammyta.github.io/pokedex").replace(/^https?:\/\//, "");
+        d.insertAdjacentHTML("beforeend", `<div class="pf-dica" style="margin-top:6px;font-size:.82em;opacity:.9;line-height:1.3">📦 Sua box, seus Pokémon e suas fitas: <b>${esc(site)}</b> (procure seu nome da Twitch) ou digite <b>!box</b></div>`);
       } else if (ev.tipo === "party") {
         if (lista.querySelector(`.party-ok[data-t="${CSS.escape(ev.texto)}"]`)) return;   // já mostrado
         d.className = "aviso party-ok"; d.dataset.t = ev.texto; d.innerHTML = `<span class="t">✓ ${esc(ev.texto)}</span>`;
@@ -478,8 +484,9 @@ function imgPikachuPichado(p, emo) {
         adicionar(d); setTimeout(() => d.remove(), 8000); return;
       }
       if (m.tipo) return; // eventos (sub, presente...) são tratados pelas fitas
-      if (ignorar.includes(m.login)) return;
-      const txt = m.texto.trim(), low = txt.toLowerCase(), cmd = low.split(/\s+/)[0];
+      const botP = BOTS[m.login];
+      if (ignorar.includes(m.login) && !botP) return;
+      const txt = m.texto.trim(), low = botP ? "" : txt.toLowerCase(), cmd = low.split(/\s+/)[0];
       // modo espelho (chat no site): comandos não mexem em nada, só quem chamou decide
       if (opcoes.espelho && txt.startsWith("!")) { if (opcoes.aoComando) opcoes.aoComando(m, cmd, txt, aviso); return; }
 
@@ -1145,14 +1152,14 @@ function imgPikachuPichado(p, emo) {
       if (CFG.esconderComandos && txt.startsWith("!")) return;
 
       const time = times()[m.login] || "";
-      if (primeiraVez(m.id + ":c")) {   // conta mensagens para os destaques da tela final
+      if (!botP && primeiraVez(m.id + ":c")) {   // conta mensagens para os destaques da tela final
         const d = ler("usum_destaques", {}); d[m.login] = { nome: m.nome, n: ((d[m.login] || {}).n || 0) + 1 }; gravar("usum_destaques", d);
         // XP: cada mensagem na live dá 3 XP para o parceiro E para o resto do time salvo (!meutime / ⭐ Time), até 6 Pokémon
         // (no máximo 1 vez a cada 15 s por pessoa). Só o parceiro avisa a cada 5 níveis; o resto avisa quando libera evolução ou chega no 100.
         const pcv = ler("usum_parceiros", {})[m.login], SVx = USUM.selvagens;
         // na temporada (config.js → temporada) conversar não dá mais XP: quem sobe nível é a Horda (xpConversaNaTemporada: true liga de novo)
         const semXpConversa = SVx && SVx.temporada && SVx.temporada() && !(window.USUM_CONFIG || {}).xpConversaNaTemporada;
-        if (SVx && SVx.ganharXP && !semXpConversa && !(USUM.offline && USUM.offline())) {
+        if (SVx && SVx.ganharXP && !botP && !semXpConversa && !(USUM.offline && USUM.offline())) {
           const ux = ler("usum_xp_ult", {});
           if (Date.now() - (ux[m.login] || 0) >= 15000) {
             ux[m.login] = Date.now(); gravar("usum_xp_ult", ux);
@@ -1180,7 +1187,8 @@ function imgPikachuPichado(p, emo) {
       d.dataset.login = m.login; d.dataset.id = m.id || "";
       d.className = `msg ${cor || "neutro"}${m.sub ? " sub" : ""}${m.dono ? " dono" : ""}${soEmote ? " so-emote" : ""}`;
       let badges = "";
-      if (m.dono) badges += '<span class="badge b-dono">Treinador</span>';
+      if (botP) badges += '<span class="badge b-mod">Bot · Lv. 1</span>';
+      else if (m.dono) badges += '<span class="badge b-dono">Treinador</span>';
       else if (m.mod) badges += '<span class="badge b-mod">Mod</span>';
       if (m.vip) badges += '<span class="badge b-vip">VIP</span>';
       if (m.sub && !m.dono) badges += '<span class="badge b-sub">Sub</span>';
@@ -1201,7 +1209,7 @@ function imgPikachuPichado(p, emo) {
       { const hj = new Date(), virada = (hj.getMonth() === 11 && hj.getDate() === 31) || (hj.getMonth() === 0 && hj.getDate() <= 2);
         if (virada && USUM.rancho && USUM.rancho.darBolha) USUM.rancho.darBolha(m.login, m.nome, "anonovo", { semTrocar: true }); }
       if (THANOS_JA(m.login) && USUM.rancho && USUM.rancho.darBolha) { const f = ler("usum_thanos_dado", {}); if (!f[m.login]) { f[m.login] = 1; gravar("usum_thanos_dado", f); USUM.rancho.darBolha(m.login, m.nome, "thanos"); } }
-      let bolha = USUM.rancho && USUM.rancho.bolhaDe ? USUM.rancho.bolhaDe(m.login) : "";
+      let bolha = botP ? (botP.bolha || "night") : USUM.rancho && USUM.rancho.bolhaDe ? USUM.rancho.bolhaDe(m.login) : "";   // Rotom (Nightbot): bolha da noite
       if ((bolha === "beautiful" || bolha === "joyride") && !cine) bolha = "";   // Beautiful Thing é só do Cineminha: fora dele a pessoa aparece com a bolha normal
       if (cine && bolha && !FILMES_CINE.includes(bolha)) bolha = "";   // no Cineminha só aparecem bolhas de filme (as outras ficam no cartão normal do cinema)
       // bolha Yin-Yang: é o cartão da equipe Black ou White (a cor vem do time que a pessoa escolheu)
