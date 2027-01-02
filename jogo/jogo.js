@@ -1353,7 +1353,7 @@ function verCarta30(id) {
 /* ================= Inventário unificado com a live =================
    Bolas (compradas com pontos do canal, forjadas) e itens do rancho da live são os MESMOS do jogo: ganhou ou gastou num, muda no outro.
    Vai para o servidor como "+N / −N" (nunca o valor inteiro), então uma compra na live e um gasto aqui ao mesmo tempo não se apagam. */
-const ITENS_LIVE = {"essencia":"Essência","mel":"Mel","hiper-mel":"Hiper Mel","tm":"TM Aleatória","slot-golpe":"Slot de Golpe","charcoal":"Carvão","mystic-water":"Água Mística","miracle-seed":"Semente Milagrosa","magnet":"Ímã","never-melt-ice":"Gelo Eterno","black-belt":"Faixa Preta","poison-barb":"Ferrão Venenoso","soft-sand":"Areia Macia","sharp-beak":"Bico Afiado","twisted-spoon":"Colher Torta","silver-powder":"Pó Prateado","rock-incense":"Incenso de Pedra","spell-tag":"Selo Maldito","dragon-fang":"Presa de Dragão","black-glasses":"Óculos Escuros","iron-plate":"Placa de Ferro","pixie-plate":"Placa Fada","silk-scarf":"Lenço de Seda","red-apricorn":"Apricorn Vermelho","blue-apricorn":"Apricorn Azul","yellow-apricorn":"Apricorn Amarelo","green-apricorn":"Apricorn Verde","pink-apricorn":"Apricorn Rosa","white-apricorn":"Apricorn Branco","black-apricorn":"Apricorn Preto","hard-stone":"Minério","stardust":"Pó Estelar","star-piece":"Pedaço de Estrela","fire-stone":"Pedra do Fogo","water-stone":"Pedra da Água","thunder-stone":"Pedra do Trovão","leaf-stone":"Pedra da Folha","moon-stone":"Pedra da Lua","sun-stone":"Pedra do Sol","shiny-stone":"Pedra Brilhante","dusk-stone":"Pedra do Anoitecer","dawn-stone":"Pedra da Alvorada","ice-stone":"Pedra do Gelo","metal-coat":"Revestimento Metálico","kings-rock":"Pedra do Rei","dragon-scale":"Escama de Dragão","up-grade":"Up-Grade","dubious-disc":"Disco Duvidoso","electirizer":"Eletrizador","magmarizer":"Magmarizador","protector":"Protetor","reaper-cloth":"Manto Ceifador","prism-scale":"Escama Prisma","deep-sea-tooth":"Dente Abissal","deep-sea-scale":"Escama Abissal","razor-claw":"Garra Afiada","razor-fang":"Presa Afiada","oval-stone":"Pedra Oval","sachet":"Sachê","whipped-dream":"Chantilly","linking-cord":"Cordão de Troca","gracidea":"Gracídea","red-nectar":"Néctar Vermelho","yellow-nectar":"Néctar Amarelo","pink-nectar":"Néctar Rosa","purple-nectar":"Néctar Roxo","rotom-catalog":"Catálogo Rotom","griseous-orb":"Orbe Grisalho","reveal-glass":"Espelho da Verdade","prison-bottle":"Garrafa Prisão"};
+const ITENS_LIVE = {"essencia":"Essência","mel":"Mel","hiper-mel":"Hiper Mel","tm":"TM Aleatória","slot-golpe":"Slot de Golpe","tm-escolha":"TM","hm":"HM","charcoal":"Carvão","mystic-water":"Água Mística","miracle-seed":"Semente Milagrosa","magnet":"Ímã","never-melt-ice":"Gelo Eterno","black-belt":"Faixa Preta","poison-barb":"Ferrão Venenoso","soft-sand":"Areia Macia","sharp-beak":"Bico Afiado","twisted-spoon":"Colher Torta","silver-powder":"Pó Prateado","rock-incense":"Incenso de Pedra","spell-tag":"Selo Maldito","dragon-fang":"Presa de Dragão","black-glasses":"Óculos Escuros","iron-plate":"Placa de Ferro","pixie-plate":"Placa Fada","silk-scarf":"Lenço de Seda","red-apricorn":"Apricorn Vermelho","blue-apricorn":"Apricorn Azul","yellow-apricorn":"Apricorn Amarelo","green-apricorn":"Apricorn Verde","pink-apricorn":"Apricorn Rosa","white-apricorn":"Apricorn Branco","black-apricorn":"Apricorn Preto","hard-stone":"Minério","stardust":"Pó Estelar","star-piece":"Pedaço de Estrela","fire-stone":"Pedra do Fogo","water-stone":"Pedra da Água","thunder-stone":"Pedra do Trovão","leaf-stone":"Pedra da Folha","moon-stone":"Pedra da Lua","sun-stone":"Pedra do Sol","shiny-stone":"Pedra Brilhante","dusk-stone":"Pedra do Anoitecer","dawn-stone":"Pedra da Alvorada","ice-stone":"Pedra do Gelo","metal-coat":"Revestimento Metálico","kings-rock":"Pedra do Rei","dragon-scale":"Escama de Dragão","up-grade":"Up-Grade","dubious-disc":"Disco Duvidoso","electirizer":"Eletrizador","magmarizer":"Magmarizador","protector":"Protetor","reaper-cloth":"Manto Ceifador","prism-scale":"Escama Prisma","deep-sea-tooth":"Dente Abissal","deep-sea-scale":"Escama Abissal","razor-claw":"Garra Afiada","razor-fang":"Presa Afiada","oval-stone":"Pedra Oval","sachet":"Sachê","whipped-dream":"Chantilly","linking-cord":"Cordão de Troca","gracidea":"Gracídea","red-nectar":"Néctar Vermelho","yellow-nectar":"Néctar Amarelo","pink-nectar":"Néctar Rosa","purple-nectar":"Néctar Roxo","rotom-catalog":"Catálogo Rotom","griseous-orb":"Orbe Grisalho","reveal-glass":"Espelho da Verdade","prison-bottle":"Garrafa Prisão"};
 let _mapaLive = null;
 /* Pokébolas de Horda: só servem na Horda de Unova da live (não capturam aqui no jogo). Bem mais baratas, pagas com ₽ da Horda
    (que vem de derrotar inimigos na Horda e de soltar Pokémon na live). Os mesmos preços do overlay (core/rancho.js). */
@@ -1371,7 +1371,7 @@ function mapaLive() { if (_mapaLive) return _mapaLive; const m = {};
     "Psíquico": "twisted-spoon", Inseto: "silver-powder", Pedra: "rock-incense", Fantasma: "spell-tag", "Dragão": "dragon-fang", Sombrio: "black-glasses", "Aço": "iron-plate", Fada: "pixie-plate" };
   for (const [t, id] of Object.entries(held)) m[ITEM_DO_TIPO[t]] = ["itens", id];
   // Horda de Unova (live de Black e White): ₽ da Horda, Pokébolas de Horda e qual está equipada (ficam nos itens do rancho da live)
-  m["₽ da Horda"] = ["itens", "horda-din"];
+  m["₽ da Horda"] = ["itens", "horda-din"]; m["TM"] = ["itens", "tm-escolha"]; m["HM"] = ["itens", "hm"];
   for (const [id, b] of Object.entries(BOLAS_HORDA)) { m[b.n + " de Horda"] = ["itens", "horda-b-" + id]; m["Horda equipada: " + b.n] = ["itens", "horda-eq-" + id]; }
   return (_mapaLive = m); }
 function idParaJogo(k) { mapaLive(); if (!idParaJogo.m) idParaJogo.m = Object.fromEntries(Object.entries(_mapaLive).map(([n, [c, id]]) => [c + ":" + id, n])); return idParaJogo.m[k]; }
@@ -1446,7 +1446,7 @@ function pokeDoInd(num, x, velho) {
   const k = KN[num]; if (!k) return null; const jg = x.jg || {}, key = x._k || chaveIndLive(x);
   const p = velho || { uid: (conta.seq = (conta.seq || 0) + 1) };
   Object.assign(p, { k, nv: x.lv || 5, shiny: !!x.s, iv: (x.iv || []).slice(), n: x.n != null ? x.n : 0, ap: x.a || "", lk: num + "|" + key, t: x.t,
-    hist: jg.h || "", amz: jg.amz || 0, bola: jg.b || p.bola || "Poké Ball", item: x.hi || "", origem: jg.o || x.origem || (x.tr ? "troca com " + x.tr.de : "capturado na live") });
+    lm: ["m", "m2", "m3", "m4"].map((c) => x[c] || ""), tp: x.tp || "", usum: !x.tp && x.origem !== "Camaleão Online" && !(jg.o && !/na live/.test(jg.o)), hist: jg.h || "", amz: jg.amz || 0, bola: jg.b || p.bola || "Poké Ball", item: x.hi || "", origem: jg.o || x.origem || (x.tr ? "troca com " + x.tr.de : "capturado na live") });
   if (jg.sx != null) p.sx = jg.sx; else if (p.sx == null) p.sx = sortearSexo(k);
   if (jg.hab != null) p.hab = jg.hab; else if (p.hab == null) p.hab = sortearHab(k);
   if (!velho || velho.nvSrv !== p.nv) p.xp = jg.nv === p.nv ? jg.x || 0 : 0; p.nvSrv = p.nv;
@@ -2321,6 +2321,8 @@ function htmlFicha(p, dono) {
     <h3>Status</h3><div class="fc-iv">${NOMES_ST.map((n, i) => `<div class="fc-l"><span>${n}</span><b>${i ? stat(p, i) : hpMax(p)}</b><div class="barra iv"><i style="width:${ivDe(p, i) / 31 * 100}%;background:${ivDe(p, i) === 31 ? "#ffd84a" : ivDe(p, i) >= 24 ? "#6fe08a" : ivDe(p, i) >= 12 ? "#7fc4ff" : "#ff8a8a"}"></i></div><small>IV ${ivDe(p, i)}/31</small></div>`).join("")}</div>
     ${p.xp != null && !dono ? `<div class="fc-xp">XP para o nível ${p.nv + 1}: ${p.xp}/${xpPara(p.nv)}<div class="barra"><i style="width:${(xpF * 100).toFixed(0)}%"></i></div></div>` : ""}
     <h3>Golpes</h3><div class="fc-golpes">${golpesDe(p).map(([n, pod, t]) => `<div style="--tc:${TIPOS_COR[t]}"><b>${n}</b><small>${t} · poder ${pod}</small></div>`).join("")}</div>
+    ${p.lk && (p.lm || []).some(Boolean) ? `<h3>Golpes na live</h3><div class="fc-golpes">${p.lm.filter(Boolean).map((g) => `<div><b>${esc(g)}</b><small>na Horda, Raid e grama</small></div>`).join("")}</div>` : ""}
+    ${!dono && p.lk && pokeUid(p.uid) === p ? `<div class="lin-acoes"><button class="btn verde" data-tmp="${p.uid}">💿 Ensinar golpe na live (TM/HM)</button><span class="exemplo" style="margin:0">Você tem ${conta.mochila["TM"] || 0} TM e ${conta.mochila["HM"] || 0} HM</span></div>` : ""}
     ${!dono && pokeUid(p.uid) === p ? `<h3>Item equipado</h3><div class="lin-acoes"><span>${p.item ? `<img class="pb" src="${iconeItem(p.item)}" alt="" style="image-rendering:pixelated"> <b>${esc(p.item)}</b> (+20% em golpes de ${TIPO_DO_ITEM[p.item]})` : "Nenhum"}</span>
       ${p.item ? `<button class="btn" data-desequipa="${p.uid}">Tirar</button>` : ""}${Object.keys(TIPO_DO_ITEM).filter((n) => conta.mochila[n]).map((n) => `<button class="btn verde" data-equipa="${p.uid}" data-it="${esc(n)}">Equipar ${esc(n)}</button>`).join("")}</div>` : ""}
     ${!dono && pokeUid(p.uid) === p ? `<div class="lin-acoes"><button class="btn" data-histp="${p.uid}">📖 História e amizade</button><span class="exemplo" style="margin:0">${coracoesP(amizadeP(p))} ${textoAmz(amizadeP(p))}</span></div>` : ""}
@@ -2331,6 +2333,7 @@ function painelFicha(p, dono, volta) {
   abrirPainel("Status de " + (p.ap || POKES[p.k].nome), htmlFicha(p, dono), volta ? `<button class="btn" id="fcVolta">← Voltar</button>` : "");
   if (volta) $("fcVolta").onclick = () => volta();
   $("pCorpo").onclick = (e) => { const hb = e.target.closest("[data-histp]"); if (hb) { painelPokeAmigo(eu, pokeUid(+hb.dataset.histp)); return; }
+    const tb = e.target.closest("[data-tmp]"); if (tb) { painelTM(p, () => painelFicha(p, dono, volta)); return; }
     const b = e.target.closest("[data-equipa],[data-desequipa]"); if (!b) return;
     if (b.dataset.desequipa) { conta.mochila[p.item] = (conta.mochila[p.item] || 0) + 1; p.item = ""; }
     else { const n = b.dataset.it; if (!conta.mochila[n]) return; if (p.item) conta.mochila[p.item] = (conta.mochila[p.item] || 0) + 1; if (!--conta.mochila[n]) delete conta.mochila[n]; p.item = n; }
@@ -2355,16 +2358,20 @@ function cardPoke(p, botoes) {
     <div class="hp"><i style="width:${(f * 100).toFixed(0)}%;background:${f > 0.5 ? "#4ed36a" : f > 0.2 ? "#f3c63a" : "#e8533e"}"></i></div>${linhaForca(p)}${botoes}${p.uid ? `<button class="btn mini ficha-b" data-ficha="${p.uid}">Ver status</button>` : ""}</div>`;
 }
 function painelCentro() {
-  const time = timeLista(), box = conta.pokes.filter((p) => !conta.time.includes(p.uid));
+  // filtro da Box: Unova (pego na live na temporada Black e White: grama, Raid e Horda) · USUM (pego na live antes) · Todos
+  const fr = conta.filtroReg || "", passa = (p) => !fr || (fr === "t" ? !!p.tp : !!p.usum);
+  const time = timeLista(), boxTodos = conta.pokes.filter((p) => !conta.time.includes(p.uid)), box = boxTodos.filter(passa);
+  const chipsReg = `<div class="lin-acoes"><span>Mostrar:</span>${[["", "Todos"], ["t", "⚫⚪ Unova"], ["u", "☀️🌙 USUM"]].map(([v, t]) => `<button class="btn${fr === v ? " verde" : ""}" data-freg="${v}">${t}</button>`).join("")}</div>`;
   abrirPainel("Centro Pokémon", `<div class="lin-acoes"><button class="btn verde" id="curar">Curar o time</button><button class="btn" onclick="painelTrocas()">🔁 Trocas</button><span class="exemplo" style="margin:0">O primeiro do time é o parceiro que anda com você.</span></div>
     <h3>Seu time (${time.length}/6)</h3><div class="grade">${time.map((p, i) => cardPoke(p, `<div class="dupla">${i ? `<button class="btn" data-pri="${p.uid}">Parceiro</button>` : `<button class="btn" disabled>Parceiro</button>`}<button class="btn" data-sai="${p.uid}" ${time.length < 2 ? "disabled" : ""}>Pra Box</button></div>`)).join("")}</div>
     ${(conta.ovos || []).length ? `<h3>Ovos</h3><div class="grade">${conta.ovos.map((o) => htmlOvo(o, o.onde === "time" ? `<button class="btn" data-ovo2="${o.id}" data-para="guardado">Guardar</button>` : o.onde === "guardado" ? `<button class="btn" data-ovo2="${o.id}" data-para="time" ${timeTemVaga() ? "" : "disabled"}>Levar no time</button>` : `<div class="exemplo" style="margin:0">no ninho da chocadeira</div>`)).join("")}</div>` : ""}
-    ${htmlCaixaLive()}<h3>Box (${box.length})</h3>${box.length ? `<div class="grade">${box.map((p) => cardPoke(p, `<button class="btn" data-entra="${p.uid}" ${time.length >= 6 ? "disabled" : ""}>Pôr no time</button>`)).join("")}</div>` : '<div class="exemplo">Vazia. Capture Pokémon nos matinhos e na pesca.</div>'}`);
+    ${htmlCaixaLive()}<h3>Box (${box.length}${fr ? " de " + boxTodos.length : ""})</h3>${chipsReg}${box.length ? `<div class="grade">${box.map((p) => cardPoke(p, `<button class="btn" data-entra="${p.uid}" ${time.length >= 6 ? "disabled" : ""}>Pôr no time</button>`)).join("")}</div>` : `<div class="exemplo">${fr ? "Nenhum Pokémon com esse filtro." : "Vazia. Capture Pokémon nos matinhos e na pesca."}</div>`}`);
   const usaveis = ["Rare Candy", "Doce de XP", "Doce de XP G"].filter((n) => conta.mochila[n]);
   if (usaveis.length) $("pCorpo").querySelectorAll(".card.pk").forEach((c, i) => { const p = [...time, ...box][i]; if (p && p.nv < 100) c.insertAdjacentHTML("beforeend", usaveis.map((n) => `<button class="btn candy" data-${n === "Rare Candy" ? "candy" : "doce"}="${p.uid}" data-item="${n}"><img src="${iconeItem(n)}" alt=""> ${n} (${conta.mochila[n]})</button>`).join("")); });
   $("pCorpo").onclick = (e) => {
     const b = e.target.closest("button"); if (!b || b.disabled) return;
     if (b.id === "curar") { curarTime(); toast("Seu time está curado!"); painelCentro(); return; }
+    if (b.dataset.freg != null) { conta.filtroReg = b.dataset.freg; salvar(); painelCentro(); return; }
     if (b.dataset.pri) { const u = +b.dataset.pri; conta.time = [u, ...conta.time.filter((x) => x !== u)]; sincronizarParceiro(); salvar(); atualizarInfo(); falar(eu, POKES[conta.parceiro].nome + ", vem comigo!"); }
     if (b.dataset.sai) { conta.time = conta.time.filter((x) => x !== +b.dataset.sai); sincronizarParceiro(); salvar(); atualizarInfo(); }
     if (b.dataset.entra && timeTemVaga()) { conta.time.push(+b.dataset.entra); sincronizarParceiro(); salvar(); }
@@ -2376,12 +2383,78 @@ function painelCentro() {
   };
 }
 
+/* ---------- 💿 TM e HM: ensinar o golpe que você escolher nos seus Pokémon DA LIVE (a live confere e gasta o item) ----------
+   O jogo manda "!ensinar <pokémon> #<código dos IVs> <golpe> g<vaga>" no chat da live como você (precisa da live ligada). */
+const TMJ = { p: null, L: null, M: null };
+const idSD = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/♀/g, "f").replace(/♂/g, "m").toLowerCase().replace(/[^a-z0-9]/g, "");
+const HM_SD = new Set(["cut", "fly", "surf", "strength", "waterfall", "dive", "rocksmash", "whirlpool", "rockclimb"]);
+const TIPO_PT_SD = { Normal: "Normal", Fire: "Fogo", Water: "Água", Grass: "Grama", Electric: "Elétrico", Ice: "Gelo", Fighting: "Lutador", Poison: "Venenoso", Ground: "Terra", Flying: "Voador", Psychic: "Psíquico", Bug: "Inseto", Rock: "Pedra", Ghost: "Fantasma", Dragon: "Dragão", Dark: "Sombrio", Steel: "Aço", Fairy: "Fada" };
+function carregarTMJ() {
+  if (TMJ.p) return TMJ.p;
+  TMJ.p = Promise.all([fetch("https://play.pokemonshowdown.com/data/learnsets.json").then((r) => r.json()), fetch("https://play.pokemonshowdown.com/data/moves.json").then((r) => r.json())])
+    .then(([L, M]) => { TMJ.L = L; TMJ.M = M; return true; }).catch(() => { TMJ.p = null; return false; });
+  return TMJ.p;
+}
+function golpesLiveQueAprende(p) {
+  const num = +String(p.lk || "").split("|")[0] || +POKES[p.k].n, ls = ((TMJ.L || {})[idSD(POKES[p.k].nome)] || (TMJ.L || {})[idSD(p.k)] || {}).learnset; if (!ls || num > 807) return null;
+  return Object.keys(ls).filter((id) => (ls[id] || []).some((s) => /^7/.test(s))).map((id) => [id, (TMJ.M || {})[id]])
+    .filter(([, m]) => m && m.category !== "Status" && m.basePower > 0 && !m.isZ && !m.isMax)
+    .map(([id, m]) => ({ id, g: m.name, t: TIPO_PT_SD[m.type] || m.type, pod: m.basePower, cat: m.category === "Physical" ? "Físico" : "Especial", hm: HM_SD.has(id) }))
+    .sort((a, b) => b.pod - a.pod || a.g.localeCompare(b.g));
+}
+// fala no chat da live como você (o login da Twitch do jogo já tem permissão de chat)
+const CHATJ = { ws: null, pronto: false, fila: [] };
+function falarNaLive(txt) {
+  const tok = ON.token && !String(ON.token).startsWith("teste:") ? ON.token : ((() => { try { return (JSON.parse(localStorage.getItem("pokedex_twitch") || "null") || {}).token; } catch (e) { return ""; } })());
+  if (!tok || !conta.login) { toast("Entre com a Twitch para mandar no chat da live."); return false; }
+  if (CHATJ.ws && CHATJ.pronto) { CHATJ.ws.send(`PRIVMSG #${CANAL} :${txt}`); return true; }
+  CHATJ.fila.push(txt); if (CHATJ.ws) return true;
+  const ws = CHATJ.ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443"); CHATJ.pronto = false;
+  ws.onopen = () => { ws.send("PASS oauth:" + tok); ws.send("NICK " + conta.login); ws.send("JOIN #" + CANAL); };
+  ws.onmessage = (ev) => String(ev.data).split("\r\n").forEach((l) => {
+    if (l.startsWith("PING")) ws.send("PONG :tmi.twitch.tv");
+    else if (/ 001 /.test(l)) { CHATJ.pronto = true; CHATJ.fila.splice(0).forEach((t) => ws.send(`PRIVMSG #${CANAL} :${t}`)); }
+    else if (/ NOTICE /.test(l) && /authentication failed|improperly formatted/i.test(l)) toast("Sua entrada com a Twitch expirou. Entre de novo.");
+  });
+  ws.onclose = () => { CHATJ.ws = null; CHATJ.pronto = false; };
+  return true;
+}
+function painelTM(p, volta) {
+  const atuais = (p.lm || []).concat(["", "", "", ""]).slice(0, 4), ntm = conta.mochila["TM"] || 0, nhm = conta.mochila["HM"] || 0;
+  let slot = atuais.findIndex((g) => !g) + 1 || 0, tipo = "", busca = "";
+  const nm = POKES[p.k].nome.toLowerCase(), cod = (p.iv || []).map((v) => (+v || 0).toString(32)).join("");
+  abrirPainel("💿 Ensinar golpe a " + (p.ap || POKES[p.k].nome), `
+    <div class="lin-acoes"><span>Você tem <b>${ntm}</b> TM e <b>${nhm}</b> HM</span><span class="exemplo" style="margin:0">Compre na <b>Loja</b> da cidade (TM 3.000 ₽ · HM 1.500 ₽). A HM só ensina os golpes marcados HM.</span></div>
+    <div class="exemplo">Isso muda os golpes do seu Pokémon <b>na live</b> (Horda, Raid, grama). Só funciona com a live ligada: o jogo manda o comando no chat como você.</div>
+    <div class="lin-acoes" id="tmSlots"><span>Qual golpe sai:</span>${atuais.map((g, k) => `<button class="btn${slot === k + 1 ? " verde" : ""}" data-slot="${k + 1}">${k + 1}. ${g ? esc(g) : "vazio"}</button>`).join("")}</div>
+    <div class="lin-acoes"><input id="tmBusca" placeholder="Procurar golpe (em inglês)" style="flex:1"><select id="tmTipo"><option value="">todos os tipos</option>${Object.keys(TIPOS_COR).map((t) => `<option>${t}</option>`).join("")}</select></div>
+    <div id="tmLista" class="fc-golpes"><div class="exemplo">⏳ Carregando os golpes que ${esc(POKES[p.k].nome)} aprende…</div></div>`, volta ? `<button class="btn" id="tmVolta">← Voltar</button>` : "");
+  if (volta) $("tmVolta").onclick = () => volta();
+  const desenhar = () => { const l = golpesLiveQueAprende(p), el = $("tmLista"); if (!el) return;
+    if (!l) { el.innerHTML = `<div class="exemplo">Não achei a lista de golpes desse Pokémon.</div>`; return; }
+    const f = l.filter((o) => (!tipo || o.t === tipo) && (!busca || o.id.includes(idSD(busca))));
+    el.innerHTML = f.length ? f.map((o) => { const sabe = atuais.includes(o.g), pode = o.hm ? ntm + nhm > 0 : ntm > 0;
+      return `<div style="--tc:${TIPOS_COR[o.t] || "#888"}"><b>${esc(o.g)}${o.hm ? " · HM" : ""}</b><small>${o.t} · poder ${o.pod} · ${o.cat}</small>${sabe ? "<small>já sabe</small>" : `<button class="btn verde" data-tmg="${esc(o.g)}" ${pode ? "" : "disabled"}>Ensinar</button>`}</div>`; }).join("") : `<div class="exemplo">Nenhum golpe com esse filtro.</div>`; };
+  carregarTMJ().then((ok) => { if (ok) desenhar(); else if ($("tmLista")) $("tmLista").innerHTML = `<div class="exemplo">Não consegui baixar a lista de golpes agora. Tente de novo daqui a pouco.</div>`; });
+  $("tmBusca").oninput = (e) => { busca = e.target.value; if (TMJ.L) desenhar(); };
+  $("tmTipo").onchange = (e) => { tipo = e.target.value; if (TMJ.L) desenhar(); };
+  $("pCorpo").onclick = (e) => {
+    const s = e.target.closest("[data-slot]"); if (s) { slot = +s.dataset.slot; document.querySelectorAll("#tmSlots [data-slot]").forEach((b) => b.classList.toggle("verde", +b.dataset.slot === slot)); return; }
+    const b = e.target.closest("[data-tmg]"); if (!b || b.disabled) return;
+    if (!slot) { toast("Escolha qual golpe sai (1 a 4)."); return; }
+    const g = b.dataset.tmg, sai = atuais[slot - 1], hm = HM_SD.has(idSD(g)) && nhm > 0;
+    if (!confirm(`Ensinar ${g} a ${p.ap || POKES[p.k].nome}${sai ? " no lugar de " + sai : ""}? Gasta 1 ${hm ? "HM" : "TM"} (a live confere).`)) return;
+    if (falarNaLive(`!ensinar ${nm} #${cod} ${g.toLowerCase()} g${slot}`)) { toast("Enviado no chat da live! A live responde e o golpe muda em instantes."); if (volta) volta(); }
+  };
+}
+
 /* ---------- loja ---------- */
 const LOJA = [
   ["Pokébolas", [["Poké Ball", 200], ["Great Ball", 600], ["Ultra Ball", 1200], ["Dream Ball", 800]]],
   ["Sementes de Apricorn (planta na horta do rancho)", APRICORNS.map((c) => ["Semente " + c, 150])],
   ["Berries (planta na horta: sempre colhe 2 · 20 viram 1 Rare Candy na Forja)", [["Oran Berry", 120]]],
-  ["Pesca (a Vara Boa fisga mais rápido e pega Pokémon de nível maior)", [["Vara Boa", 1500]]]
+  ["Pesca (a Vara Boa fisga mais rápido e pega Pokémon de nível maior)", [["Vara Boa", 1500]]],
+  ["TM e HM (ensinam o golpe que você escolher aos seus Pokémon da live: abra o Pokémon → Ensinar golpe)", [["TM", 3000], ["HM", 1500]]]
 ];
 function painelLoja(aba = "itens") {
   const abas = `<div class="abas-p"><button data-la="itens" class="${aba === "itens" ? "on" : ""}">Itens</button><button data-la="fundos" class="${aba === "fundos" ? "on" : ""}">Fundos de perfil</button><button data-la="roupas" class="${aba === "roupas" ? "on" : ""}">Roupas</button><button data-la="horda" class="${aba === "horda" ? "on" : ""}">Horda</button></div>`;
@@ -2826,6 +2899,7 @@ function iconeItem(nome) {
   else if (/^Carta:/.test(nome)) { px(1, 3, 14, 10, "#6a4a2a"); px(2, 4, 12, 8, "#fff6e0"); for (let i = 0; i < 6; i++) { px(2 + i, 4 + i, 1, 1, "#c9a26a"); px(13 - i, 4 + i, 1, 1, "#c9a26a"); } px(7, 8, 2, 2, "#e8434f"); }
   else if (TIPO_DO_ITEM[nome]) { const k = TIPOS_COR[TIPO_DO_ITEM[nome]]; px(3, 3, 10, 11, "#1a1626"); px(4, 4, 8, 9, k); px(5, 5, 3, 3, "rgba(255,255,255,.75)"); px(6, 1, 4, 3, "#1a1626"); px(7, 2, 2, 2, "#ffd84a"); px(4, 12, 8, 1, "rgba(0,0,0,.3)"); }
   else if (TIPO_DO_DROP[nome]) { const k = TIPOS_COR[TIPO_DO_DROP[nome]]; px(5, 2, 6, 12, "#1a1626"); px(3, 4, 10, 8, "#1a1626"); px(6, 3, 4, 10, k); px(4, 5, 8, 6, k); px(5, 5, 3, 3, "rgba(255,255,255,.7)"); px(9, 10, 2, 2, "rgba(0,0,0,.25)"); }
+  else if (nome === "TM" || nome === "HM") { const k = nome === "TM" ? ["#3d6dd8", "#9ac4ff"] : ["#d89a2a", "#ffe08a"]; bola(8, 8, 7, k[0], "#14142a"); bola(8, 8, 3, k[1], "#14142a"); px(8, 8, 1, 1, "#14142a"); px(4, 4, 2, 2, "rgba(255,255,255,.7)"); }
   else if (nome === "Essência") { px(6, 1, 4, 3, "#c98bff"); px(4, 4, 8, 9, "#2a1640"); px(5, 4, 6, 8, "#8a4ae0"); px(6, 5, 2, 5, "#e6c8ff"); px(5, 12, 6, 2, "#5a2aa0"); px(2, 2, 1, 2, "#e6c8ff"); px(13, 6, 1, 2, "#e6c8ff"); }
   else if (/Doce de XP/.test(nome)) { const g = / G$/.test(nome); px(4, 3, 8, 10, "#14204a"); px(5, 4, 6, 8, g ? "#f0b030" : "#5ad08a"); px(5, 4, 3, 3, "#fff6c8"); px(0, 4, 4, 2, "#14204a"); px(0, 10, 4, 2, "#14204a"); px(1, 5, 3, 5, g ? "#ffe08a" : "#c8f4d8"); px(12, 4, 4, 2, "#14204a"); px(12, 10, 4, 2, "#14204a"); px(12, 5, 3, 5, g ? "#ffe08a" : "#c8f4d8"); }
   else if (nome === "Amuleto da Sorte") { px(7, 0, 2, 4, "#8a6a2a"); bola(8, 9, 5, "#ffd84a", "#6a4a10"); px(6, 7, 2, 2, "#fff6c8"); px(7, 9, 2, 3, "#c08a20"); }
