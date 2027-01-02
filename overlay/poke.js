@@ -42,9 +42,11 @@
   USUM.nomeComForma = (num, forma) => { const r = regiaoDaForma(num, forma); return USUM.nomeDe(num) + (r ? " " + REGIOES_FORMA[r].nome : ""); };
   const FORMAS = {
     745: { meianoite: "0001", midnight: "0001", noite: "0001", crepusculo: "0002", dusk: "0002" },
-    800: { duskmane: "0001", jubaocrepuscular: "0001", dawnwings: "0002", asasdaaurora: "0002", ultra: "0003" },
+    800: { duskmane: "0001", jubaocrepuscular: "0001", jubacrepuscular: "0001", juba: "0001", dawnwings: "0002", asasdaaurora: "0002", asasdaalvorada: "0002", asas: "0002", alvorada: "0002", ultra: "0003", luz: "0003", deluz: "0003", daluz: "0003" },
     741: { pompom: "0001", pau: "0002", sensu: "0003" },
-    778: { busted: "0001", quebrado: "0001" }
+    25: { bone: "0008", boneoriginal: "0008", original: "0008", bonedokanto: "0008", bonekanto: "0008", bonedeunova: "0011", boneunova: "0011" },
+    778: { busted: "0001", quebrado: "0001" },
+    801: { original: "0001", cororiginal: "0001", originalcolor: "0001" }
   };
 
   /* "rowlet", "25", "vulpix alola", "litten shiny" -> {num, forma, shiny, nome} */
@@ -78,6 +80,7 @@
 
   USUM.lerPokemon = function (texto) {
     if (!indice) montarIndice();
+    texto = String(texto || "").replace(/\bultra[\s_-]*necrozma\b/i, "necrozma ultra");   // "ultra necrozma" / "ultranecrozma" = Necrozma de Luz
     const partes = texto.trim().split(/[\s_-]+/).filter(Boolean);
     let shiny = false, forma = "", kanto = false;
     const resto = [];
@@ -164,7 +167,10 @@
   // imagem HOME de uma forma não regional (ou "" se não for o caso)
   // formas que não existem no HOME, com imagem feita para o canal (fica em assets/formas no overlay e no site)
   // O PMD (fotinha e sprite) tem a pasta da forma (0352/0001 = Kecleon roxo, o irmão da loja do Mystery Dungeon)
-  const FORMA_PROPRIA = { 352: { "0001": { nome: "Roxo", img: "assets/formas/352-roxo.png" } } };
+  // formas com imagem própria. Pikachu de boné (do Ash): 0008 = Boné Original (Kanto), 0011 = Boné de Unova (mesmos códigos das pastas do PMD: a foto do chat é a carinha de boné)
+  const PASTA_HOME = P.pastaHOME;
+  const FORMA_PROPRIA = { 352: { "0001": { nome: "Roxo", img: "assets/formas/352-roxo.png" } },
+    25: { "0008": { nome: "Boné Original", img: PASTA_HOME + "10094.png" }, "0011": { nome: "Boné de Unova", img: PASTA_HOME + "10097.png" } } };
   USUM.FORMA_PROPRIA = FORMA_PROPRIA;
   USUM.urlFormaHome = (num, forma, shiny) => {
     if (forma && FORMA_PROPRIA[num] && FORMA_PROPRIA[num][forma]) return FORMA_PROPRIA[num][forma].img;
@@ -173,10 +179,11 @@
     return "https://play.pokemonshowdown.com/sprites/home" + (shiny ? "-shiny" : "") + "/" + idSD(num) + "-" + nomes[i] + ".png";
   };
   // nome da forma para mostrar (Oricorio Pom-Pom...)
-  const NOME_FORMA = { pompom: "Pom-Pom", pau: "Pa'u", sensu: "Sensu", sky: "Céu", origin: "Origem", midnight: "Meia-noite", dusk: "Crepúsculo", original: "Cor Original" };
+  const NOME_FORMA = { pompom: "Pom-Pom", pau: "Pa'u", sensu: "Sensu", sky: "Céu", origin: "Origem", midnight: "Meia-noite", dusk: "Crepúsculo", original: "Cor Original", duskmane: "Juba Crepuscular", dawnwings: "Asas da Alvorada" };
   USUM.nomeForma = (num, forma) => { if (forma && FORMA_PROPRIA[num] && FORMA_PROPRIA[num][forma]) return FORMA_PROPRIA[num][forma].nome; const i = parseInt(forma, 10), n = (FORMA_SD[num] || [])[i]; return n ? NOME_FORMA[n] || n.charAt(0).toUpperCase() + n.slice(1) : ""; };
 
   /* Lista de endereços em ordem de preferência */
+  const SO_NORMAL = { 25: ["0008", "0011"] };   // formas do PMD sem expressões (só Normal)
   USUM.urlsRetrato = function (p, emocao) {
     const n4 = String(p.num).padStart(4, "0");
     const caminho = n4 + (p.forma ? "/" + p.forma : "") + (p.shiny ? (p.forma ? "/0001" : "/0000/0001") : "");
@@ -189,6 +196,9 @@
       if (emocao && emocao !== "Normal") {
         urls.push(raiz + caminho + "/" + emocao + ".png");
         (USUM.EMOCAO_PARECIDA[emocao] || []).forEach((par) => urls.push(raiz + caminho + "/" + par + ".png"));
+        // forma que só tem a carinha normal (Pikachu de boné): na reação usa a expressão do Pokémon sem a forma
+        if (p.forma && (SO_NORMAL[p.num] || []).includes(p.forma)) { const sem = n4 + (p.shiny ? "/0000/0001" : "");
+          urls.push(raiz + sem + "/" + emocao + ".png"); (USUM.EMOCAO_PARECIDA[emocao] || []).forEach((par) => urls.push(raiz + sem + "/" + par + ".png")); }
       }
       urls.push(raiz + caminho + "/Normal.png");
       if (p.shiny && p.forma) urls.push(raiz + base + "/Normal.png");   // forma sem carinha shiny (ex: Kecleon roxo shiny): usa a da forma
