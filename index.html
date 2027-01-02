@@ -345,6 +345,16 @@
   .bx-evo { display: block; margin: 6px auto 0; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(140,120,255,.22); color: #fff; border: 1px solid rgba(160,140,255,.5); }
   .bx-evo.pronto { background: linear-gradient(90deg, #6a3fd0, #1aa38f); border-color: #ffe7a8; box-shadow: 0 0 10px rgba(160,140,255,.5); }
   .ev-modal .ev-req { display: inline-flex; gap: 8px; flex-wrap: wrap; font-size: 13px; } .ev-modal .ev-req img { width: 20px; height: 20px; vertical-align: middle; }
+  .cl-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 10px; }
+  .cl-card { background: rgba(255,255,255,.05); border-radius: 14px; padding: 12px 14px; } .cl-card h3 { margin: 0 0 4px; } .cl-card p { margin: 4px 0; font-size: 14px; }
+  .cl-lugar { font-size: 12px; opacity: .7; font-weight: 500; margin-left: 6px; } .cl-troca { opacity: .8; font-style: italic; }
+  .cl-pks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .cl-pk { display: flex; flex-direction: column; align-items: center; width: 64px; text-align: center; }
+  .cl-pk img { width: 52px; height: 52px; object-fit: contain; } .cl-pk small { font-size: 11px; line-height: 1.15; } .cl-pk em { opacity: .7; font-style: normal; }
+  .cl-mais summary { cursor: pointer; font-size: 13px; opacity: .8; margin-top: 6px; } .cl-times { display: grid; gap: 10px; } .cl-time { background: rgba(255,255,255,.05); border-radius: 12px; padding: 8px 12px; }
+  .tm-modal { max-width: 640px; } .tm-bolsa { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; } .tm-bolsa span { background: rgba(255,255,255,.08); border-radius: 999px; padding: 3px 10px; }
+  .tm-slots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; } .tm-slot { border: 0; border-radius: 8px; padding: 4px 10px; cursor: pointer; background: rgba(255,255,255,.1); color: inherit; font: inherit; font-size: 13px; }
+  .tm-slot.on { background: #8fd36a; color: #213114; } .tm-lista { max-height: 46vh; overflow: auto; display: grid; gap: 6px; margin-top: 8px; }
+  .tm-g { display: flex; align-items: center; gap: 8px; } .tm-g .golpe { flex: 1; } .tm-hm { background: #e8b83a; color: #332400; border-radius: 6px; padding: 0 6px; font-size: 12px; }
   .ev-modal .pronto { margin-left: auto; color: #9dffbf; } .ev-modal .ev-passos li { margin-bottom: 6px; }
   .bx .renomear { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 6px; cursor: default; }
   .renomear button { font-size: 12px; padding: 4px 10px; }
@@ -757,6 +767,7 @@
     <a href="?p=fotos" data-p="fotos">🧢 Fotos de treinador</a>
     <a href="?p=torre" data-p="torre">🗼 Torre</a>
     <a href="?p=evolucao" data-p="evolucao">🧬 Evolução</a>
+    <a href="?p=classes" data-p="classes">⚔️ Classes</a>
     <a href="?p=novidades" data-p="novidades">📰 Patch Notes</a>
     <a href="?p=perfil" data-p="perfil" id="nav-perfil">⭐ Meu perfil</a>
     <a href="jogo/" class="jogar-btn">🎮 Camaleão Online</a>
@@ -994,6 +1005,7 @@
     if (pag === "bolas") { marcar("bolas"); return paginaBolas(); }
     if (pag === "bolhas") { marcar("bolhas"); return paginaBolhas(); }
     if (pag === "evolucao") { marcar("evolucao"); return paginaEvolucao(); }
+    if (pag === "classes") { marcar("classes"); return paginaClasses(); }
     if (pag === "torre") { marcar("torre"); return paginaTorre(login || (TWX.eu && D.t[TWX.eu] ? TWX.eu : achar(lembrado())) || ""); }
     if (login) { marcar("perfil"); return perfil(login); }
     if (pag === "perfil") { marcar("perfil"); app.innerHTML = `<p class="vazio">Digite seu nome da Twitch acima para abrir seu perfil.${u ? ` Não achei “${esc(u)}” ainda: os dados sobem a cada minuto durante a live.` : ""}</p>`; document.getElementById("q").focus(); return; }
@@ -1237,6 +1249,8 @@
         ${linha("!evoluir", "Evolui o parceiro se ele já tem o nível")}
         ${linha("!carteira", "Mostra seu ₽ da Horda, suas bolas de Horda e qual está equipada")}
         ${linha("!comprarhorda great 5", "Compra bolas de Horda pelo chat (poke, great, ultra, quick, dusk, net)")}
+        ${linha("!comprartm / !comprarhm", "Compra TM (80 ₽ da Horda) ou HM (40). Também vendem na loja do Camaleão Online")}
+        ${linha("!ensinar pikachu thunderbolt g2", "Ensina o golpe que você escolher (g1 a g4 = qual sai). No site: Box → toque no Pokémon → 💿 Ensinar golpe")}
         ${linha("!bolahorda ultra", "Escolhe qual bola de Horda fica equipada")}
         ${linha("!release nome", "Solta um Pokémon da temporada e ganha ₽ da Horda")}
       </table>
@@ -2006,6 +2020,105 @@
       </div>`;
   }
 
+  /* ---------- ⚔️ Classes da Horda (cada espécie tem um jeito de lutar, pelo status da evolução final) ---------- */
+  const CLASSES = [
+    ["cavaleiro", "🛡️", "Cavaleiro", "Atacante físico que aguenta porrada. Vai na frente junto com o Guardião.", "Mais vida e defesa, bate um pouco mais devagar.", "frente"],
+    ["algoz", "🗡️", "Algoz", "Físico veloz: entra rápido e bate forte.", "Mais dano e ataques mais rápidos, mas tem menos vida.", "meio"],
+    ["mago", "🔮", "Mago", "Especial de longe, com golpes em área e apoio (chuva, sol, telas...).", "Ataca de longe e usa apoio mais vezes, com menos vida.", "atrás"],
+    ["arqueiro", "🏹", "Arqueiro", "Especial de bem longe que bate forte.", "O maior alcance e dano, mas é o mais frágil.", "atrás"],
+    ["clerigo", "💖", "Clérigo", "Suporte de cura e status: cura os outros, tira status, põe barreira.", "Usa apoio o tempo todo, mas bate fraco.", "atrás"],
+    ["guardiao", "🧱", "Guardião", "Tanque puro que dá suporte (tipo Shieldon ou Blissey). Segura os golpes na frente; alguns provocam (Taunt, Follow Me).", "Muita vida, aguenta tudo, mas quase não bate.", "frente"]];
+  const EXEMPLOS_CLASSE = { cavaleiro: [534, 530, 625, 500, 589], algoz: [545, 612, 620, 497, 553], mago: [579, 609, 635, 503, 518], arqueiro: [596, 549, 528, 604, 563],
+    clerigo: [531, 547, 576, 36, 593], guardiao: [558, 598, 594, 630, 113] };
+  function paginaClasses() {
+    const cl = (D && D.cl) || {}, tem = Object.keys(cl).length;
+    const porClasse = {}; CLASSES.forEach(([k]) => (porClasse[k] = []));
+    Object.entries(cl).forEach(([n, v]) => { const [a, b] = String(v).split("|"); if (porClasse[a]) porClasse[a].push({ n: +n, misto: !!b, outra: b || "" }); if (b && porClasse[b]) porClasse[b].push({ n: +n, misto: true, outra: a }); });
+    const final = (n) => !filhosDe(n).length;
+    const nomeC = (k) => (CLASSES.find((c) => c[0] === k) || [])[2] || k;
+    const bicho = (o) => `<span class="cl-pk" title="${esc(nome(o.n))}${o.misto ? " · misto: vira " + esc(nomeC(o.outra)) + " com mais golpes do outro lado" : ""}"><img loading="lazy" decoding="async" src="${home(o.n)}" alt=""><small>${esc(nome(o.n))}${o.misto ? " ⇄" : ""}</small></span>`;
+    const lista = (k) => { let l = porClasse[k]; if (!l.length) l = (EXEMPLOS_CLASSE[k] || []).map((n) => ({ n }));
+      l = l.slice().sort((a, b) => final(b.n) - final(a.n) || a.n - b.n); const fin = l.filter((o) => final(o.n)), res = l.filter((o) => !final(o.n));
+      return `<div class="cl-pks">${fin.map(bicho).join("")}</div>${res.length ? `<details class="cl-mais"><summary>Antes de evoluir (${res.length})</summary><div class="cl-pks">${res.map(bicho).join("")}</div></details>` : ""}`; };
+    const sug = (k, usados) => { let l = (porClasse[k].length ? porClasse[k].map((o) => o.n) : EXEMPLOS_CLASSE[k]).filter(final); const livres = l.filter((n) => !usados.has(n)); if (livres.length) l = livres;
+      const n = l.length ? l[Math.floor(Math.random() * l.length)] : EXEMPLOS_CLASSE[k][0]; usados.add(n); return n; };
+    const TIMES = [["Equilibrado", ["guardiao", "cavaleiro", "algoz", "mago", "arqueiro", "clerigo"]], ["Parede na frente", ["guardiao", "guardiao", "cavaleiro", "arqueiro", "arqueiro", "clerigo"]], ["Ataque total", ["cavaleiro", "algoz", "algoz", "arqueiro", "mago", "clerigo"]]];
+    app.innerHTML = `
+      <h2>⚔️ Classes</h2>
+      <p class="sub">Na <b>Horda de Unova</b> cada Pokémon luta de um jeito, como numa party de RPG. A classe vem do status base da <b>evolução final</b> da espécie (um Tepig já luta como o Emboar vai lutar). <b>Nenhuma classe é mais forte</b>: cada uma ganha de um lado e perde do outro. Os inimigos seguem as mesmas regras.</p>
+      <div class="cl-grade">${CLASSES.map(([k, ic, nm, oq, troca, lugar]) => `<div class="cl-card"><h3>${ic} ${nm} <small class="cl-lugar">${lugar === "frente" ? "vai na frente" : lugar === "meio" ? "no meio" : "fica atrás"}</small></h3><p>${oq}</p><p class="cl-troca">${troca}</p>${lista(k)}</div>`).join("")}</div>
+      <p class="sub secao">${tem ? `Lista feita pela live com os status de verdade (${tem} espécies). ` : "A lista completa aparece quando a live publicar os dados; por enquanto, alguns exemplos. "}<b>⇄ Misto</b>: ataque e ataque especial parecidos. A classe depende dos golpes de <b>cada</b> Pokémon: mais golpes físicos vira o lado físico, mais especiais vira Mago ou Arqueiro. Dá para mudar o lado com uma <b>TM</b>.</p>
+      <h2>Os iniciais</h2>
+      <table class="tabela">
+        <tr><td><b>Snivy</b> → Serperior</td><td>Atacante veloz: ataca um pouco mais rápido e usa Double Team (desvia)</td></tr>
+        <tr><td><b>Tepig</b> → Emboar</td><td>Tanque e suporte: vai na frente, aguenta muito e levanta o ataque da equipe</td></tr>
+        <tr><td><b>Oshawott</b> → Samurott</td><td>Misto: com golpes físicos bate forte; com especiais vira mago de apoio (Rain Dance, Life Dew)</td></tr>
+        <tr><td><b>Pikachu</b></td><td>Muito rápido: ataca bem mais vezes</td></tr>
+        <tr><td><b>Eevee</b> e evoluções</td><td>De longe e suporte (Wish)</td></tr>
+        <tr><td><b>Cleffa</b> → Clefable</td><td>Suporte: Heal Pulse, Light Screen e Heal Bell</td></tr>
+      </table>
+      <h2>Sugestões de time</h2>
+      <p class="sub">Até 6 no seu time (<code>!meutime</code>). Quem não está na tela ganha metade da XP (Exp. Share) e entra quando alguém cai. Um exemplo de cada jeito, sorteado da lista (recarregue para ver outros):</p>
+      <div class="cl-times">${TIMES.map(([t, ks]) => { const usados = new Set(); return `<div class="cl-time"><b>${t}</b><div class="cl-pks">${ks.map((k) => { const n = sug(k, usados); return `<span class="cl-pk"><img loading="lazy" decoding="async" src="${home(n)}" alt=""><small>${esc(nome(n))}<br><em>${esc(nomeC(k))}</em></small></span>`; }).join("")}</div></div>`; }).join("")}</div>
+      <p class="sub secao"><b>Dicas:</b> tenha pelo menos 1 na frente (Guardião ou Cavaleiro), senão os de trás apanham. Um Clérigo segura hordas longas. Na Horda grande (fases altas), quem ataca em área (Mago) limpa a tela. Quer trocar um golpe? Veja <b>💿 TM e HM</b> na ficha do Pokémon, na sua Box.</p>`;
+  }
+
+  /* ---------- 💿 TM e HM: ensinar o golpe que você escolher (manda !ensinar no chat da live, como você) ---------- */
+  const TMX = { p: null, L: null, M: null };
+  const idShow = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/♀/g, "f").replace(/♂/g, "m").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const HM_IDS = new Set(["cut", "fly", "surf", "strength", "waterfall", "dive", "rocksmash", "whirlpool", "rockclimb"]);
+  function carregarTM() {
+    if (TMX.p) return TMX.p;
+    TMX.p = Promise.all([fetch("https://play.pokemonshowdown.com/data/learnsets.json").then((r) => r.json()), fetch("https://play.pokemonshowdown.com/data/moves.json").then((r) => r.json()).catch(() => ({}))])
+      .then(([L, M]) => { TMX.L = L; TMX.M = M; return true; }).catch(() => { TMX.p = null; return false; });
+    return TMX.p;
+  }
+  function golpesQueAprende(n) {   // os mesmos da live: golpes de dano que a espécie aprende no USUM (nível, TM, tutor, ovo)
+    const G = window.USUM_GOLPES || {}, ls = ((TMX.L || {})[idShow(nome(n))] || {}).learnset || null; if (!ls || n > 807) return null;
+    return Object.keys(G).filter((g) => (ls[idShow(g)] || []).some((s) => /^7/.test(s))).map((g) => { const m = (TMX.M || {})[idShow(g)] || {};
+      return { g, t: G[g][0], pod: G[g][1], cat: m.category === "Physical" ? "Físico" : m.category === "Special" ? "Especial" : "", hm: HM_IDS.has(idShow(g)) }; })
+      .sort((a, b) => b.pod - a.pod || a.g.localeCompare(b.g));
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tm-abrir]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+    const login = TWX.eu; if (!login || !D.t[login]) { if (confirm("Para ensinar golpes clicando, entre com a sua conta da Twitch. Entrar agora?")) TWX.entrar(); return; }
+    const u = D.t[login], [n, i] = b.dataset.tmAbrir.split(":").map(Number), l = individuos((u.c || {})[n] || [0, 0, []]); if (l[i]) abrirTM(u, n, l[i], i);
+  });
+  function abrirTM(u, n, x, i) {
+    const it = ((u.rn || {}).it) || {}, ntm = it["tm-escolha"] || 0, nhm = it.hm || 0, din = it["horda-din"] || 0, atuais = [x.m, x.m2, x.m3, x.m4];
+    const cod = x.iv.map((v) => (+v || 0).toString(32)).join(""), nm = nome(n).toLowerCase();
+    let slot = atuais.findIndex((g) => !g) + 1 || 0, tipo = "", busca = "";
+    const fundo = document.createElement("div"); fundo.className = "ficha-fundo";
+    fundo.innerHTML = `<div class="ficha tw-pagar tm-modal"><button class="fechar-ficha" title="Fechar">✕</button>
+      <h3>💿 Ensinar golpe a ${esc(x.a ? "“" + x.a + "”" : nome(n))} <small class="sub">#${i + 1}${x.lv ? " · Nv. " + x.lv : ""}</small></h3>
+      <div class="tm-bolsa"><span><b>${ntm}</b> TM</span><span><b>${nhm}</b> HM</span><span><b>${din}</b> ₽ da Horda</span>
+        <button type="button" class="r-btn" data-cmd="!comprartm" data-confirma="Comprar 1 TM por 80 ₽ da Horda?">🛒 TM · 80 ₽H</button><button type="button" class="r-btn" data-cmd="!comprarhm" data-confirma="Comprar 1 HM por 40 ₽ da Horda?">🛒 HM · 40 ₽H</button></div>
+      <p class="sub">A <b>TM</b> ensina qualquer golpe da lista. A <b>HM</b> é mais barata, mas só ensina os golpes marcados <b>HM</b>. Também vendem na loja do <a href="jogo/">Camaleão Online</a> (TM 3.000 ₽ · HM 1.500 ₽).</p>
+      <div class="tm-slots"><span class="sub">Qual golpe sai:</span>${atuais.map((g, k) => `<button type="button" class="tm-slot ${slot === k + 1 ? "on" : ""}" data-slot="${k + 1}">${k + 1}. ${g ? esc(g) : "<em>vazio</em>"}</button>`).join("")}</div>
+      <div class="filtros"><input type="search" class="tm-busca" placeholder="Procurar golpe (em inglês)"><select class="tm-tipo"><option value="">todos os tipos</option>${Object.entries(NOME_TIPO).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
+      <div class="tm-lista"><p class="sub">⏳ Carregando os golpes que ${esc(nome(n))} aprende…</p></div></div>`;
+    document.body.appendChild(fundo);
+    const fechar = () => fundo.remove(); fundo.onclick = (ev) => { if (ev.target === fundo) fechar(); }; fundo.querySelector(".fechar-ficha").onclick = fechar;
+    const caixa = fundo.querySelector(".tm-lista");
+    const desenhar = () => {
+      const l = golpesQueAprende(n); if (!l) { caixa.innerHTML = `<p class="sub">Não achei a lista de golpes de ${esc(nome(n))}.</p>`; return; }
+      const f = l.filter((o) => (!tipo || o.t === tipo) && (!busca || idShow(o.g).includes(idShow(busca))));
+      caixa.innerHTML = f.length ? f.map((o) => { const sabe = atuais.includes(o.g), pode = o.hm ? ntm + nhm > 0 : ntm > 0;
+        return `<div class="tm-g"><span class="golpe t-${o.t}">⚔️ ${esc(o.g)} <em>${NOME_TIPO[o.t] || o.t} · poder ${o.pod}${o.cat ? " · " + o.cat : ""}</em></span>${o.hm ? '<b class="tm-hm">HM</b>' : ""}
+          ${sabe ? '<small class="sub">já sabe</small>' : `<button type="button" class="r-btn" data-tm-g="${esc(o.g)}" ${pode ? "" : "disabled"} title="${pode ? "" : o.hm ? "Compre uma TM ou HM" : "Compre uma TM"}">Ensinar</button>`}</div>`; }).join("") : `<p class="sub">Nenhum golpe com esse filtro.</p>`;
+    };
+    carregarTM().then((ok) => (ok ? desenhar() : (caixa.innerHTML = `<p class="sub">Não consegui baixar a lista de golpes agora. Tente de novo daqui a pouco.</p>`)));
+    fundo.querySelector(".tm-busca").oninput = (ev) => { busca = ev.target.value; if (TMX.L) desenhar(); };
+    fundo.querySelector(".tm-tipo").onchange = (ev) => { tipo = ev.target.value; if (TMX.L) desenhar(); };
+    fundo.querySelector(".tm-slots").onclick = (ev) => { const s = ev.target.closest("[data-slot]"); if (!s) return; slot = +s.dataset.slot; fundo.querySelectorAll(".tm-slot").forEach((y) => y.classList.toggle("on", +y.dataset.slot === slot)); };
+    caixa.onclick = (ev) => { const bt = ev.target.closest("[data-tm-g]"); if (!bt || bt.disabled) return;
+      if (!slot) { TWX.aviso("Escolha qual golpe sai (1 a 4) 🙂", true); return; }
+      const g = bt.dataset.tmG, sai = atuais[slot - 1], hm = HM_IDS.has(idShow(g)) && nhm > 0;
+      if (!confirm(`Ensinar ${g} a ${nome(n)} #${i + 1}${sai ? ` no lugar de ${sai}` : ""}? Gasta 1 ${hm ? "HM" : "TM"}.`)) return;
+      const cmd = `!ensinar ${nm} #${cod} ${g.toLowerCase()} g${slot}`; TWX.enviar(cmd); anotarPendente(TWX.eu, cmd);
+      TWX.aviso(`✓ Enviado no chat da live: <b>${esc(cmd)}</b><br><small>O overlay responde no chat e aqui atualiza em menos de 1 minuto (só funciona com a live ligada).</small>`); fechar(); };
+  }
+
   function paginaFotos() {
     app.innerHTML = `<h2>Fotos de treinador</h2><p class="sub">Escolha a sua e digite o comando no chat da live.</p>
       <div class="avatares" style="margin-top:14px">${(window.USUM_TREINADORES || []).map((t) =>
@@ -2571,7 +2684,7 @@
         <div class="filtros filtros2">
           <label>Ordem <select id="bo">${[["forca", "Mais forte"], ["fav", "Favoritos primeiro"], ["nivel", "Maior nível"], ["recente", "Captura mais recente"], ["antiga", "Captura mais antiga"], ["num", "Número da Pokédex"], ["nome", "Nome (A-Z)"]].map(([v, t]) => `<option value="${v}" ${bxOrdem === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
           <label>Força <select id="bf">${[[0, "qualquer"], [50, "50% ou mais"], [70, "70% ou mais"], [90, "90% ou mais"], [100, "só 100%"]].map(([v, t]) => `<option value="${v}" ${bxForca === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-          <label>Temporada <select id="bt">${[["", "todas"], ["t", "⚫⚪ Black e White (Horda)"], ["u", "☀️🌙 USUM"]].map(([v, t]) => `<option value="${v}" ${bxTemp === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+          <label>Região <select id="bt">${[["", "todas"], ["t", "⚫⚪ Unova (grama e Horda)"], ["u", "☀️🌙 USUM"]].map(([v, t]) => `<option value="${v}" ${bxTemp === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
           <label>Capturado <select id="bp">${[[0, "em qualquer data"], [1, "hoje"], [7, "nos últimos 7 dias"], [30, "nos últimos 30 dias"]].map(([v, t]) => `<option value="${v}" ${bxPeriodo === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
         </div><p class="sub bx-conta" id="bxc"></p><div class="box-grade" id="box"></div>`;
       const re = () => { bxMax = 120; caixaBox(u, login); };
@@ -2666,8 +2779,8 @@
   const sexoHTML = (x) => (x.sx ? `<span class="sexo ${x.sx === "♂" ? "m" : "f"}" title="${x.sx === "♂" ? "Macho" : "Fêmea"}">${x.sx}</span>` : "");
   const habHTML = (x) => (x.hb ? `<span class="hab ${x.hbO ? "oculta" : ""}" title="${x.hbO ? "Habilidade oculta (rara)" : "Habilidade"}">${x.hbO ? "✨ " : ""}${esc(x.hb)}</span>` : "");
   function individuos(e) {   // [qtd, shiny, [[ivs, shiny, data]]] → lista em ordem (1 = mais forte), igual ao chat
-    return (e[2] || []).map(([cod, sh, t, a, n, lv, m, xp, m2, ev, hi, sx, hb, fv, fo, m3, m4, tp]) => { const iv = String(cod).split("").map((x) => parseInt(x, 32)); return { iv, s: !!sh, t: t * 1000, f: forcaDe(iv), a: a || "", n: n != null ? NATUREZAS[n] : "", lv: lv || 0, m: m || "", xp: xp || 0, m2: m2 || "", m3: m3 || "", m4: m4 || "", ev: ev || null, hi: hi || "",
-      sx: sx === "m" ? "♂" : sx === "f" ? "♀" : "", hb: hb ? String(hb).replace(/\*$/, "") : "", hbO: /\*$/.test(hb || ""), fv: !!fv, fo: fo || "", tp: tp || "" }; })
+    return (e[2] || []).map(([cod, sh, t, a, n, lv, m, xp, m2, ev, hi, sx, hb, fv, fo, m3, m4, tp, og]) => { const iv = String(cod).split("").map((x) => parseInt(x, 32)); return { iv, s: !!sh, t: t * 1000, f: forcaDe(iv), a: a || "", n: n != null ? NATUREZAS[n] : "", lv: lv || 0, m: m || "", xp: xp || 0, m2: m2 || "", m3: m3 || "", m4: m4 || "", ev: ev || null, hi: hi || "",
+      sx: sx === "m" ? "♂" : sx === "f" ? "♀" : "", hb: hb ? String(hb).replace(/\*$/, "") : "", hbO: /\*$/.test(hb || ""), fv: !!fv, fo: fo || "", tp: tp || "", og: !!og }; })
       .sort((a, b) => b.f - a.f || a.t - b.t);
   }
   const custoNivel = (L) => (L < 63 ? 6 + Math.floor(L / 4) : 40 + (L - 63) * 4);   // igual ao overlay
@@ -2736,7 +2849,7 @@
     if (q) todos = todos.filter(({ n, x }) => nome(n).toLowerCase().includes(q) || (x.a || "").toLowerCase().includes(q) || String(n) === q);
     if (bxShiny) todos = todos.filter(({ x }) => x.s);
     if (bxFav) todos = todos.filter(({ x }) => x.fv);
-    if (bxTemp) todos = todos.filter(({ x }) => (bxTemp === "t") === !!x.tp);   // só da temporada (Horda) ou só do USUM
+    if (bxTemp) todos = todos.filter(({ x }) => bxTemp === "t" ? !!x.tp : !x.tp && !x.og);   // Unova = pego na temporada Black e White (grama, Raid e Horda) · USUM = os de antes (os do Camaleão Online não entram em nenhum dos dois)
     if (bxForca) todos = todos.filter(({ x }) => x.f >= bxForca);
     if (bxPeriodo) { const desde = bxPeriodo === 1 ? new Date().setHours(0, 0, 0, 0) : Date.now() - bxPeriodo * 864e5; todos = todos.filter(({ x }) => x.t >= desde); }
     const ord = { fav: (a, b) => (b.x.fv - a.x.fv) || b.x.f - a.x.f, forca: (a, b) => b.x.f - a.x.f || a.n - b.n, nivel: (a, b) => b.x.lv - a.x.lv || b.x.f - a.x.f, recente: (a, b) => b.x.t - a.x.t, antiga: (a, b) => (a.x.t || Infinity) - (b.x.t || Infinity),
@@ -2821,7 +2934,7 @@
         ${nivelHTML(x)}${itemSegurarHTML(u, n, x, i, souEu(login))}${x.ev && x.ev.some(Boolean) ? `<div class="ind-ev">EV: ${["HP", "Atq", "Def", "AtqE", "DefE", "Vel"].map((t, k) => x.ev[k] ? `<span>${t} ${x.ev[k]}</span>` : "").join("")}</div>` : ""}
         <div class="ivs">${x.iv.map((v, k) => `<div><span>${ROT_IV[k]}</span><div class="iv-barra"><i style="width:${(v / 31) * 100}%" class="${v === 31 ? "max" : ""}"></i></div><em>${v}</em></div>`).join("")}</div>
         ${x.t ? `<small class="quando">capturado em ${new Date(x.t).toLocaleDateString("pt-BR")}</small>` : ""}
-        ${souEu(login) ? `<div class="acoes-ind"><button type="button" data-cmd="!favoritar ${esc(nome(n).toLowerCase())} ${i + 1}">${x.fv ? "★ Tirar dos favoritos" : "☆ Favoritar"}</button>${filhosDe(n).length && lista.findIndex((y) => !!y.s === !!x.s) === i ? `<button type="button" data-evo-f="${n}:${i}">🧬 Evoluir</button>` : ""}${renomearHTML(n, x, i)}<button type="button" data-cmd="!pokemon ${n}${x.s ? " shiny" : ""}">⭐ Escolher como parceiro</button>${tmBotoes(u, n, x, i)}${x.fv ? `<small class="sub" title="Tire dos favoritos para poder soltar">⭐ favorito (não dá para soltar)</small>` : `<button type="button" data-cmd="!release ${n} ${i + 1}${x.s || lista.length === 1 ? " sim" : " já"}" data-confirma="Soltar ${esc(nome(n))} #${i + 1} (força ${x.f}%)? Dá essência para a forja, mas não tem volta.">Soltar</button>`}</div>` : ""}
+        ${souEu(login) ? `<div class="acoes-ind"><button type="button" data-cmd="!favoritar ${esc(nome(n).toLowerCase())} ${i + 1}">${x.fv ? "★ Tirar dos favoritos" : "☆ Favoritar"}</button>${filhosDe(n).length && lista.findIndex((y) => !!y.s === !!x.s) === i ? `<button type="button" data-evo-f="${n}:${i}">🧬 Evoluir</button>` : ""}${renomearHTML(n, x, i)}<button type="button" data-cmd="!pokemon ${n}${x.s ? " shiny" : ""}">⭐ Escolher como parceiro</button><button type="button" data-tm-abrir="${n}:${i}">💿 Ensinar golpe (TM/HM)</button>${x.fv ? `<small class="sub" title="Tire dos favoritos para poder soltar">⭐ favorito (não dá para soltar)</small>` : `<button type="button" data-cmd="!release ${n} ${i + 1}${x.s || lista.length === 1 ? " sim" : " já"}" data-confirma="Soltar ${esc(nome(n))} #${i + 1} (força ${x.f}%)? Dá essência para a forja, mas não tem volta.">Soltar</button>`}</div>` : ""}
       </div>`).join("") : `<p class="sub">Os status aparecem depois da próxima atualização da live.</p>`}</div>
       <p class="sub ficha-dica">Cada Pokémon tem 6 status de 0 a 31; a <b>força</b> é a soma deles (100% = perfeito). Para soltar um: <code>!release ${esc(nome(n).toLowerCase())} 2</code> (o número da lista) ou só <code>!release ${esc(nome(n).toLowerCase())}</code> para soltar o mais fraco. Na troca: <code>!trade @pessoa ${esc(nome(n).toLowerCase())} 1 por ...</code> Para dar um nome: <code>!apelido ${esc(nome(n).toLowerCase())} 1 Nome</code> (até 12 letras).</p>
     </div>`;
