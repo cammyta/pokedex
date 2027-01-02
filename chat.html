@@ -83,6 +83,9 @@
   .compor .slot .lapis { position: absolute; top: 3px; right: 3px; border: 0; cursor: pointer; width: 24px; height: 24px; border-radius: 8px; font-size: 12px; background: rgba(0,0,0,.45); }
   .compor .slot.vazio-ed { border: 1.5px dashed rgba(255,255,255,.3); background: transparent; min-height: 74px; justify-content: center; color: rgba(255,255,255,.6); }
   .compor .slot .mais { font-size: 22px; line-height: 1; }
+  .compor .chips-temp { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  .compor .chip-t { font: 600 11px Poppins, sans-serif; color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+  .compor .chip-t.on { background: rgba(255,200,120,.25); border-color: rgba(255,200,120,.7); }
   .compor .topo-ed { position: sticky; top: -10px; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: -10px -10px 8px; padding: 10px; background: rgba(14,8,30,.98); }
   .compor .topo-ed button { border: 0; cursor: pointer; padding: 6px 12px; border-radius: 999px; font: 600 12px "Fredoka", sans-serif; color: #fff; background: rgba(255,255,255,.14); margin-left: 4px; }
   .compor .nao-achou { margin-top: 8px; } .compor .nao-achou button { border: 0; cursor: pointer; padding: 6px 12px; border-radius: 999px; font: 600 12px "Fredoka", sans-serif; color: #fff; background: linear-gradient(90deg, #ffb347, #b07cff); }
@@ -372,7 +375,11 @@
       const fotinha = (n, sh) => `<span class="ft" data-n="${n}" data-sh="${sh ? 1 : 0}"></span>`;
       const porFotinhas = () => painel.querySelectorAll(".ft").forEach((f) => { const im = USUM.imgPokemon({ num: +f.dataset.n, shiny: f.dataset.sh === "1", forma: USUM.formaRegional ? USUM.formaRegional(+f.dataset.n) : "" }, "Happy"); f.replaceWith(im); });
       // Time: 6 slots. Toque no Pokémon = vira parceiro. ✏️ (ou slot vazio) = escolher quem fica naquele slot (salva na hora)
-      let editando = -1, ultBusca = 0;
+      let editando = -1, ultBusca = 0, filtroT = (() => { try { return localStorage.getItem("cdc_filtro_temp") || ""; } catch (e) { return ""; } })();
+      // filtro de temporada: "t" = só os da temporada Black e White (Horda), "u" = só os do USUM, "" = todos
+      const daTemp = (e) => (e && e[2] || []).some((i) => i && i[17]), doUsum = (e) => (e && e[2] || []).some((i) => i && !i[17]);
+      const passaFiltro = (cx, n) => !filtroT || (filtroT === "t" ? daTemp(cx[n]) : doUsum(cx[n]));
+      const chipsTemp = () => `<div class="chips-temp">${[["", "Todos"], ["t", "⚫⚪ Temporada BW"], ["u", "☀️🌙 USUM"]].map(([v, t]) => `<button type="button" class="chip-t ${filtroT === v ? "on" : ""}" data-filtro-t="${v}">${t}</button>`).join("")}</div>`;
       const salvarTime = (time) => {
         mandar("!meutime " + (time.length ? time.map(([n, sh]) => nomeP(n).toLowerCase() + (sh ? " shiny" : "")).join(", ") : "limpar"));
         const u = eu_(); u.tms = Object.assign({}, u.tms || {}, { live: time.map((x) => x.slice()) });
@@ -404,10 +411,10 @@
         }
         const time = meuTime();
         if (editando >= 0) {
-          const lista = Object.keys(cx).map(Number).sort((a, b) => nomeP(a).localeCompare(nomeP(b)));
+          const lista = Object.keys(cx).map(Number).filter((n) => passaFiltro(cx, n)).sort((a, b) => nomeP(a).localeCompare(nomeP(b)));
           const atual = time[editando];
           painel.innerHTML = `<div class="topo-ed"><b>Slot ${editando + 1}: escolha o Pokémon</b><span>${atual ? `<button type="button" data-tirar>Tirar</button>` : ""}<button type="button" data-voltar>← Voltar</button></span></div>
-            <input class="busca" placeholder="Procurar (ou digite o nome de um que acabou de capturar)">
+            ${chipsTemp()}<input class="busca" placeholder="Procurar (ou digite o nome de um que acabou de capturar)">
             <div class="grade">${lista.map((n) => { const naTime = time.findIndex((x) => x[0] === n); return `<button type="button" class="slot ${naTime === editando ? "atual" : naTime >= 0 ? "sel" : ""}" data-poe="${n}" data-nome="${esc(nomeP(n).toLowerCase())}">${naTime >= 0 ? `<span class="num">${naTime + 1}</span>` : ""}${fotinha(n, cx[n] && cx[n][1] > 0 && cx[n][0] === cx[n][1])}<span>${esc(nomeP(n))}</span></button>`; }).join("")}</div>
             <div class="nao-achou" hidden><button type="button" class="prim" data-digitado>Pôr mesmo assim</button> <small>o overlay confere se ele está na sua caixa</small></div>`;
           porFotinhas();
@@ -517,6 +524,7 @@
         }
         if (b.dataset.edita != null) { editando = +b.dataset.edita; desenharPainel("time"); painel.scrollTop = 0; const bu = painel.querySelector(".busca"); if (bu && matchMedia("(pointer:fine)").matches) bu.focus(); return; }
         if (b.dataset.voltar != null) { editando = -1; desenharPainel("time"); return; }
+        if (b.dataset.filtroT != null) { filtroT = b.dataset.filtroT; try { localStorage.setItem("cdc_filtro_temp", filtroT); } catch (e) {} desenharPainel("time"); return; }
         const time = meuTime().map((x) => x.slice());
         if (b.dataset.tirar != null) { time.splice(editando, 1); salvarTime(time); editando = -1; desenharPainel("time"); return; }
         if (b.dataset.poe || b.dataset.digitado != null) {
